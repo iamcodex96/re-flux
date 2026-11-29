@@ -60,26 +60,11 @@ for (const { file, cards } of checks) {
     assert(occurrences === 1, `${file}: expected one locale entry for "${card}", found ${occurrences}.`);
   }
 
-  for (const [tag, closingTag] of [
-    ['UiRow', '</UiRow>'],
-    ['UiCol', '</UiCol>'],
-  ]) {
-    const openingCount = source.match(new RegExp(`<${tag}\\b`, 'g'))?.length ?? 0;
-    const closingCount = source.split(closingTag).length - 1;
-    assert(
-      openingCount === closingCount,
-      `${file}: unbalanced ${tag} tags (${openingCount} open, ${closingCount} close).`,
-    );
-  }
-
-  const columns = [...source.matchAll(/<UiCol\b([^>]*)>/g)].map((match) => match[1]);
+  // Layout is native markup since DESIGN-A06: a scene panel must not size its columns by breakpoint.
+  const columns = [...source.matchAll(/<div class="rx-col\b[^"]*"([^>]*)>/g)].map((match) => match[1]);
   for (const attributes of columns) {
     assert(
-      /\bcols="12"/.test(attributes),
-      `${file}: visual cards should use full-width cols="12" (${attributes.trim()}).`,
-    );
-    assert(
-      !/\b(?:sm|md|lg|xl)=/.test(attributes),
+      !/--rx-col-(?:md|lg)/.test(attributes),
       `${file}: remove breakpoint column sizing to keep one card per row (${attributes.trim()}).`,
     );
   }
@@ -157,8 +142,8 @@ assert(
   'VisualScrollPanel.vue: a single scene should omit a redundant one-item tab bar.',
 );
 assert(
-  !/<UiRow\s+align="start"\s+class="visual-lab__layout"/.test(showcase),
-  'VisualShowcase.vue: remove align="start" because it prevents the sidebar column from stretching alongside the scenes.',
+  !/class="rx-grid visual-lab__layout"[^>]*align-items/.test(showcase),
+  'VisualShowcase.vue: remove the align-items style because it prevents the sidebar column from stretching alongside the scenes.',
 );
 assert(
   /\.visual-lab\s*\{[\s\S]*?&__layout\s*\{[^}]*align-items:\s*stretch/s.test(styles),

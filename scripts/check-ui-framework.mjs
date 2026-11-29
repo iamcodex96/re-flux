@@ -68,6 +68,9 @@ const retiredRoutes = [
   'components/EventLog.vue',
   'components/MetricTile.vue',
   'components/LabeledSlider.vue',
+  // Visual Lab
+  'components/VisualLab',
+  'views/VisualShowcase.vue',
 ];
 for (const file of files) {
   const path = relative(sourceRoot, file);

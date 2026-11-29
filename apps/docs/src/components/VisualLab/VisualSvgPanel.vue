@@ -157,7 +157,7 @@ onBeforeUnmount(() => {
           <circle cx="28" cy="116" r="4" fill="var(--rx-viz-cyan)"/><circle cx="372" cy="76" r="4" fill="var(--rx-viz-violet-soft)"/>
         </svg>
         <div class="visual-stage__grid" aria-hidden="true"></div>
-        <UiButton class="visual-scene-explorer__stage-action" color="primary" variant="tonal" size="small" :aria-label="copy.staticText.replaySVGStrokeReveal" @click="replayPathDrawing"><UiIcon start>iteration-ccw</UiIcon>{{ copy.staticText.replay }}</UiButton>
+        <div class="visual-scene-explorer__stage-action"><au-button variant="secondary" size="small" :aria-label="copy.staticText.replaySVGStrokeReveal" @click="replayPathDrawing"><au-icon icon="iteration-ccw" decorative style="margin-inline-end: 0.4em" />{{ copy.staticText.replay }}</au-button></div>
       </div>
       <div v-else-if="scene.id === 'path-morph'" class="visual-stage visual-stage--morph">
         <svg viewBox="0 0 310 205" role="img" :aria-label="copy.staticText.anAngularPurpleOutlineMorphingIntoARoundedOrganicShape" class="morph-art">

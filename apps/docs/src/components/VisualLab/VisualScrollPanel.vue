@@ -108,11 +108,11 @@ onBeforeUnmount(() => {
           </div>
           <div ref="scrollTarget" class="scroll-stage">
             <div class="scroll-stage__background" aria-hidden="true"></div>
-            <div ref="scrollScrubShape" class="scroll-stage__scrub-shape" aria-hidden="true"><UiIcon size="28">asterisk</UiIcon></div>
+            <div ref="scrollScrubShape" class="scroll-stage__scrub-shape" aria-hidden="true"><au-icon icon="asterisk" decorative style="font-size: 28px" /></div>
             <div class="scroll-stage__content">
               <div><span class="text-overline">{{ copy.staticText.scrollprogress }}</span><div class="scroll-stage__value">{{ Math.round(scrollProgress * 100) }}%</div></div>
               <div class="scroll-stage__track"><div class="scroll-stage__fill" :style="{ transform: `scaleX(${scrollProgress})` }"></div></div>
-              <div class="scroll-stage__ring" :style="{ transform: `rotate(${scrollProgress * 360}deg) scale(${0.75 + scrollProgress * 0.25})` }"><UiIcon size="28">arrow-down</UiIcon></div>
+              <div class="scroll-stage__ring" :style="{ transform: `rotate(${scrollProgress * 360}deg) scale(${0.75 + scrollProgress * 0.25})` }"><au-icon icon="arrow-down" decorative style="font-size: 28px" /></div>
             </div>
           </div>
           <div class="scroll-demo__runway scroll-demo__runway--bottom">

@@ -203,3 +203,18 @@ au-card { min-width: 0; }
     &:disabled { opacity: var(--rx-disabled-opacity); cursor: not-allowed; }
   }
 }
+
+.rx-list--nav { display: flex; flex-direction: column; gap: var(--rx-space-fine); }
+
+.rx-list__link {
+  text-decoration: none;
+  transition: background-color var(--rx-motion-duration-fast) ease, color var(--rx-motion-duration-fast) ease;
+
+  &:hover { background: rgba(var(--rx-theme-on-surface), 0.055); }
+
+  &.is-active { background: rgba(var(--rx-theme-primary), 0.12); color: rgb(var(--rx-theme-primary)); font-weight: var(--rx-font-weight-bold); }
+}
+
+.rx-list__item > au-icon { flex: 0 0 auto; font-size: var(--rx-font-size-lg); }
+.rx-list__content { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: var(--rx-space-fine); }
+.rx-list__subtitle { display: block; color: var(--rx-color-text-subtle); font-size: var(--rx-font-size-label); line-height: var(--rx-line-height-label); }

@@ -3,6 +3,9 @@ import { computed } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
 import PageHeader from '../components/PageHeader.vue';
 import { useAppStore } from '../stores/app';
+import { registerContentParts } from '../aurora/register-content';
+
+void registerContentParts();
 
 const appStore = useAppStore();
 const copy = computed(() => appStore.app.view.visualShowcase);
@@ -22,7 +25,7 @@ const pageDescription = computed(() => activePanel.value.subtitle);
 
 <template>
   <RouterView v-if="route.name === 'visuals-home'" />
-  <UiContainer v-else class="visual-lab py-8 py-md-12" max-width="1240">
+  <div class="rx-container visual-lab py-8 py-md-12" style="max-width: 1240px" v-else>
     <PageHeader
       :eyebrow="copy.staticText.playgroundVisualLab"
       :title="copy.staticText.beyondMovement"
@@ -42,55 +45,58 @@ const pageDescription = computed(() => activePanel.value.subtitle);
       </div>
     </div>
 
-    <UiRow class="visual-lab__layout">
-      <UiCol cols="12" md="3" lg="3">
-        <UiCard class="visual-lab-nav" variant="outlined">
-          <UiCardTitle class="px-4 pt-4 pb-2 text-subtitle-1 font-weight-bold">{{ copy.staticText.visualLab }}</UiCardTitle>
-          <UiCardSubtitle class="px-4 pb-3">{{ copy.staticText.chooseASceneGroup }}</UiCardSubtitle>
-          <UiDivider />
-          <UiList nav density="comfortable" class="pa-2" :aria-label="copy.staticText.visualLabCategories">
-            <UiListItem
-              v-for="panel in panels"
-              :key="panel.id"
-              :to="{ name: panel.name }"
-              :active="route.name === panel.name"
-              :prepend-icon="panel.icon"
-              :title="panel.title"
-              :subtitle="panel.subtitle"
-              rounded="lg"
-              color="primary"
-            />
-          </UiList>
-          <UiDivider />
+    <div class="rx-grid visual-lab__layout">
+      <div class="rx-col" style="--rx-col-span: 12; --rx-col-md: 3; --rx-col-lg: 3">
+        <div class="visual-lab-nav"><au-card variant="outlined" padding="none">
+          <div class="rx-card__title px-4 pt-4 pb-2 text-subtitle-1 font-weight-bold">{{ copy.staticText.visualLab }}</div>
+          <div class="rx-card__subtitle px-4 pb-3">{{ copy.staticText.chooseASceneGroup }}</div>
+          <hr class="rx-divider" />
+          <ul class="rx-list rx-list--nav pa-2" :aria-label="copy.staticText.visualLabCategories">
+            <li v-for="panel in panels" :key="panel.id">
+              <RouterLink
+                :to="{ name: panel.name }"
+                class="rx-list__item rx-list__link"
+                :class="{ 'is-active': route.name === panel.name }"
+                :aria-current="route.name === panel.name ? 'page' : undefined"
+              >
+                <au-icon :icon="panel.icon as never" decorative />
+                <span class="rx-list__content">
+                  <span class="rx-list__title">{{ panel.title }}</span>
+                  <span class="rx-list__subtitle">{{ panel.subtitle }}</span>
+                </span>
+              </RouterLink>
+            </li>
+          </ul>
+          <hr class="rx-divider" />
           <div class="pa-4 text-caption text-medium-emphasis">
-            <UiIcon size="14" class="mr-1" color="success" filled>{{ copy.staticText.mdiCircle }}</UiIcon>
+            <au-icon :icon="copy.staticText.mdiCircle as never" decorative style="font-size: 14px; margin-inline-end: 0.25rem; color: var(--rx-color-success, currentColor)" fill="currentColor" />
             {{ copy.staticText.showingCategoryOnly.replace('{category}', activePanel.title.toLowerCase()) }}
           </div>
-        </UiCard>
-      </UiCol>
+        </au-card></div>
+      </div>
 
-      <UiCol cols="12" md="9" lg="9">
+      <div class="rx-col" style="--rx-col-span: 12; --rx-col-md: 9; --rx-col-lg: 9">
         <div class="visual-lab__panel-heading mb-4">
           <div>
             <div class="text-overline text-primary">{{ copy.staticText.selectedCategory }}</div>
             <h2 class="text-h5 font-weight-bold">{{ pageTitle }}</h2>
             <p class="text-body-2 text-medium-emphasis mb-0">{{ pageDescription }}</p>
           </div>
-          <UiChip size="small" variant="tonal" color="primary">{{ panels.findIndex((panel) => panel.name === route.name) + 1 }} / {{ panels.length }}</UiChip>
+          <au-badge variant="soft" color="primary" size="small" pill>{{ panels.findIndex((panel) => panel.name === route.name) + 1 }} / {{ panels.length }}</au-badge>
         </div>
         <RouterView />
-      </UiCol>
-    </UiRow>
+      </div>
+    </div>
 
-    <UiCard variant="tonal" color="primary" class="visual-footer mt-8">
-      <UiCardText class="pa-5 pa-md-7 d-flex flex-column flex-md-row align-start align-md-center justify-space-between ga-5">
+    <div class="visual-footer mt-8"><au-card variant="surface" padding="none">
+      <div class="rx-card__body pa-5 pa-md-7 d-flex flex-column flex-md-row align-start align-md-center justify-space-between ga-5">
         <div>
           <div class="text-overline mb-2">{{ copy.staticText.thePointOfReFlux }}</div>
           <h2 class="text-h5 font-weight-bold mb-2">{{ copy.staticText.oneReactiveFoundationManyRenderingPossibilities }}</h2>
           <p class="text-body-2 text-medium-emphasis mb-0">{{ copy.staticText.gesturesScrollTimelinesAndPhysicsCanFeedTheSameDomSvgCanvasOrThreeJsLayer }}</p>
         </div>
-        <UiButton color="primary" variant="flat" to="/docs" append-icon="arrow-right">{{ copy.staticText.exploreTheApi }}</UiButton>
-      </UiCardText>
-    </UiCard>
-  </UiContainer>
+        <au-button variant="primary" href="#/docs">{{ copy.staticText.exploreTheApi }} <au-icon icon="arrow-right" decorative /></au-button>
+      </div>
+    </au-card></div>
+  </div>
 </template>
