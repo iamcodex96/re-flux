@@ -54,34 +54,18 @@ for (const file of files) {
   );
 }
 
-// DESIGN-A06: routes retire the in-house `Ui*` primitives one at a time. A route listed here must not use them again.
-// Add the next route's files in the same commit that migrates it; the last commit deletes `UiPrimitives.ts` itself.
-const retiredRoutes = [
-  'views/Docs.vue',
-  'components/DocsComponents',
-  // Playground
-  'components/Playground',
-  'views/AnimationPlayground.vue',
-  'views/TimelinePlayground.vue',
-  'views/EasingsPlayground.vue',
-  'views/ApiPlayground.vue',
-  'components/EventLog.vue',
-  'components/MetricTile.vue',
-  'components/LabeledSlider.vue',
-  // Visual Lab
-  'components/VisualLab',
-  'views/VisualShowcase.vue',
-  // Home, Benchmarks and the shell
-  'views/Home.vue',
-  'views/BrowserBenchmarks.vue',
-  'App.vue',
-  'components/LandingCodeMotion.vue',
-];
+// DESIGN-A06: the in-house `Ui*` primitives are gone. No template may use one, the file and its registration must not
+// return, and no stylesheet may carry a `.ui-*` selector.
 for (const file of files) {
-  const path = relative(sourceRoot, file);
-  if (!retiredRoutes.some((entry) => path === entry || path.startsWith(`${entry}/`))) continue;
-  assert(!/<\/?Ui[A-Z]/.test(await readFile(file, 'utf8')), `${path}: a retired route uses a Ui* primitive again.`);
+  const path = relative(root, file);
+  const text = await readFile(file, 'utf8');
+  if (!file.endsWith('.scss')) assert(!/<\/?Ui[A-Z]/.test(text), `${path}: a Ui* primitive is used again.`);
+  if (file.endsWith('.scss')) assert(!/\.ui-[a-z]/.test(text), `${path}: a .ui-* selector remains.`);
 }
+assert(!(await exists(resolve(sourceRoot, 'components/ui/UiPrimitives.ts'))), 'UiPrimitives.ts must stay deleted.');
+assert(!(await exists(resolve(sourceRoot, 'ui-components.d.ts'))), 'ui-components.d.ts must stay deleted.');
+assert(!(await exists(resolve(sourceRoot, 'styles/components/_ui-primitives.scss'))), '_ui-primitives.scss must stay deleted.');
+assert(!/UiPrimitives|UiComponents/.test(main), 'main.ts must not register the Ui* primitives.');
 
 assert(!(await exists(resolve(sourceRoot, 'plugins/vuetify.ts'))), 'The old framework plugin file still exists.');
 console.log(`UI framework removal checks passed (${files.length} source files inspected).`);

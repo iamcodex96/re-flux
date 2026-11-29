@@ -1,6 +1,6 @@
 # Documentation design system
 
-The docs frontend uses Vue 3, TypeScript, SCSS, CSS custom properties, and the small product-specific primitives in `components/ui/UiPrimitives.ts`. The UI primitives are intentionally lightweight and implemented with semantic HTML; avoid introducing a component-framework dependency for ordinary presentation.
+The docs frontend uses Vue 3, TypeScript, SCSS, CSS custom properties, and Aurora web components (`au-*`) for interactive parts. Structure that Aurora does not cover (grid, card parts, divider, accordion, progress, list, range) is native HTML styled by `styles/components/_native.scss`; the old `Ui*` primitives were retired in DESIGN-A06.
 
 ## Layout principles
 

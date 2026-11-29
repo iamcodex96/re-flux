@@ -39,7 +39,7 @@ assert(
 );
 
 const resetStyles = await readFile(resolve(root, 'apps/docs/src/styles/base/_reset.scss'), 'utf8');
-const uiStyles = await readFile(resolve(root, 'apps/docs/src/styles/components/_ui-primitives.scss'), 'utf8');
+const uiStyles = await readFile(resolve(root, 'apps/docs/src/styles/components/_native.scss'), 'utf8');
 assert(
   /html\s*\{[^}]*scroll-behavior:\s*auto/s.test(resetStyles),
   'Global scrolling must remain instant; opt into smooth scrolling at intentional in-page interactions.',
