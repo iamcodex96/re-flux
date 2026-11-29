@@ -258,14 +258,14 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="motion-playground-card"><au-card variant="outlined" padding="none">
-    <div class="rx-card__title pa-4">
+    <div class="rx-card__title p-4">
       <div class="text-overline text-secondary">{{ copy.staticText.text04GESTUREPHYSICS }}</div>
-      <h2 class="text-h6 ma-0">{{ copy.staticText.dragInertiaSlideFollow }}</h2>
+      <h2 class="text-h6 m-0">{{ copy.staticText.dragInertiaSlideFollow }}</h2>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-0">{{ copy.staticText.dragTheHandleWithAMouseTouch163da4 }}</p>
     </div>
     <hr class="rx-divider" />
-    <div class="rx-card__body pa-4 pa-md-5">
-      <div class="d-flex flex-wrap align-center ga-2 mb-3">
+    <div class="rx-card__body p-4 p-md-5">
+      <div class="d-flex flex-wrap align-center gap-2 mb-3">
         <span class="text-body-2 font-weight-medium">{{ copy.staticText.dragAxis }}</span>
         <div class="rx-segmented" role="group" :aria-label="copy.staticText.dragAxisLock">
           <au-button v-for="axis in (['both', 'x', 'y'] as const)" :key="axis" size="small" :variant="gestureAxis === axis ? 'primary' : 'ghost'" :aria-pressed="String(gestureAxis === axis)" @click="setGestureAxis(axis)">{{ axis === 'both' ? copy.staticText.both : axis === 'x' ? copy.staticText.horizontal : copy.staticText.vertical }}</au-button>
@@ -290,7 +290,7 @@ onBeforeUnmount(() => {
         <div class="rx-col" style="--rx-col-span: 4"><MetricTile :label="copy.staticText.speed" :value="`${dragVelocity.toFixed(0)} px/s`" /></div>
         <div class="rx-col" style="--rx-col-span: 4"><MetricTile :label="copy.staticText.follower" :value="`${Math.round(followerX)}, ${Math.round(followerY)}`" /></div>
       </div>
-      <div class="d-flex flex-wrap align-center ga-2 mb-4">
+      <div class="d-flex flex-wrap align-center gap-2 mb-4">
         <au-badge variant="soft" color="primary" size="small" pill>{{ copy.staticText.pointerdownMoveUp }}</au-badge>
         <au-badge variant="soft" color="secondary" size="small" pill>{{ copy.staticText.exponentialInertia }}</au-badge>
         <au-badge variant="soft" color="neutral" size="small" pill>{{ copy.staticText.springFollower }}</au-badge>

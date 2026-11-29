@@ -51,7 +51,7 @@ const pageDescription = computed(() => activePanel.value.subtitle);
           <div class="rx-card__title px-4 pt-4 pb-2 text-subtitle-1 font-weight-bold">{{ copy.staticText.visualLab }}</div>
           <div class="rx-card__subtitle px-4 pb-3">{{ copy.staticText.chooseASceneGroup }}</div>
           <hr class="rx-divider" />
-          <ul class="rx-list rx-list--nav pa-2" :aria-label="copy.staticText.visualLabCategories">
+          <ul class="rx-list rx-list--nav p-2" :aria-label="copy.staticText.visualLabCategories">
             <li v-for="panel in panels" :key="panel.id">
               <RouterLink
                 :to="{ name: panel.name }"
@@ -68,7 +68,7 @@ const pageDescription = computed(() => activePanel.value.subtitle);
             </li>
           </ul>
           <hr class="rx-divider" />
-          <div class="pa-4 text-caption text-medium-emphasis">
+          <div class="p-4 text-caption text-medium-emphasis">
             <au-icon :icon="copy.staticText.mdiCircle as never" decorative style="font-size: 14px; margin-inline-end: 0.25rem; color: var(--rx-color-success, currentColor)" fill="currentColor" />
             {{ copy.staticText.showingCategoryOnly.replace('{category}', activePanel.title.toLowerCase()) }}
           </div>
@@ -89,7 +89,7 @@ const pageDescription = computed(() => activePanel.value.subtitle);
     </div>
 
     <div class="visual-footer mt-8"><au-card variant="surface" padding="none">
-      <div class="rx-card__body pa-5 pa-md-7 d-flex flex-column flex-md-row align-start align-md-center justify-space-between ga-5">
+      <div class="rx-card__body p-5 p-md-7 d-flex flex-column flex-md-row align-start align-md-center justify-space-between gap-5">
         <div>
           <div class="text-overline mb-2">{{ copy.staticText.thePointOfReFlux }}</div>
           <h2 class="text-h5 font-weight-bold mb-2">{{ copy.staticText.oneReactiveFoundationManyRenderingPossibilities }}</h2>

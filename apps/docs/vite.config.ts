@@ -4,6 +4,7 @@ import { defineConfig, type Plugin } from 'vite';
 import { createGithubPagesRouteFallbackHtml } from '../../scripts/lib/github-pages-route-fallback.mjs';
 import { fluxSourceAliases } from '../../scripts/lib/flux-source-aliases.mjs';
 import vue from '@vitejs/plugin-vue';
+import { NodePackageImporter } from 'sass';
 
 const libraryPackage = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
   version: string;
@@ -30,6 +31,8 @@ export default defineConfig({
     vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('au-') } } }),
     githubPagesRouteFallback,
   ],
+  // `pkg:@re-code/aurora/scss/...` lets the docs generate Aurora's utilities selectively (DESIGN-A06).
+  css: { preprocessorOptions: { scss: { importers: [new NodePackageImporter()] } } },
   optimizeDeps: { exclude: ['@re-code/aurora'] },
   define: {
     __RE_FLUX_VERSION__: JSON.stringify(libraryPackage.version),

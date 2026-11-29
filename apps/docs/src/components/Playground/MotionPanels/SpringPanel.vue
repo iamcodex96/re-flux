@@ -64,13 +64,13 @@ onBeforeUnmount(() => motion.value.dispose());
 
 <template>
   <div class="motion-playground-card"><au-card variant="outlined" padding="none">
-    <div class="rx-card__title pa-4">
+    <div class="rx-card__title p-4">
       <div class="text-overline text-secondary">{{ copy.staticText.text02RETARGETING }}</div>
-      <h2 class="text-h6 ma-0">{{ copy.staticText.springMotion }}</h2>
+      <h2 class="text-h6 m-0">{{ copy.staticText.springMotion }}</h2>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-0">{{ copy.staticText.changeTheTargetWhileMovingPositionAnd2ea5b8 }}</p>
     </div>
     <hr class="rx-divider" />
-    <div class="rx-card__body pa-4 pa-md-5">
+    <div class="rx-card__body p-4 p-md-5">
       <div class="spring-stage mb-4">
         <div class="spring-stage__rail">
           <div class="spring-stage__target" :class="{ 'spring-stage__target--end': motionTarget > 220 }" :style="{ left: `${Math.min(100, Math.max(0, motionTarget / 300 * 100))}%` }"><span>{{ copy.staticText.target }}</span></div>
@@ -80,18 +80,18 @@ onBeforeUnmount(() => motion.value.dispose());
       </div>
 
       <div class="text-body-2 font-weight-medium mb-2">{{ copy.staticText.retargetDuringMotion }}</div>
-      <div class="d-flex flex-wrap ga-2 mb-5">
+      <div class="d-flex flex-wrap gap-2 mb-5">
         <au-button :variant="motionTarget === target ? 'primary' : 'secondary'" v-for="target in [30, 90, 170, 250]" :key="target" @click="retarget(target)">{{ copy.staticText.to }} {{ target }}</au-button>
       </div>
       <div class="mb-5"><au-card variant="surface" padding="none">
-        <div class="rx-card__body pa-4">
+        <div class="rx-card__body p-4">
           <div class="text-subtitle-2 font-weight-bold mb-1">{{ copy.staticText.inertiaProjection }}</div>
           <p class="text-caption text-medium-emphasis mb-3">{{ copy.staticText.estimateAnEndpointFromReleaseVelocityUnitse1b43d }}</p>
           <div class="d-flex justify-end text-body-2 mb-1"><au-badge variant="soft" color="neutral" size="small" pill>{{ releaseVelocity }} {{ copy.staticText.uS }}</au-badge></div>
           <LabeledSlider :label="copy.staticText.releaseVelocityUnitsPerSecond" v-model="releaseVelocity" :min="-1200" :max="1200" :step="40" class="mb-3" />
           <div class="d-flex justify-end text-body-2 mb-1"><au-badge variant="soft" color="neutral" size="small" pill>{{ inertiaFriction }}</au-badge></div>
           <LabeledSlider :label="copy.staticText.inertiaFriction" v-model="inertiaFriction" :min="2" :max="12" :step="1" class="mb-3" />
-          <div class="d-flex flex-wrap align-center ga-3">
+          <div class="d-flex flex-wrap align-center gap-3">
             <au-button variant="secondary" @click="projectRelease"><au-icon icon="arrow-big-right" decorative /> {{ copy.staticText.projectRetarget }}</au-button>
             <au-badge variant="outline" color="neutral" pill v-if="projectedTarget !== null" role="status" aria-live="polite">{{ copy.staticText.projectedEndpoint }} {{ projectedTarget.toFixed(1) }}</au-badge>
           </div>
@@ -105,7 +105,7 @@ onBeforeUnmount(() => motion.value.dispose());
         <div class="d-flex justify-end text-body-2 mb-1"><au-badge variant="soft" color="neutral" size="small" pill>{{ damping }}</au-badge></div>
         <LabeledSlider :label="copy.staticText.springDamping" v-model="damping" :min="5" :max="60" :step="1" />
       </div>
-      <div class="d-flex flex-wrap ga-2 mb-5">
+      <div class="d-flex flex-wrap gap-2 mb-5">
         <au-button variant="secondary" @click="applySpringSettings"><au-icon icon="sliders-vertical" decorative /> {{ copy.staticText.applyPhysics }}</au-button>
         <au-button variant="secondary" @click="motion.pause()"><au-icon icon="pause" decorative /> {{ copy.staticText.pause }}</au-button>
         <au-button variant="secondary" @click="motion.resume()"><au-icon icon="play" decorative /> {{ copy.staticText.resume }}</au-button>

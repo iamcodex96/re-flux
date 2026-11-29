@@ -39,18 +39,18 @@ onBeforeUnmount(() => phaseSubscriptions.splice(0).forEach((subscription) => sub
 
 <template>
   <div class="motion-playground-card"><au-card variant="outlined" padding="none">
-    <div class="rx-card__title pa-4">
+    <div class="rx-card__title p-4">
       <div class="text-overline text-primary">{{ copy.staticText.text03FRAMECOORDINATION }}</div>
-      <h2 class="text-h6 ma-0">{{ copy.staticText.readFirstWriteAfter }}</h2>
+      <h2 class="text-h6 m-0">{{ copy.staticText.readFirstWriteAfter }}</h2>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-0">{{ copy.staticText.theCoordinatorGroupsLayoutReadsBeforeFramea8f69c }}</p>
     </div>
     <hr class="rx-divider" />
-    <div class="rx-card__body pa-4 pa-md-5">
+    <div class="rx-card__body p-4 p-md-5">
       <div ref="frameStage" class="frame-demo-stage mb-4" role="img" :aria-label="copy.staticText.framePhaseExample.replace('{width}', String(measuredWidth))">
         <div class="frame-demo-stage__marker"></div>
         <span>{{ copy.staticText.measuredWidth }} {{ measuredWidth }} {{ copy.staticText.px }}</span>
       </div>
-      <div class="d-flex flex-wrap align-center ga-3 mb-4">
+      <div class="d-flex flex-wrap align-center gap-3 mb-4">
         <au-button variant="primary" @click="runFrameCycle"><au-icon icon="refresh-cw" decorative /> {{ copy.staticText.runOneCoordinatedFrame }}</au-button>
         <au-badge variant="soft" color="secondary" pill v-if="phaseLog.length" role="status" aria-live="polite">{{ phaseLog.length }} {{ copy.staticText.phaseCallbacks }}</au-badge>
       </div>

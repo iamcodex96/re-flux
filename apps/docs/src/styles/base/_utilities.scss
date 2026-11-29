@@ -1,23 +1,13 @@
+@use 'pkg:@re-code/aurora/scss/utilities' as aurora;
 @use '../abstracts/breakpoints' as breakpoints;
 
-// A small local utility set for the documentation and playground layouts.
-$spacing: (0: var(--rx-space-0), 1: var(--rx-space-1), 2: var(--rx-space-2), 3: var(--rx-space-3), 4: var(--rx-space-4), 5: var(--rx-space-5), 6: var(--rx-space-6), 7: var(--rx-space-7), 8: var(--rx-space-8), 10: var(--rx-space-10), 12: var(--rx-space-12), 16: var(--rx-space-16));
-$directions: (t: top, b: bottom, s: inline-start, e: inline-end);
+// Spacing utilities come from Aurora (DESIGN-A06), selectively: one family, the base set plus one
+// breakpoint variant (`md`, the compact header breakpoint, 960px, the same width the docs use). The scale points at
+// the docs spacing tokens (see themes/_aurora-rx.scss). Typography, colour and the few helpers below stay docs-owned,
+// because Aurora has no equivalents for them.
+@include aurora.generate-utilities((spacing), (md: breakpoints.$rx-breakpoint-header-compact));
 
-@each $key, $value in $spacing {
-  .pa-#{$key} { padding: $value !important; }
-  .px-#{$key} { padding-inline: $value !important; }
-  .py-#{$key} { padding-block: $value !important; }
-  .ma-#{$key} { margin: $value !important; }
-  .mx-#{$key} { margin-inline: $value !important; }
-  .my-#{$key} { margin-block: $value !important; }
-  .ga-#{$key}, .gap-#{$key} { gap: $value !important; }
-  @each $abbr, $direction in $directions {
-    .p#{$abbr}-#{$key} { padding-#{$direction}: $value !important; }
-    .m#{$abbr}-#{$key} { margin-#{$direction}: $value !important; }
-  }
-}
-
+// Flex helpers stay docs-owned: Aurora's flex family emits quoted values (`align-items: "center"`), which browsers drop.
 .d-flex { display: flex !important; }
 .d-inline-flex { display: inline-flex !important; }
 .d-block { display: block !important; }
@@ -39,6 +29,14 @@ $directions: (t: top, b: bottom, s: inline-start, e: inline-end);
 .justify-space-around { justify-content: space-around !important; }
 .flex-1-1-auto { flex: 1 1 auto !important; }
 .flex-0-0-auto { flex: 0 0 auto !important; }
+
+// Spacing steps Aurora's scale (0-10) does not have.
+.py-12 { padding-block: var(--rx-space-12) !important; }
+@media (min-width: breakpoints.$rx-breakpoint-header-compact) {
+  .py-md-12 { padding-block: var(--rx-space-12) !important; }
+}
+
+
 .w-100 { width: 100% !important; }
 .h-100 { height: 100% !important; }
 .min-w-0 { min-width: 0 !important; }
@@ -72,30 +70,22 @@ $directions: (t: top, b: bottom, s: inline-start, e: inline-end);
 .font-monospace { font-family: var(--rx-font-mono), monospace !important; }
 .text-truncate { overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
 
+// Responsive flex variants (600px and 960px).
 @media (min-width: breakpoints.$rx-breakpoint-mobile) {
   .flex-sm-row { flex-direction: row !important; }
   .align-sm-start { align-items: flex-start !important; }
   .align-sm-center { align-items: center !important; }
   .align-sm-end { align-items: flex-end !important; }
   .justify-sm-space-between { justify-content: space-between !important; }
-  @each $key, $value in $spacing {
-    .pa-sm-#{$key} { padding: $value !important; }
-    .px-sm-#{$key} { padding-inline: $value !important; }
-    .py-sm-#{$key} { padding-block: $value !important; }
-    .mb-sm-#{$key} { margin-bottom: $value !important; }
-  }
+}
+
+@media (min-width: breakpoints.$rx-breakpoint-header-compact) {
+  .text-md-h4 { font-size: clamp(var(--rx-font-size-xl), 2.5vw, 2.125rem) !important; }
 }
 
 @media (min-width: breakpoints.$rx-breakpoint-header-compact) {
   .align-md-center { align-items: center !important; }
-  .text-md-h4 { font-size: clamp(var(--rx-font-size-xl), 2.5vw, 2.125rem) !important; }
   .flex-md-row { flex-direction: row !important; }
   .d-md-flex { display: flex !important; }
   .d-md-block { display: block !important; }
-  @each $key, $value in $spacing {
-    .pa-md-#{$key} { padding: $value !important; }
-    .px-md-#{$key} { padding-inline: $value !important; }
-    .py-md-#{$key} { padding-block: $value !important; }
-    .mb-md-#{$key} { margin-bottom: $value !important; }
-  }
 }

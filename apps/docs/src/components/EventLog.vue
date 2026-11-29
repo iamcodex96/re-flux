@@ -20,10 +20,10 @@ const emit = defineEmits<{
 
 <template>
   <div class="event-log-card"><au-card variant="outlined" padding="none">
-    <div class="rx-card__title d-flex align-center justify-space-between pa-4 ga-3">
+    <div class="rx-card__title d-flex align-center justify-space-between p-4 gap-3">
       <div>
         <div class="text-overline text-primary">{{ eyebrowText }}</div>
-        <h2 class="text-h6 font-weight-medium ma-0">{{ titleText }}</h2>
+        <h2 class="text-h6 font-weight-medium m-0">{{ titleText }}</h2>
       </div>
       <au-button variant="ghost" size="small" v-bind="entries.length === 0 ? { disabled: true } : {}" @click="emit('clear')"><au-icon icon="trash" decorative /> 
         {{ copy.staticText.clear }}
@@ -35,7 +35,7 @@ const emit = defineEmits<{
         <span class="rx-list__title text-caption font-monospace">{{ entry }}</span>
       </li>
     </ul>
-    <div class="ma-3" v-else><au-alert variant="info">
+    <div class="m-3" v-else><au-alert variant="info">
       {{ emptyMessage }}
     </au-alert></div>
   </au-card></div>

@@ -57,13 +57,13 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="motion-playground-card"><au-card variant="outlined" padding="none">
-    <div class="rx-card__title pa-4">
+    <div class="rx-card__title p-4">
       <div class="text-overline text-primary">{{ copy.staticText.text01VALUESTREAM }}</div>
-      <h2 class="text-h6 ma-0">{{ copy.staticText.tweenNumber }}</h2>
+      <h2 class="text-h6 m-0">{{ copy.staticText.tweenNumber }}</h2>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-0">{{ copy.staticText.aTypedValueAnimationCanFeedAec8ffb }}</p>
     </div>
     <hr class="rx-divider" />
-    <div class="rx-card__body pa-4 pa-md-5">
+    <div class="rx-card__body p-4 p-md-5">
       <div class="rx-grid rx-grid--dense">
         <div class="rx-col" style="--rx-col-span: 4"><au-input type="number" :label="copy.staticText.from" v-au-model="[tweenFrom, (next: unknown) => (tweenFrom = Number(next))]" /></div>
         <div class="rx-col" style="--rx-col-span: 4"><au-input type="number" :label="copy.staticText.to" v-au-model="[tweenTo, (next: unknown) => (tweenTo = Number(next))]" /></div>
@@ -85,7 +85,7 @@ onBeforeUnmount(() => {
       </div>
       <progress class="rx-progress mb-4" :value="tweenProgress * 100" max="100" :aria-label="copy.staticText.tweenProgress" :aria-valuetext="copy.staticText.percentAriaValueText.replace('{percent}', String(Math.round(tweenProgress * 100)))"></progress>
       <LabeledSlider :model-value="tweenProgress" :label="copy.staticText.seekTweenProgress" :min="0" :max="1" :step="0.01" class="mb-4" @update:model-value="seekTween" />
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap gap-2">
         <au-button variant="primary" @click="playTween"><au-icon icon="play" decorative /> {{ copy.staticText.play }}</au-button>
         <au-button variant="secondary" @click="pauseTween"><au-icon icon="pause" decorative /> {{ copy.staticText.pause }}</au-button>
         <au-button variant="secondary" @click="restartTween"><au-icon icon="rotate-ccw" decorative /> {{ copy.staticText.restart }}</au-button>

@@ -58,15 +58,15 @@ onBeforeUnmount(stopCanvasDemo);
 
 <template>
   <div class="motion-playground-card"><au-card variant="outlined" padding="none">
-  <div class="rx-card__title pa-4">
+  <div class="rx-card__title p-4">
     <div class="text-overline text-secondary">{{ copy.staticText.text08RENDERINGADAPTER }}</div>
-    <h2 class="text-h6 ma-0">{{ copy.staticText.canvas2DAdapter }}</h2>
+    <h2 class="text-h6 m-0">{{ copy.staticText.canvas2DAdapter }}</h2>
     <p class="text-body-2 text-medium-emphasis mt-2 mb-0">{{ copy.staticText.theSameHeadlessTweenValueStreamDrivesc5ffb6 }}</p>
   </div>
   <hr class="rx-divider" />
-  <div class="rx-card__body pa-4 pa-md-5">
+  <div class="rx-card__body p-4 p-md-5">
     <canvas ref="canvasElement" class="canvas-adapter-stage mb-4" width="640" height="160" role="img" :aria-label="copy.staticText.canvasAnimationPreview.replace('{position}', canvasPosition.toFixed(1))"></canvas>
-    <div class="d-flex flex-wrap align-center ga-2 mb-4">
+    <div class="d-flex flex-wrap align-center gap-2 mb-4">
       <au-button variant="primary" v-bind="canvasStatus === 'running' ? { disabled: true } : {}" @click="startCanvasDemo"><au-icon icon="play" decorative /> {{ copy.staticText.startCanvasAnimation }}</au-button>
       <au-button variant="outline" v-bind="canvasStatus === 'idle' ? { disabled: true } : {}" @click="stopCanvasDemo"><au-icon icon="square" decorative /> {{ copy.staticText.stopAndClear }}</au-button>
       <au-badge variant="soft" :color="canvasStatus === 'running' ? 'success' : 'neutral'" pill>{{ canvasStatusLabel }}</au-badge>

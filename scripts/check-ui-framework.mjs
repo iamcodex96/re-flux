@@ -62,6 +62,13 @@ for (const file of files) {
   if (!file.endsWith('.scss')) assert(!/<\/?Ui[A-Z]/.test(text), `${path}: a Ui* primitive is used again.`);
   if (file.endsWith('.scss')) assert(!/\.ui-[a-z]/.test(text), `${path}: a .ui-* selector remains.`);
 }
+// Utilities are generated selectively from Aurora's Sass (styles/base/_utilities.scss); the whole stylesheet is too big.
+for (const file of files) {
+  assert(
+    !/@re-code\/aurora\/utilities/.test(await readFile(file, 'utf8')),
+    `${relative(root, file)}: import Aurora utilities through the Sass generator, never utilities.css.`,
+  );
+}
 assert(!(await exists(resolve(sourceRoot, 'components/ui/UiPrimitives.ts'))), 'UiPrimitives.ts must stay deleted.');
 assert(!(await exists(resolve(sourceRoot, 'ui-components.d.ts'))), 'ui-components.d.ts must stay deleted.');
 assert(!(await exists(resolve(sourceRoot, 'styles/components/_ui-primitives.scss'))), '_ui-primitives.scss must stay deleted.');

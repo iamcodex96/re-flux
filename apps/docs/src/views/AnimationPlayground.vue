@@ -99,12 +99,12 @@ onBeforeUnmount(() => { animation.value.stop(); });
 <div class="rx-grid" style="align-items: start">
       <div class="rx-col" style="--rx-col-span: 12; --rx-col-md: 4; --rx-col-lg: 3">
         <au-card variant="outlined" padding="none">
-          <div class="rx-card__title d-flex align-center justify-space-between ga-3 pa-4">
-            <div><div class="text-overline text-primary">{{ copy.staticText.configuration }}</div><h2 class="text-h6 ma-0">{{ copy.staticText.options }}</h2></div>
+          <div class="rx-card__title d-flex align-center justify-space-between gap-3 p-4">
+            <div><div class="text-overline text-primary">{{ copy.staticText.configuration }}</div><h2 class="text-h6 m-0">{{ copy.staticText.options }}</h2></div>
             <au-badge variant="soft" color="neutral" size="small" pill>{{ copy.staticText.constructor }}</au-badge>
           </div>
           <hr class="rx-divider" />
-          <div class="rx-card__body pa-4">
+          <div class="rx-card__body p-4">
             <div class="mb-5">
               <div class="d-flex justify-end mb-1"><au-badge variant="soft" color="primary" size="small" pill>{{ duration }} ms</au-badge></div>
               <LabeledSlider :label="copy.staticText.durationMilliseconds" v-model="duration" :min="150" :max="3000" :step="50" />
@@ -122,7 +122,7 @@ onBeforeUnmount(() => { animation.value.stop(); });
             <au-switch :label="copy.staticText.yoyoAlternateDirection" v-au-model:checked="[yoyo, (next: unknown) => (yoyo = next === true)]" />
           </div>
           <hr class="rx-divider" />
-          <div class="rx-card__actions d-flex flex-column align-stretch pa-4 ga-2">
+          <div class="rx-card__actions d-flex flex-column align-stretch p-4 gap-2">
             <div class="rx-block-button"><au-button variant="primary" @click="applyOptions">{{ copy.staticText.applyOptions }} <au-icon icon="refresh-cw" decorative /></au-button></div>
             <p class="text-caption text-medium-emphasis mb-0">{{ copy.staticText.constructorOptionsAreImmutableApplyingStopsAndReplacesTheActiveInstance }}</p>
           </div>
@@ -131,12 +131,12 @@ onBeforeUnmount(() => { animation.value.stop(); });
 
       <div class="rx-col" style="--rx-col-span: 12; --rx-col-md: 8; --rx-col-lg: 9">
         <au-card variant="outlined" padding="none">
-          <div class="rx-card__title d-flex flex-wrap align-center justify-space-between ga-3 pa-4">
-            <div><div class="text-overline text-primary">{{ copy.staticText.livePreview }}</div><h2 class="text-h6 ma-0">{{ copy.staticText.motionStage }}</h2></div>
+          <div class="rx-card__title d-flex flex-wrap align-center justify-space-between gap-3 p-4">
+            <div><div class="text-overline text-primary">{{ copy.staticText.livePreview }}</div><h2 class="text-h6 m-0">{{ copy.staticText.motionStage }}</h2></div>
             <au-badge variant="soft" :color="state === 'running' ? 'success' : state === 'paused' ? 'warning' : state === 'completed' ? 'secondary' : 'neutral'" size="small" pill role="status" aria-live="polite">{{ stateLabel }}</au-badge>
           </div>
           <hr class="rx-divider" />
-          <div class="rx-card__body pa-4 pa-md-5">
+          <div class="rx-card__body p-4 p-md-5">
             <div class="motion-stage">
               <div class="stage-track"><span class="track-start">0</span><span class="track-end">100%</span></div>
               <div class="motion-box-track"><div class="motion-box" :style="boxStyle"><span>{{ copy.staticText.rx }}</span></div></div>
@@ -148,7 +148,7 @@ onBeforeUnmount(() => { animation.value.stop(); });
               <div class="rx-col" style="--rx-col-span: 4"><MetricTile :label="copy.staticText.state" :value="stateLabel" /></div>
             </div>
             <progress class="rx-progress mb-5" :value="progress * 100" max="100" :aria-label="copy.staticText.animationProgress" :aria-valuetext="progressPercent"></progress>
-            <div class="d-flex flex-wrap ga-2 mb-5">
+            <div class="d-flex flex-wrap gap-2 mb-5">
               <au-button variant="primary" @click="playAnimation"><au-icon icon="play" decorative /> {{ copy.staticText.play }}</au-button>
               <au-button variant="secondary" @click="pauseAnimation"><au-icon icon="pause" decorative /> {{ copy.staticText.pause }}</au-button>
               <au-button variant="secondary" @click="stopAnimation"><au-icon icon="square" decorative /> {{ copy.staticText.stop }}</au-button>
@@ -158,7 +158,7 @@ onBeforeUnmount(() => { animation.value.stop(); });
               <div class="d-flex justify-space-between text-body-2 mb-2"><span>{{ copy.staticText.seek }}</span><span class="font-weight-medium">{{ progressPercent }}</span></div>
               <LabeledSlider :label="copy.staticText.seekAnimationProgress" :model-value="progress" :min="0" :max="1" :step="0.01" @update:model-value="seekFromInput" />
             </div>
-            <au-button variant="outline" @click="playAndWait"><au-icon icon="braces" decorative /> {{ copy.staticText.playAndAwaitWith }} <code class="ml-1">await animation</code></au-button>
+            <au-button variant="outline" @click="playAndWait"><au-icon icon="braces" decorative /> {{ copy.staticText.playAndAwaitWith }} <code>await animation</code></au-button>
           </div>
         </au-card>
 

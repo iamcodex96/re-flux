@@ -58,9 +58,9 @@ const snippets = computed(() => copy.value.snippets);
   </section>
   <div class="mt-7 mb-4">
     <au-card variant="outlined" padding="medium">
-    <div class="d-flex flex-wrap align-center ga-4">
+    <div class="d-flex flex-wrap align-center gap-4">
       <span class="docs-prompt-icon"><au-icon icon="audio-waveform" decorative style="font-size: 24px" /></span>
-      <div class="flex-grow-1 docs-prompt-copy"><div class="text-overline text-secondary">{{ ui.newPlayground }}</div><h3 class="text-subtitle-1 font-weight-bold ma-0">{{ ui.valuesPhysics }}</h3><p class="text-body-2 text-medium-emphasis mt-1 mb-0">{{ ui.motionCardPrefix }} <code>Tween&lt;T&gt;</code>, {{ ui.motionCardSuffix }}</p></div>
+      <div class="flex-grow-1 docs-prompt-copy"><div class="text-overline text-secondary">{{ ui.newPlayground }}</div><h3 class="text-subtitle-1 font-weight-bold m-0">{{ ui.valuesPhysics }}</h3><p class="text-body-2 text-medium-emphasis mt-1 mb-0">{{ ui.motionCardPrefix }} <code>Tween&lt;T&gt;</code>, {{ ui.motionCardSuffix }}</p></div>
       <au-button href="#/playground/streams" variant="primary">{{ ui.exploreApi }} <au-icon icon="arrow-right" decorative /></au-button>
     </div>
     </au-card>

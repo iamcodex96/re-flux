@@ -219,7 +219,7 @@ onBeforeUnmount(() => {
             <p class="api-example-description">{{ copy.staticText.offsetsAreNormalizedTo01EachKeyframeCanOverrideTheEasingUsedByItsOutgoingSegment }}</p>
           </div>
           <hr class="rx-divider" />
-          <div class="rx-card__body pa-4 pa-md-5">
+          <div class="rx-card__body p-4 p-md-5">
             <div class="api-keyframe-stage mb-4">
               <div class="api-keyframe-grid" />
               <div class="api-keyframe-track" />
@@ -227,12 +227,12 @@ onBeforeUnmount(() => {
               <div class="api-keyframe-markers"><span>0</span><span>140</span><span>70</span><span>180</span></div>
             </div>
             <div class="rx-grid rx-grid--dense mb-3">
-              <div class="rx-col" style="--rx-col-span: 4"><div class="rx-sheet pa-3"><div class="text-caption text-medium-emphasis">{{ copy.staticText.value }}</div><div class="text-body-1 font-weight-bold">{{ sequenceValue.toFixed(1) }}</div></div></div>
-              <div class="rx-col" style="--rx-col-span: 4"><div class="rx-sheet pa-3"><div class="text-caption text-medium-emphasis">{{ copy.staticText.progress }}</div><div class="text-body-1 font-weight-bold">{{ Math.round(sequenceProgress * 100) }}%</div></div></div>
-              <div class="rx-col" style="--rx-col-span: 4"><div class="rx-sheet pa-3"><div class="text-caption text-medium-emphasis">{{ copy.staticText.state }}</div><div class="text-body-1 font-weight-bold">{{ sequenceStateLabel }}</div></div></div>
+              <div class="rx-col" style="--rx-col-span: 4"><div class="rx-sheet p-3"><div class="text-caption text-medium-emphasis">{{ copy.staticText.value }}</div><div class="text-body-1 font-weight-bold">{{ sequenceValue.toFixed(1) }}</div></div></div>
+              <div class="rx-col" style="--rx-col-span: 4"><div class="rx-sheet p-3"><div class="text-caption text-medium-emphasis">{{ copy.staticText.progress }}</div><div class="text-body-1 font-weight-bold">{{ Math.round(sequenceProgress * 100) }}%</div></div></div>
+              <div class="rx-col" style="--rx-col-span: 4"><div class="rx-sheet p-3"><div class="text-caption text-medium-emphasis">{{ copy.staticText.state }}</div><div class="text-body-1 font-weight-bold">{{ sequenceStateLabel }}</div></div></div>
             </div>
             <LabeledSlider :model-value="sequenceProgress" :label="copy.staticText.seekKeyframeSequence" :min="0" :max="1" :step="0.01" class="mb-3" @update:model-value="seekSequence" />
-            <div class="d-flex flex-wrap ga-2">
+            <div class="d-flex flex-wrap gap-2">
               <au-button variant="primary" @click="playSequence"><au-icon icon="play" decorative /> {{ copy.staticText.play }}</au-button>
               <au-button variant="outline" @click="restartSequence"><au-icon icon="rotate-ccw" decorative /> {{ copy.staticText.restart }}</au-button>
               <au-button variant="outline" @click="stopSequence"><au-icon icon="square" decorative /> {{ copy.staticText.stop }}</au-button>
@@ -254,11 +254,11 @@ onBeforeUnmount(() => {
             <p class="api-example-description">{{ copy.staticText.passASelectorAnElementOrAnIterableSuchAsANodelistEveryTargetAndPropertySharesOneTimeline }}</p>
           </div>
           <hr class="rx-divider" />
-          <div class="rx-card__body pa-4 pa-md-5">
+          <div class="rx-card__body p-4 p-md-5">
             <div class="api-demo-stage mb-4" :aria-label="copy.staticText.fiveElementsAnimatedByOneSelector">
               <div v-for="index in demoCount" :key="index" class="api-demo-item" :data-index="index">{{ String(index).padStart(2, '0') }}</div>
             </div>
-            <div class="d-flex flex-wrap align-center ga-2 mb-4">
+            <div class="d-flex flex-wrap align-center gap-2 mb-4">
               <au-badge variant="soft" color="primary" size="small" pill>{{ copy.staticText.selectorApiDemoItem }}</au-badge>
               <au-badge variant="soft" color="secondary" size="small" pill>{{ copy.staticText.propertySpecificTiming }}</au-badge>
               <au-badge variant="soft" :color="domState === 'playing' ? 'success' : 'neutral'" size="small" pill role="status" aria-live="polite">{{ domStateLabel }}</au-badge>
@@ -267,7 +267,7 @@ onBeforeUnmount(() => {
               <div class="rx-col" style="--rx-col-span: 6"><LabeledSlider v-model="domDuration" :label="copy.staticText.durationMs" :min="200" :max="1400" :step="50" /></div>
               <div class="rx-col" style="--rx-col-span: 6"><LabeledSlider v-model="domStagger" :label="copy.staticText.staggerMs" :min="0" :max="180" :step="5" /></div>
             </div>
-            <div class="d-flex flex-wrap ga-2 mb-4">
+            <div class="d-flex flex-wrap gap-2 mb-4">
               <au-button variant="primary" @click="playDOMAnimation"><au-icon icon="play" decorative /> {{ copy.staticText.play }}</au-button>
               <au-button variant="outline" @click="resetDOMAnimation"><au-icon icon="rotate-ccw" decorative /> {{ copy.staticText.applyAndReset }}</au-button>
               <au-button variant="outline" @click="disposeDOMAnimation"><au-icon icon="brush-cleaning" decorative /> {{ copy.staticText.dispose }}</au-button>
@@ -290,7 +290,7 @@ onBeforeUnmount(() => {
         <p class="api-example-description">{{ copy.staticText.composeHeadlessAnimatableitemsWithoutWritingManualOffsetsSwitchModesToCompareEachTimingModel }}</p>
       </div>
       <hr class="rx-divider" />
-      <div class="rx-card__body pa-4 pa-md-5">
+      <div class="rx-card__body p-4 p-md-5">
         <div class="composition-helper-stage mb-4" role="img" :aria-label="copy.staticText.threeAnimatedTracksShowingTheSelectedTimelineComposition">
           <div v-for="(progress, index) in compositionProgress" :key="index" class="composition-helper-track">
             <span class="composition-helper-track__label">{{ ['A', 'B', 'C'][index] }}</span>
@@ -301,7 +301,7 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <p class="text-caption text-medium-emphasis mb-3">{{ copy.staticText.compositionDurationSummary.replace('{duration}', String(compositionDuration)) }}</p>
-        <div class="d-flex flex-wrap ga-2 mb-4" role="group" :aria-label="copy.staticText.chooseTimelineComposition">
+        <div class="d-flex flex-wrap gap-2 mb-4" role="group" :aria-label="copy.staticText.chooseTimelineComposition">
           <au-button :variant="compositionMode === 'sequence' ? 'primary' : 'outline'" @click="playComposition('sequence')">{{ copy.staticText.sequence }}</au-button>
           <au-button :variant="compositionMode === 'parallel' ? 'primary' : 'outline'" @click="playComposition('parallel')">{{ copy.staticText.parallel }}</au-button>
           <au-button :variant="compositionMode === 'staggered' ? 'primary' : 'outline'" @click="playComposition('staggered')">{{ copy.staticText.staggeredFromCenter }}</au-button>

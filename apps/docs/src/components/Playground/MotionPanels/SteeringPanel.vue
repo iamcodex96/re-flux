@@ -222,14 +222,14 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="motion-playground-card steering-playground-card"><au-card variant="outlined" padding="none">
-    <div class="rx-card__title pa-4">
+    <div class="rx-card__title p-4">
       <div class="text-overline text-primary">{{ copy.staticText.natureOfCodeInspiredMotion }}</div>
-      <h2 class="text-h6 ma-0">{{ copy.staticText.steeringAndFlowFields }}</h2>
+      <h2 class="text-h6 m-0">{{ copy.staticText.steeringAndFlowFields }}</h2>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-0">{{ copy.staticText.inspectAutonomousAgentsCombiningFlowSteeringAndSeparation }}</p>
     </div>
     <hr class="rx-divider" />
-    <div class="rx-card__body pa-4 pa-md-5">
-      <div class="d-flex flex-wrap align-end ga-3 mb-4 steering-playground-controls">
+    <div class="rx-card__body p-4 p-md-5">
+      <div class="d-flex flex-wrap align-end gap-3 mb-4 steering-playground-controls">
         <div class="steering-playground-controls__mode">
           <au-select :label="copy.staticText.behaviorMode" v-au-model.change="[mode, (next: unknown) => (mode = next as typeof mode)]"><option v-for="option in modeOptions" :key="option.value" :value="option.value">{{ option.title }}</option></au-select>
         </div>
@@ -256,7 +256,7 @@ onBeforeUnmount(() => {
         @pointerdown="onPointerMove"
       />
       <p class="text-body-2 text-medium-emphasis mb-4">{{ mode === 'flow' ? copy.staticText.flowFieldInstructions : copy.staticText.targetInstructions }}</p>
-      <div class="d-flex flex-wrap align-center ga-2 mb-4">
+      <div class="d-flex flex-wrap align-center gap-2 mb-4">
         <au-button variant="primary" v-bind="running ? { disabled: true } : {}" @click="startSimulation"><au-icon icon="play" decorative /> {{ copy.staticText.startSimulation }}</au-button>
         <au-button variant="secondary" v-bind="!running ? { disabled: true } : {}" @click="pauseSimulation"><au-icon icon="pause" decorative /> {{ copy.staticText.pauseSimulation }}</au-button>
         <au-button variant="outline" @click="resetSimulation"><au-icon icon="refresh-cw" decorative /> {{ copy.staticText.resetSimulation }}</au-button>

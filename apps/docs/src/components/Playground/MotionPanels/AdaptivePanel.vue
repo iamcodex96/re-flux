@@ -100,13 +100,13 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="motion-playground-card"><au-card variant="outlined" padding="none">
-  <div class="rx-card__title pa-4">
+  <div class="rx-card__title p-4">
     <div class="text-overline text-primary">{{ copy.staticText.text07CADENCEAWAREINTERPOLATION }}</div>
-    <h2 class="text-h6 ma-0">{{ copy.staticText.adaptiveTweenDuration }}</h2>
+    <h2 class="text-h6 m-0">{{ copy.staticText.adaptiveTweenDuration }}</h2>
     <p class="text-body-2 text-medium-emphasis mt-2 mb-0">{{ copy.staticText.compareFastSlowAndIrregularTimestampedStreams2aa1a2 }}</p>
   </div>
   <hr class="rx-divider" />
-  <div class="rx-card__body pa-4 pa-md-5">
+  <div class="rx-card__body p-4 p-md-5">
     <div class="stream-chart mb-4">
       <svg viewBox="0 0 320 120" preserveAspectRatio="none" role="img" :aria-label="copy.staticText.adaptiveTweenHistoryAriaLabel.replace('{value}', adaptiveValue.toFixed(1)).replace('{cadence}', adaptiveCadence.toFixed(1)).replace('{duration}', adaptiveDuration.toFixed(1))">
         <line v-for="y in [12, 36, 60, 84, 108]" :key="y" x1="0" :y1="y" x2="320" :y2="y" class="stream-chart__grid" />
@@ -114,7 +114,7 @@ onBeforeUnmount(() => {
         <circle v-if="adaptivePath" cx="310" :cy="108 - Math.min(100, Math.max(0, adaptiveValue)) * 0.96" r="3.5" class="adaptive-chart__point" />
       </svg>
     </div>
-    <div class="d-flex flex-wrap ga-2 mb-4">
+    <div class="d-flex flex-wrap gap-2 mb-4">
       <au-button variant="secondary" @click="sendAdaptivePattern('fast')">{{ copy.staticText.simulateFastStream }}</au-button>
       <au-button variant="secondary" @click="sendAdaptivePattern('slow')">{{ copy.staticText.simulateSlowStream }}</au-button>
       <au-button variant="outline" @click="sendAdaptivePattern('jitter')">{{ copy.staticText.simulateJitter }}</au-button>

@@ -116,14 +116,14 @@ onBeforeUnmount(() => {
 <div class="rx-grid" style="align-items: start">
       <div class="rx-col" style="--rx-col-span: 12; --rx-col-md: 4; --rx-col-lg: 3">
         <au-card variant="outlined" padding="none">
-          <div class="rx-card__title d-flex align-center justify-space-between pa-4">
-            <div><div class="text-overline text-primary">{{ copy.staticText.composition }}</div><h2 class="text-h6 ma-0">{{ steps.length }} {{ copy.staticText.segments }}</h2></div>
+          <div class="rx-card__title d-flex align-center justify-space-between p-4">
+            <div><div class="text-overline text-primary">{{ copy.staticText.composition }}</div><h2 class="text-h6 m-0">{{ steps.length }} {{ copy.staticText.segments }}</h2></div>
             <au-badge variant="soft" color="neutral" size="small" pill>{{ copy.staticText.ms }}</au-badge>
           </div>
           <hr class="rx-divider" />
-          <div class="rx-card__body pa-4">
+          <div class="rx-card__body p-4">
             <div v-for="(step, index) in steps" :key="step.label" class="mb-6">
-              <div class="d-flex align-center ga-2 mb-3"><au-badge variant="soft" color="primary" pill>{{ index + 1 }}</au-badge><span class="text-subtitle-2 font-weight-bold">{{ step.label }}</span></div>
+              <div class="d-flex align-center gap-2 mb-3"><au-badge variant="soft" color="primary" pill>{{ index + 1 }}</au-badge><span class="text-subtitle-2 font-weight-bold">{{ step.label }}</span></div>
               <div class="d-flex justify-end mb-1"><au-badge variant="soft" color="primary" size="small" pill>{{ step.duration }} ms</au-badge></div>
               <LabeledSlider :label="copy.staticText.segmentDurationMilliseconds" v-model="step.duration" :min="150" :max="1600" :step="50" class="mb-3" />
               <div class="mb-2"><au-select :label="copy.staticText.offset" v-au-model.change="[step.offset, (next: unknown) => (step.offset = next as typeof step.offset)]"><option v-for="option in [{ title: copy.staticText.startAtZero, value: 'start' }, { title: copy.staticText.sequential, value: 'seq' }, { title: copy.staticText.plusDelay, value: 'plus' }, { title: copy.staticText.minusOverlap, value: 'minus' }, { title: copy.staticText.parallel, value: 'parallel' }, { title: copy.staticText.absolute, value: 'absolute' }]" :key="option.value" :value="option.value">{{ option.title }}</option></au-select></div>
@@ -139,7 +139,7 @@ onBeforeUnmount(() => {
             </div>
           </div>
           <hr class="rx-divider" />
-          <div class="rx-card__actions d-flex flex-column align-stretch pa-4 ga-2">
+          <div class="rx-card__actions d-flex flex-column align-stretch p-4 gap-2">
             <div class="rx-block-button"><au-button variant="primary" @click="applyOptions"><au-icon icon="refresh-cw" decorative /> {{ copy.staticText.applyComposition }}</au-button></div>
             <p class="text-caption text-medium-emphasis mb-0">{{ copy.staticText.offsetsResolveInInsertionOrderStartTimesAreClampedToZero }}</p>
           </div>
@@ -148,12 +148,12 @@ onBeforeUnmount(() => {
 
       <div class="rx-col" style="--rx-col-span: 12; --rx-col-md: 8; --rx-col-lg: 9">
         <au-card variant="outlined" padding="none">
-          <div class="rx-card__title d-flex flex-wrap align-center justify-space-between ga-3 pa-4">
-            <div><div class="text-overline text-primary">{{ copy.staticText.timelineInspector }}</div><h2 class="text-h6 ma-0">{{ copy.staticText.ganttView }}</h2></div>
+          <div class="rx-card__title d-flex flex-wrap align-center justify-space-between gap-3 p-4">
+            <div><div class="text-overline text-primary">{{ copy.staticText.timelineInspector }}</div><h2 class="text-h6 m-0">{{ copy.staticText.ganttView }}</h2></div>
             <au-badge variant="soft" :color="state === 'running' ? 'success' : state === 'paused' ? 'warning' : state === 'completed' ? 'secondary' : 'neutral'" size="small" pill role="status" aria-live="polite">{{ stateLabel }}</au-badge>
           </div>
           <hr class="rx-divider" />
-          <div class="rx-card__body pa-4 pa-md-5">
+          <div class="rx-card__body p-4 p-md-5">
             <div class="gantt-ruler"><span>{{ copy.staticText.text0Ms }}</span><span>{{ Math.round(duration / 2) }} ms</span><span>{{ Math.round(duration) }} ms</span></div>
             <div class="gantt-chart">
               <div class="gantt-playhead" :class="{ 'gantt-playhead--end': progress > 0.72 }" :style="{ left: `${Math.min(100, Math.max(0, progress * 100))}%` }"><span>{{ Math.round(progress * duration) }} ms</span></div>
@@ -168,21 +168,21 @@ onBeforeUnmount(() => {
               <div class="rx-col" style="--rx-col-span: 4"><MetricTile :label="copy.staticText.progress" :value="progressLabel" /></div>
               <div class="rx-col" style="--rx-col-span: 4"><MetricTile :label="copy.staticText.segments" :value="segments.length" /></div>
             </div>
-            <div class="d-flex flex-wrap ga-2 mb-5">
+            <div class="d-flex flex-wrap gap-2 mb-5">
               <au-button variant="primary" @click="playTimeline"><au-icon icon="play" decorative /> {{ copy.staticText.play }}</au-button>
               <au-button variant="secondary" @click="pauseTimeline"><au-icon icon="pause" decorative /> {{ copy.staticText.pause }}</au-button>
               <au-button variant="secondary" @click="stopTimeline"><au-icon icon="square" decorative /> {{ copy.staticText.stop }}</au-button>
               <au-button variant="secondary" @click="restartTimeline"><au-icon icon="rotate-ccw" decorative /> {{ copy.staticText.restart }}</au-button>
             </div>
             <div class="mb-5"><div class="d-flex justify-end mb-1"><au-badge variant="soft" color="neutral" size="small" pill>{{ progressLabel }}</au-badge></div><LabeledSlider :label="copy.staticText.seekTimelineProgress" :model-value="progress" :min="0" :max="1" :step="0.01" @update:model-value="seekFromInput" /></div>
-            <au-button variant="outline" @click="playAndWait"><au-icon icon="braces" decorative /> {{ copy.staticText.playAndAwaitWith }} <code class="ml-1">await timeline</code></au-button>
+            <au-button variant="outline" @click="playAndWait"><au-icon icon="braces" decorative /> {{ copy.staticText.playAndAwaitWith }} <code>await timeline</code></au-button>
           </div>
         </au-card>
 
         <div class="mt-4"><au-card variant="outlined" padding="none">
-          <div class="rx-card__title pa-4"><div><div class="text-overline text-primary">{{ copy.staticText.childrenControlledBySeek }}</div><h2 class="text-h6 ma-0">{{ copy.staticText.items }}</h2></div></div>
+          <div class="rx-card__title p-4"><div><div class="text-overline text-primary">{{ copy.staticText.childrenControlledBySeek }}</div><h2 class="text-h6 m-0">{{ copy.staticText.items }}</h2></div></div>
           <hr class="rx-divider" />
-          <div class="rx-card__body pa-4"><div class="timeline-objects"><div v-for="(step, index) in steps" :key="step.label" class="timeline-object-row"><span>{{ step.label }}</span><div class="object-track"><div class="object-rail"><div class="object-box" :class="`segment-${index}`" :style="{ left: `${Math.min(1, Math.max(0, stepProgress[index] ?? 0)) * 100}%`, transform: `translateX(-50%) scale(${0.8 + (stepProgress[index] ?? 0) * 0.2})`, opacity: String(0.35 + (stepProgress[index] ?? 0) * 0.65) }"><span>{{ index + 1 }}</span></div></div></div><b>{{ Math.round((stepProgress[index] ?? 0) * 100) }}%</b></div></div></div>
+          <div class="rx-card__body p-4"><div class="timeline-objects"><div v-for="(step, index) in steps" :key="step.label" class="timeline-object-row"><span>{{ step.label }}</span><div class="object-track"><div class="object-rail"><div class="object-box" :class="`segment-${index}`" :style="{ left: `${Math.min(1, Math.max(0, stepProgress[index] ?? 0)) * 100}%`, transform: `translateX(-50%) scale(${0.8 + (stepProgress[index] ?? 0) * 0.2})`, opacity: String(0.35 + (stepProgress[index] ?? 0) * 0.65) }"><span>{{ index + 1 }}</span></div></div></div><b>{{ Math.round((stepProgress[index] ?? 0) * 100) }}%</b></div></div></div>
         </au-card></div>
 
         <EventLog

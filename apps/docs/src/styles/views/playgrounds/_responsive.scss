@@ -32,10 +32,6 @@
 }
 
 @media (max-width: breakpoints.$rx-breakpoint-mobile) {
-  .motion-playground-card .rx-card__title {
-    padding: var(--rx-space-3-5);
-  }
-
   .composition-helper-stage {
     padding: var(--rx-space-4-5) var(--rx-space-3);
   }
