@@ -168,6 +168,67 @@ async function checkRoute(browser, origin, [route, label], reducedMotion) {
   }
 }
 
+/** DESIGN-001: the hero telemetry stage shows real coordinator values, pauses, respects reduced motion, and the scroll cue keeps the hash. */
+async function checkHomeScenarios(browser, origin) {
+  const problems = [];
+  const open = async (reducedMotion) => {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
+    });
+    const page = await context.newPage();
+    await page.goto(`${origin}/#/`, { waitUntil: 'load' });
+    await page.locator('.telemetry-stage').waitFor({ state: 'visible' });
+    return { context, page };
+  };
+  const frameValue = (page) => page.locator('[data-telemetry-frame]').innerText();
+
+  const live = await open(false);
+  try {
+    await live.page.waitForTimeout(2500);
+    const value = await frameValue(live.page);
+    if (!/^\d+(\.\d)? ms$/.test(value)) problems.push(`stage frame value is "${value}", expected a number of ms`);
+
+    const button = live.page.locator('.telemetry-stage__pause');
+    if (!/^Pause/.test(await button.innerText())) problems.push('pause button should start as "Pause telemetry"');
+    await button.click();
+    if (!/^Play/.test(await button.innerText())) problems.push('pause button should become "Play telemetry"');
+    const frozen = await frameValue(live.page);
+    await live.page.waitForTimeout(1200);
+    if ((await frameValue(live.page)) !== frozen) problems.push('frame value changed while paused');
+
+    await live.page.locator('.home-hero__scroll').click();
+    await live.page.waitForTimeout(1200);
+    const after = await live.page.evaluate(() => {
+      const story = document.querySelector('#home-story').getBoundingClientRect();
+      return { hash: location.hash, top: story.top, height: window.innerHeight };
+    });
+    if (after.hash !== '#/') problems.push(`scroll cue changed the hash to ${after.hash}`);
+    if (after.top > after.height * 0.6) problems.push('scroll cue did not bring #home-story into view');
+  } finally {
+    await live.context.close();
+  }
+
+  const reduced = await open(true);
+  try {
+    await reduced.page.waitForTimeout(1500);
+    const value = await frameValue(reduced.page);
+    if (value !== 'Reduced motion')
+      problems.push(`reduced motion stage shows "${value}", expected the Reduced motion label`);
+    const before = await reduced.page
+      .locator('.telemetry-stage__traces .telemetry-stage__trace--delta')
+      .getAttribute('d');
+    await reduced.page.waitForTimeout(1000);
+    const later = await reduced.page
+      .locator('.telemetry-stage__traces .telemetry-stage__trace--delta')
+      .getAttribute('d');
+    if (before !== later) problems.push('sparkline updated under reduced motion');
+  } finally {
+    await reduced.context.close();
+  }
+  return problems;
+}
+
 runSingleFluxCheck();
 const built = providedDist ? null : await buildDocsApp();
 const distDirectory = providedDist ?? built.directory;
@@ -189,6 +250,14 @@ try {
         process.stdout.write(`    ${problem}\n`);
         failures.push(`${outcome.label} (${outcome.mode}): ${problem}`);
       }
+    }
+  }
+  if (!selfTest && !updateKnown) {
+    const homeProblems = await checkHomeScenarios(browser, server.origin);
+    process.stdout.write(`${homeProblems.length === 0 ? '✓' : '✗'} home telemetry stage, pause and scroll cue\n`);
+    for (const problem of homeProblems) {
+      process.stdout.write(`    ${problem}\n`);
+      failures.push(`home scenarios: ${problem}`);
     }
   }
   if (updateKnown) {
@@ -213,7 +282,9 @@ try {
 }
 
 if (failures.length > 0) {
-  process.stderr.write(`\n${failures.length} problem(s) found.\n`);
+  process.stderr.write(
+    `\n${failures.length} problem(s) found:\n${failures.map((failure) => `  - ${failure}`).join('\n')}\n`,
+  );
   process.exit(1);
 }
 process.stdout.write('✓ docs e2e smoke passed\n');

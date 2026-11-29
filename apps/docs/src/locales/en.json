@@ -2967,7 +2967,16 @@
           "flow": "FLOW",
           "observableMotionOutput": "observable → motion → output",
           "illustrativeMotionPipelineAriaLabel": "Illustrative motion pipeline",
-          "animatedVectorPipelineAriaLabel": "Animated vector paths and nodes illustrate values moving through a reactive animation pipeline."
+          "animatedVectorPipelineAriaLabel": "Animated vector paths and nodes illustrate values moving through a reactive animation pipeline.",
+          "subscribers": "SUBSCRIBERS",
+          "pendingReadWrite": "READ / WRITE",
+          "frameWork": "WORK",
+          "frameDelta": "FRAME Δ",
+          "clockIdle": "@ref:app.view.common.states.lowercaseIdle",
+          "measuring": "measuring",
+          "reducedMotion": "Reduced motion",
+          "pauseTelemetry": "Pause telemetry",
+          "playTelemetry": "Play telemetry"
         }
       },
       "easingCurve": {

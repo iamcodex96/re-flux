@@ -90,13 +90,29 @@ assert.ok(
     home.includes("window.addEventListener('scroll', activateLandingMotionAfterScroll"),
   'Landing motion must remain disabled until the user scrolls.',
 );
-for (const component of ['LandingTelemetryStage', 'LandingLabPreview', 'LandingPrincipleVisual', 'LandingCodeMotion']) {
+for (const component of ['LandingLabPreview', 'LandingPrincipleVisual', 'LandingCodeMotion']) {
   assert.match(
     home,
     new RegExp(`<${component}[^>]*:motion-enabled=\"hasScrolled\"`),
     `${component} must receive the first-scroll motion gate from Home.`,
   );
 }
+// DESIGN-001 (owner default, proposal Q5): the above-the-fold telemetry stage starts after the first idle callback
+// instead of the first scroll; the stage itself still waits until it is visible. Below-the-fold components keep the gate.
+assert.match(
+  home,
+  /<LandingTelemetryStage[^>]*:motion-enabled="telemetryReady"/,
+  'The telemetry stage must start after the first idle callback, not after the first scroll.',
+);
+assert.ok(
+  home.includes('scheduleTelemetry') && home.includes('requestIdleCallback'),
+  'The telemetry stage gate must be the first idle callback.',
+);
+assert.ok(!/href="#/.test(home), 'Home must not use in-page hash links: they change the route under hash history.');
+assert.ok(
+  home.includes('@click="scrollToStory"') && home.includes('scrollIntoView'),
+  'The hero scroll cue must scroll the story section into view without touching the hash.',
+);
 assert.ok(
   home.includes('storyMotionEnabled') && home.includes('storyVisibilityObserver'),
   'Scroll-linked story motion must wait until the story section approaches the viewport.',
