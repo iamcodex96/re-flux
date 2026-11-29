@@ -32,6 +32,8 @@
   --rx-border-opacity: 1;
   --rx-medium-emphasis-opacity: 0.82;
   --rx-low-emphasis-opacity: 0.66;
+  // Text floor (DESIGN-A04): the weakest text alpha that reaches 4.5:1 on every dark surface (about 6:1 at 0.58).
+  --rx-text-floor-opacity: 0.58;
   --rx-high-emphasis-opacity: 0.96;
   --rx-opacity-subdued: 0.72;
 
@@ -52,7 +54,7 @@
   --rx-brand-surface-sunken: rgb(var(--rx-brand-surface-sunken-rgb));
   --rx-brand-text: rgb(var(--rx-brand-text-rgb));
   --rx-brand-text-muted: rgba(var(--rx-brand-text-rgb), 0.68);
-  --rx-brand-text-subtle: rgba(var(--rx-brand-text-rgb), 0.46);
+  --rx-brand-text-subtle: rgba(var(--rx-brand-text-rgb), 0.58);
   --rx-brand-primary: rgb(var(--rx-brand-primary-rgb));
   --rx-brand-primary-strong: rgb(var(--rx-brand-primary-strong-rgb));
   --rx-brand-secondary: rgb(var(--rx-brand-secondary-rgb));

@@ -1,0 +1,219 @@
+/**
+ * DESIGN-002: end-to-end smoke of the production docs build with an accessibility scan.
+ *
+ *   npm run check:docs-e2e                 build to a temp dir (base "/"), then run every route in both motion modes
+ *   node scripts/check-docs-e2e.mjs --dist <dir>   reuse a build made with base "/"
+ *   node scripts/check-docs-e2e.mjs --self-test    inject an unlabeled <button> before axe; the run MUST fail
+ *
+ * Per route and motion mode it checks: the h1 is visible, no console error or page error, axe reports no serious or
+ * critical violation (including inside Aurora's open shadow roots), and the requestAnimationFrame counter never saw
+ * more than one outstanding callback (one shared clock). It also records the first-load JS and CSS totals of `/`.
+ *
+ * The RAF counter is an init script that wraps `requestAnimationFrame` before the app loads; the app ships no test
+ * hooks. Before anything else it runs `check-single-flux.mjs`.
+ */
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+import { buildDocsApp, launchChromium, serveDirectory } from './lib/browser-bench.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+const selfTest = args.includes('--self-test');
+const updateKnown = args.includes('--update-known');
+const distIndex = args.indexOf('--dist');
+const providedDist = distIndex === -1 ? null : path.resolve(args[distIndex + 1] ?? '');
+
+/** Every smoke route: the path after `#`, and a label. */
+const ROUTES = [
+  ['/', 'home'],
+  ['/visuals', 'visual lab'],
+  ['/playground/spring', 'playground spring'],
+  ['/docs/introduction', 'docs introduction'],
+  ['/docs/api-reference', 'docs api reference'],
+  ['/benchmarks', 'benchmarks'],
+];
+const IDLE_ROUTE = '/docs/introduction';
+const IDLE_WINDOW_MS = 1000;
+const SETTLE_MS = 1500;
+
+const SERIOUS = new Set(['serious', 'critical']);
+
+/**
+ * Serious or critical axe findings that exist today and are being worked off (a ratchet, not an exemption): the Home
+ * route's micro-labels. Keyed by route, then `rule|normalized selector`. A finding that is not listed fails the run,
+ * and a listed finding that no longer appears fails it too, so the list can only shrink. Refresh it after a deliberate
+ * change with `--update-known`.
+ */
+const KNOWN_FILE = path.join(root, 'scripts/data/docs-e2e-known-violations.json');
+function readKnown() {
+  try {
+    return JSON.parse(readFileSync(KNOWN_FILE, 'utf8'));
+  } catch {
+    return {};
+  }
+}
+const known = readKnown();
+const seenKeys = new Map(ROUTES.map(([route]) => [route, new Set()]));
+const normalizeSelector = (selector) =>
+  selector
+    .replace(/\[data-v-[a-z0-9]+=""\]/g, '')
+    .replace(/:nth-child\(\d+\)/g, '')
+    .replace(/\[data-story-index="\d+"\]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+const axeSource = readFileSync(path.join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
+
+/** Counts outstanding requestAnimationFrame callbacks and remembers the peak and the last request time. */
+const RAF_COUNTER = `(() => {
+  const state = { outstanding: 0, peak: 0, lastRequestAt: 0, total: 0 };
+  const pending = new Map();
+  const nativeRequest = window.requestAnimationFrame.bind(window);
+  const nativeCancel = window.cancelAnimationFrame.bind(window);
+  window.requestAnimationFrame = (callback) => {
+    state.total += 1;
+    state.lastRequestAt = performance.now();
+    state.outstanding += 1;
+    state.peak = Math.max(state.peak, state.outstanding);
+    const id = nativeRequest((time) => {
+      if (pending.delete(id)) state.outstanding -= 1;
+      callback(time);
+    });
+    pending.set(id, true);
+    return id;
+  };
+  window.cancelAnimationFrame = (id) => {
+    if (pending.delete(id)) state.outstanding -= 1;
+    nativeCancel(id);
+  };
+  Object.defineProperty(window, '__rafState', { value: state });
+})();`;
+
+function runSingleFluxCheck() {
+  const result = spawnSync(process.execPath, [path.join(root, 'scripts/check-single-flux.mjs')], {
+    cwd: root,
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 0, `check-single-flux.mjs must pass first.\n${result.stdout}${result.stderr}`);
+}
+
+/** Sum of the gzip size of the JS and CSS an HTML file requests directly (scripts, modulepreloads, stylesheets). */
+function firstLoadTotals(distDirectory) {
+  const html = readFileSync(path.join(distDirectory, 'index.html'), 'utf8');
+  let js = 0;
+  let css = 0;
+  for (const [, href] of html.matchAll(/(?:src|href)="\/([^"]+\.(?:js|css))"/g)) {
+    const size = gzipSync(readFileSync(path.join(distDirectory, href))).length;
+    if (href.endsWith('.js')) js += size;
+    else css += size;
+  }
+  return { js, css };
+}
+
+async function scan(page, label) {
+  await page.addScriptTag({ content: axeSource });
+  if (selfTest) await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<button></button>'));
+  const violations = await page.evaluate(async () => {
+    const results = await window.axe.run(document, { resultTypes: ['violations'] });
+    return results.violations.map((violation) => ({
+      id: violation.id,
+      impact: violation.impact,
+      nodes: violation.nodes.map((node) => node.target.join(' ')),
+    }));
+  });
+  return violations.filter((violation) => SERIOUS.has(violation.impact)).map((violation) => ({ ...violation, label }));
+}
+
+async function checkRoute(browser, origin, [route, label], reducedMotion) {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 800 },
+    reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
+  });
+  const page = await context.newPage();
+  const problems = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(`console error: ${message.text()}`);
+  });
+  page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));
+  await page.addInitScript({ content: RAF_COUNTER });
+  try {
+    await page.goto(`${origin}/#${route}`, { waitUntil: 'load' });
+    await page.locator('h1').first().waitFor({ state: 'visible', timeout: 15_000 });
+    await page.waitForTimeout(SETTLE_MS);
+    const raf = await page.evaluate(() => ({ ...window.__rafState, now: performance.now() }));
+    if (raf.peak > 1) problems.push(`RAF peak ${raf.peak} outstanding callbacks (one shared clock allows 1)`);
+    if (reducedMotion && route === IDLE_ROUTE) {
+      await page.waitForTimeout(IDLE_WINDOW_MS);
+      const idle = await page.evaluate(() => ({ ...window.__rafState, now: performance.now() }));
+      if (idle.outstanding !== 0) problems.push(`clock not idle: ${idle.outstanding} outstanding callbacks`);
+      if (idle.now - idle.lastRequestAt < IDLE_WINDOW_MS)
+        problems.push('clock not idle: a frame was requested in the last second');
+    }
+    const allowed = new Set(known[route] ?? []);
+    const fresh = new Map();
+    for (const violation of await scan(page, label)) {
+      for (const node of violation.nodes) {
+        const key = `${violation.id}|${normalizeSelector(node)}`;
+        seenKeys.get(route).add(key);
+        if (!allowed.has(key) && !updateKnown) fresh.set(key, violation.impact);
+      }
+    }
+    for (const [key, impact] of fresh) problems.push(`axe ${impact} ${key.replace('|', ': ')}`);
+    return { label, mode: reducedMotion ? 'reduced' : 'motion', peak: raf.peak, problems };
+  } finally {
+    await context.close();
+  }
+}
+
+runSingleFluxCheck();
+const built = providedDist ? null : await buildDocsApp();
+const distDirectory = providedDist ?? built.directory;
+const server = await serveDirectory(distDirectory);
+let browser;
+const failures = [];
+try {
+  browser = await launchChromium();
+  for (const reducedMotion of [false, true]) {
+    for (const entry of ROUTES) {
+      let outcome = await checkRoute(browser, server.origin, entry, reducedMotion);
+      if (outcome.problems.length > 0 && !selfTest)
+        outcome = await checkRoute(browser, server.origin, entry, reducedMotion); // retry once
+      const status = outcome.problems.length === 0 ? '✓' : '✗';
+      process.stdout.write(
+        `${status} ${outcome.label.padEnd(20)} ${outcome.mode.padEnd(7)} RAF peak ${outcome.peak}\n`,
+      );
+      for (const problem of outcome.problems) {
+        process.stdout.write(`    ${problem}\n`);
+        failures.push(`${outcome.label} (${outcome.mode}): ${problem}`);
+      }
+    }
+  }
+  if (updateKnown) {
+    const next = {};
+    for (const [route, keys] of seenKeys) if (keys.size > 0) next[route] = [...keys].sort();
+    mkdirSync(path.dirname(KNOWN_FILE), { recursive: true });
+    writeFileSync(KNOWN_FILE, `${JSON.stringify(next, null, 2)}\n`);
+    process.stdout.write(`known violations written to ${path.relative(root, KNOWN_FILE)}\n`);
+  } else if (!selfTest) {
+    for (const [route, keys] of Object.entries(known)) {
+      const fixed = keys.filter((key) => !seenKeys.get(route)?.has(key));
+      if (fixed.length > 0)
+        failures.push(`${route}: ${fixed.length} known violation(s) no longer appear; remove them with --update-known`);
+    }
+  }
+  const totals = firstLoadTotals(distDirectory);
+  process.stdout.write(`first load of / (entry, gzip): JS ${totals.js} B, CSS ${totals.css} B\n`);
+} finally {
+  await browser?.close();
+  await server.close();
+  await built?.dispose();
+}
+
+if (failures.length > 0) {
+  process.stderr.write(`\n${failures.length} problem(s) found.\n`);
+  process.exit(1);
+}
+process.stdout.write('✓ docs e2e smoke passed\n');
