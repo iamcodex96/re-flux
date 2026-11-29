@@ -126,6 +126,10 @@ With every Aurora component released, the "shim" and "native range" workarounds 
 
 ### Stage 4. Big bets and integration showcase (proposal "Phase C")
 
+**In progress on branch `feat/redesign-stage-4` (2026-11-29).** Started with the items that need neither a user decision nor the waived gate row 16: DESIGN-011, then DESIGN-013 and DESIGN-014. Not started on purpose: DESIGN-012 (three.js, question 6), DESIGN-A10 (question 3), DESIGN-A09 (blocked by row 16) and DESIGN-015 (needs ENGINE-A).
+
+`DESIGN-011` is done: Home's hero is `HeroScene`, a render ladder chosen by the quality governor. Tier 0 is an inline-SVG poster that is always in the markup (and what first paint and the LCP see), tier 1 adds an SVG layer that follows the pointer through a `RetargetableMotion` spring, and tier 2 is a flow-field canvas (`createSteeringSwarm`, pointer and scroll influence, 110 agents at governor tier 3 and 60 at tier 2, `resizeCanvas` at a pixel ratio of at most 1.5). Tiers 1 and 2 are separate chunks (2.1 KB gzip together) loaded after the first idle callback; reduced motion, "Static" and hidden tabs keep the poster or pause. The fluid shader moved to the Visual Lab shaders page (`shader-fluid` is a selectable study there) and Home no longer mounts any WebGL. The Home chunk grew 0.5 KB. E2e covers AC 1 to 3 and the chunk budgets; `check-home-experience.mjs` and `check-visual-lab-complete.mjs` were rewritten for the ladder. Not measured: the Lighthouse LCP and CLS of AC 6 (descriptive only), and Tier 3 is reserved for DESIGN-012.
+
 | Item | Title | Score | Depends on (revised) |
 |---|---|---|---|
 | DESIGN-011 | Hero render ladder, tiers 0 to 2 | 18 | DESIGN-005, A02, ENG-FONTS (soft) |

@@ -16,6 +16,7 @@ const shaders: readonly { id: VisualLabShaderKind; title: string; category: stri
   { id: 'dispersion', title: copy.value.staticText.chromaticDispersion, category: 'COLOR SEPARATION', description: copy.value.staticText.independentSpectralChannelsFormAMovingInterference4483fe },
   { id: 'shader-aurora', title: copy.value.staticText.auroraInterference, category: 'WAVE INTERFERENCE', description: copy.value.staticText.twoMovingBandsBlendCyanAndViolet192ad4 },
   { id: 'shader-spectrum', title: copy.value.staticText.spectralRefraction, category: 'RADIAL SPECTRUM', description: copy.value.staticText.radialInterferenceAndPointerOffsetDemonstrateA87b4ff },
+  { id: 'shader-fluid', title: copy.value.staticText.fluidNoiseField, category: 'DOMAIN WARPING', description: copy.value.staticText.warpedNoiseDriftsAcrossTheFieldInCyanAndViolet },
 ];
 const selected = computed(() => shaders.find((shader) => shader.id === activeShader.value) ?? shaders[0]!);
 const snippet = computed(() => `import { Tween } from '@re-code/flux';

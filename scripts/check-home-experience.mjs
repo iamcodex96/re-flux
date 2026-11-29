@@ -20,6 +20,8 @@ const telemetryStyles = await source('apps/docs/src/styles/components/landing-te
 const storyStyles = await source('apps/docs/src/styles/views/home/_story.scss');
 const labPreview = await source('apps/docs/src/components/LandingLabPreview.vue');
 const app = await source('apps/docs/src/App.vue');
+const heroScene = await source('apps/docs/src/components/HeroScene.vue');
+const heroTier2 = await source('apps/docs/src/components/HeroTier2.vue');
 
 for (const section of ['home-hero', 'home-story-runway', 'home-lab', 'home-closing']) {
   assert.ok(home.includes(section), `Home is missing the ${section} section.`);
@@ -36,53 +38,45 @@ assert.ok(
   'Chapters are reached by scrolling, never by hash fragments.',
 );
 assert.ok(home.includes('<LandingTelemetryStage'), 'Home must render the telemetry hero visual.');
-assert.match(
-  home,
-  /<VisualLabShaderPreview[\s\S]*?kind="shader-fluid"[\s\S]*?:active="heroFluidActive"/,
-  'The Fluid Noise shader should be mounted as the Home hero background.',
+// DESIGN-011: the hero is a render ladder chosen by the quality governor, not a shader background.
+assert.ok(home.includes('<HeroScene />'), 'The Home hero must render the HeroScene ladder.');
+assert.ok(
+  !home.includes('VisualLabShaderPreview'),
+  'The fluid shader lives on /visuals/shaders only; Home must not mount it.',
 );
 assert.ok(
-  home.includes('defineAsyncComponent(() => import('),
-  'The heavy Home shader component must be code-split and loaded asynchronously.',
+  heroScene.includes("defineAsyncComponent(() => import('./HeroTier1.vue'))") &&
+    heroScene.includes("defineAsyncComponent(() => import('./HeroTier2.vue'))"),
+  'Hero tiers 1 and 2 must be code-split chunks.',
 );
 assert.ok(
-  home.includes('scheduleHeroShader') && home.includes('requestIdleCallback'),
-  'The Home shader should be requested during idle time, not during initial rendering.',
-);
-const shaderSchedule = home.match(/function scheduleHeroShader\(\): void \{([\s\S]*?)\n\}/)?.[1] ?? '';
-assert.ok(shaderSchedule.length > 0, 'Home must define a deferred shader scheduler.');
-assert.ok(
-  !shaderSchedule.includes('hasScrolled') && !shaderSchedule.includes('heroFluidActive'),
-  'The Home hero shader must not wait for scroll or intersection to begin loading.',
-);
-const shaderPreferenceSync =
-  home.match(/function syncDeferredHeroShaderPreference\(\): void \{([\s\S]*?)\n\}/)?.[1] ?? '';
-assert.ok(
-  shaderPreferenceSync.length > 0 &&
-    !shaderPreferenceSync.includes('hasScrolled') &&
-    !shaderPreferenceSync.includes('heroFluidActive'),
-  'Hero shader loading may defer for motion preferences or hidden tabs, but not for scroll position.',
+  heroScene.includes('requestIdleCallback') && heroScene.includes('idleReady'),
+  'Hero tiers must load after the first idle callback, behind the static poster.',
 );
 assert.ok(
-  home.includes('!heroMotionPreferences.snapshot.visible'),
-  'The Home shader must stay deferred while the document is hidden.',
+  heroScene.includes('class="hero-scene__poster"') && heroScene.includes('data-tier'),
+  'The inline SVG poster is always in the markup and the stage exposes data-tier.',
 );
 assert.ok(
-  home.includes('v-if="!heroShaderRequested"'),
-  'The Home hero must show a static visual while the shader chunk is deferred.',
+  heroScene.includes('quality.preferences.snapshot.reducedMotion') && heroScene.includes('snapshot.visible'),
+  'The hero keeps the poster for reduced motion and pauses while the tab is hidden.',
 );
-assert.ok(home.includes('getSiteMotion()'), 'Home shader background must use the shared site motion source.');
 assert.ok(
-  home.includes('heroVisibilityObserver?.disconnect()'),
-  'Home shader background must stop observing visibility on unmount.',
+  heroTier2.includes('PIXEL_RATIO_CAP = 1.5') && heroTier2.includes('resizeCanvas(canvas.value, { pixelRatio'),
+  'The tier 2 canvas must use resizeCanvas with an explicit pixel ratio of at most 1.5.',
 );
+assert.ok(
+  heroTier2.includes('frameCoordinator.frames$') && heroTier2.includes('subscription.unsubscribe()'),
+  'Tier 2 must draw on the shared clock and release it when paused.',
+);
+assert.ok(home.includes('getSiteMotion()'), 'Home must use the shared site motion source.');
 assert.ok(
   home.includes('heroMotionSubscription?.unsubscribe()') && !home.includes('heroMotionPreferences.destroy()'),
   'Home must release its subscription to the shared site motion source without destroying it.',
 );
 assert.ok(
   !home.includes('home-hero__wave-field') && !home.includes('home-wave-flow'),
-  'The old SVG-wave hero treatment should be removed in favor of the Fluid Noise shader.',
+  'The old SVG-wave hero treatment must not return.',
 );
 assert.ok(home.includes('<LandingCodeMotion'), 'Home must render Code in Motion.');
 assert.ok(

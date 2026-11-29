@@ -18,9 +18,11 @@ export type VisualExperimentKind =
   | 'shader-spectrum';
 
 /** Shader studies still selectable inside the Visual Lab. */
-export type VisualLabShaderKind = Extract<VisualExperimentKind, 'dispersion' | 'shader-aurora' | 'shader-spectrum'>;
-/** Shared shader preview programs; the fluid field is reserved for the Home hero. */
-export type ShaderPreviewKind = VisualLabShaderKind | 'shader-fluid';
+export type VisualLabShaderKind =
+  | Extract<VisualExperimentKind, 'dispersion' | 'shader-aurora' | 'shader-spectrum'>
+  | 'shader-fluid';
+/** Shared shader preview programs; the fluid field lives on the shaders page only (DESIGN-011). */
+export type ShaderPreviewKind = VisualLabShaderKind;
 export type VisualExperimentCategory = 'physics' | 'shader' | 'svg' | 'canvas';
 
 export interface VisualLabStageConfig {

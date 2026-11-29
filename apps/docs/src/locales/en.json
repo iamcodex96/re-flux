@@ -3276,6 +3276,8 @@
       },
       "visualShadersPanel": {
         "staticText": {
+          "fluidNoiseField": "Fluid noise field",
+          "warpedNoiseDriftsAcrossTheFieldInCyanAndViolet": "Warped noise drifts across the field in cyan and violet, the study the Home hero used before its render ladder.",
           "experimentalGPUWEBGL": "EXPERIMENTAL GPU / WEBGL",
           "shadersUniforms": "Shaders & uniforms",
           "reFluxAnimatesTheDataWebGLRendersd2228b": "re;Flux animates the data; WebGL renders the pixels. These standalone experiments use a Tween value stream to drive a fragment-shader time uniform.",

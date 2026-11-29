@@ -77,23 +77,15 @@ for (const kind of ['dispersion', 'shader-aurora', 'shader-spectrum']) {
 }
 assert.ok(
   shaderPreview.includes('shader-fluid'),
-  'Fluid Noise shader implementation must remain available for the Home hero.',
+  'Fluid Noise shader implementation must remain available for the shaders page.',
 );
-assert.match(
-  home,
-  /<VisualLabShaderPreview[\s\S]*?kind="shader-fluid"[\s\S]*?:active="heroFluidActive"/,
-  'Fluid Noise Field must be rendered as the Home hero background.',
-);
+assert.ok(!home.includes('VisualLabShaderPreview'), 'The fluid shader lives on the Visual Lab shaders page only.');
 assert.doesNotMatch(
   registry,
   /shader-fluid|Fluid Noise Field/,
   'Fluid Noise Field must not remain as a Visual Lab card.',
 );
-assert.doesNotMatch(
-  shadersPanel,
-  /shader-fluid|Fluid noise field/i,
-  'Fluid Noise Field must not remain selectable on the Visual Lab shader page.',
-);
+assert.match(shadersPanel, /shader-fluid/, 'Fluid Noise Field must be selectable on the Visual Lab shader page.');
 assert.match(shaderPreview, /getContext\('webgl'/, 'Shader previews must use a real WebGL context.');
 assert.match(
   shaderPreview,

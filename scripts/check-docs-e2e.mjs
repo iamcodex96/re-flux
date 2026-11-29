@@ -283,6 +283,53 @@ async function checkPauseMotion(browser, origin) {
   return problems;
 }
 
+/** DESIGN-011: the hero render ladder: one renderer from tier 1 up, the poster under "Static", bounded agents when throttled. */
+async function checkHeroLadder(browser, origin) {
+  const problems = [];
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/#/`, { waitUntil: 'load' });
+    await page.waitForTimeout(2500);
+    const tier = Number(await page.locator('.hero-scene').getAttribute('data-tier'));
+    if (!(tier >= 1)) problems.push(`the hero tier is ${tier} after 2 s with motion allowed, expected at least 1`);
+    const renderers = await page.evaluate(
+      () => document.querySelectorAll('.hero-scene canvas, .hero-scene .hero-tier-1').length,
+    );
+    if (renderers !== 1) problems.push(`${renderers} hero renderers are active, expected exactly one`);
+
+    const session = await context.newCDPSession(page);
+    await session.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+    await page.waitForTimeout(5000);
+    const agents = Number(await page.locator('.hero-scene').getAttribute('data-agents'));
+    if (agents > 300) problems.push(`${agents} hero agents under x6 CPU throttling, expected at most 300`);
+    await session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  } finally {
+    await context.close();
+  }
+
+  const still = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' });
+  await still.addInitScript(() => localStorage.setItem('re-flux-quality', 'static'));
+  const stillPage = await still.newPage();
+  try {
+    await stillPage.goto(`${origin}/#/`, { waitUntil: 'load' });
+    await stillPage.waitForTimeout(2500);
+    const tier = Number(await stillPage.locator('.hero-scene').getAttribute('data-tier'));
+    if (tier !== 0) problems.push(`the hero tier is ${tier} under "Static", expected the poster (0)`);
+    const bitmaps = await stillPage.evaluate(
+      () =>
+        [...document.querySelectorAll('.home-hero canvas')].filter((canvas) => canvas.width > 0 && canvas.height > 0)
+          .length,
+    );
+    if (bitmaps > 0) problems.push(`${bitmaps} hero canvas bitmap(s) exist under "Static"`);
+    const poster = await stillPage.locator('.hero-scene__poster').count();
+    if (poster !== 1) problems.push('the poster is missing under "Static"');
+  } finally {
+    await still.close();
+  }
+  return problems;
+}
+
 /** DESIGN-010: the Motion Design Lab: linear() export, keyboard-operable pad and bezier handles, static previews. */
 async function checkMotionLab(browser, origin) {
   const problems = [];
@@ -665,6 +712,32 @@ try {
       if (readFileSync(path.join(distDirectory, href[1]), 'utf8').includes('object unsubscribed')) {
         failures.push(`rxjs entered the entry bundle (${href[1]}) through the motion switch`);
       }
+    }
+  }
+  if (!selfTest && !updateKnown) {
+    const heroProblems = await checkHeroLadder(browser, server.origin);
+    process.stdout.write(`${heroProblems.length === 0 ? '✓' : '✗'} hero render ladder\n`);
+    for (const problem of heroProblems) {
+      process.stdout.write(`    ${problem}\n`);
+      failures.push(`hero ladder: ${problem}`);
+    }
+    const assetFiles = readdirSync(path.join(distDirectory, 'assets'));
+    const tierChunks = assetFiles.filter((file) => /^HeroTier[12]-.*\.js$/.test(file));
+    const tierSize = tierChunks.reduce(
+      (sum, file) => sum + gzipSync(readFileSync(path.join(distDirectory, 'assets', file))).length,
+      0,
+    );
+    process.stdout.write(`hero tier chunks (${tierChunks.length}): ${tierSize} B gzip\n`);
+    if (tierChunks.length !== 2 || tierSize > 6144)
+      failures.push(
+        `the hero tier 1-2 chunks are ${tierSize} B gzip in ${tierChunks.length} file(s), expected 2 files within 6 KB`,
+      );
+    const homeChunk = assetFiles.find((file) => /^Home-.*\.js$/.test(file));
+    if (homeChunk) {
+      const size = gzipSync(readFileSync(path.join(distDirectory, 'assets', homeChunk))).length;
+      process.stdout.write(`home chunk ${homeChunk}: ${size} B gzip\n`);
+      if (size > 10859 + 1024)
+        failures.push(`the Home chunk is ${size} B gzip, more than 1 KB over the 10859 B baseline`);
     }
   }
   if (!selfTest && !updateKnown) {

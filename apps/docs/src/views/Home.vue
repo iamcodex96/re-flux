@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { createScrollTrigger, type ScrollTriggerController } from '@lib/dom';
 import { RetargetableMotion } from '@lib';
@@ -7,13 +7,13 @@ import { getSiteMotion } from '../motion/siteMotion';
 import type { Subscription } from 'rxjs';
 import { useAppStore } from '../stores/app';
 import { versionInstallCommand } from '../utils/packageInstall';
+import HeroScene from '../components/HeroScene.vue';
 import LandingTelemetryStage from '../components/LandingTelemetryStage.vue';
 import LandingCodeMotion from '../components/LandingCodeMotion.vue';
 import LandingLabPreview, { type LandingLabPreviewKind } from '../components/LandingLabPreview.vue';
 import LandingPrincipleVisual, { type LandingPrincipleVisualKind } from '../components/LandingPrincipleVisual.vue';
 import ChapterRail from '../components/ChapterRail.vue';
 import { chapterAt, createStoryTimeline, type StoryTimeline } from '../motion/storyTimeline';
-const VisualLabShaderPreview = defineAsyncComponent(() => import('../components/VisualLab/VisualLabShaderPreview.vue'));
 
 type IdleWindow = Window & {
   requestIdleCallback?: (callback: () => void, options?: { timeout?: number }) => number;
@@ -26,9 +26,6 @@ const hasScrolled = ref(false);
 /** The above-the-fold telemetry stage starts once the page has been idle (and when it is visible, which the stage checks itself). */
 const telemetryReady = ref(false);
 const storyIntro = ref<HTMLElement | null>(null);
-const heroSection = ref<HTMLElement | null>(null);
-const heroFluidActive = ref(false);
-const heroShaderRequested = ref(false);
 const heroMotionPreferences = getSiteMotion();
 const storyRunway = ref<HTMLElement | null>(null);
 const storyVisible = ref(false);
@@ -52,10 +49,7 @@ function getPrincipleVisualKind(index: string): LandingPrincipleVisualKind {
   return kinds[Math.max(0, Math.min(kinds.length - 1, Number(index) - 1))] ?? 'stream';
 }
 const stepElements: HTMLElement[] = [];
-let heroVisibilityObserver: IntersectionObserver | null = null;
 let storyVisibilityObserver: IntersectionObserver | null = null;
-let heroShaderIdleHandle: number | null = null;
-let heroShaderTimeout: number | null = null;
 let heroMotionSubscription: Subscription | null = null;
 let storyTrigger: ScrollTriggerController | null = null;
 let storyTimeline: StoryTimeline | null = null;
@@ -115,46 +109,6 @@ function activateLandingMotionAfterScroll(): void {
   if (window.scrollY <= 0 || hasScrolled.value) return;
   hasScrolled.value = true;
   window.removeEventListener('scroll', activateLandingMotionAfterScroll);
-}
-
-function cancelDeferredHeroShader(): void {
-  const idleWindow = window as IdleWindow;
-  if (heroShaderIdleHandle !== null) {
-    idleWindow.cancelIdleCallback?.(heroShaderIdleHandle);
-    heroShaderIdleHandle = null;
-  }
-  if (heroShaderTimeout !== null) {
-    window.clearTimeout(heroShaderTimeout);
-    heroShaderTimeout = null;
-  }
-}
-
-function scheduleHeroShader(): void {
-  if (heroShaderRequested.value || heroMotionPreferences.snapshot.reducedMotion || !heroMotionPreferences.snapshot.visible) return;
-  cancelDeferredHeroShader();
-
-  const idleWindow = window as IdleWindow;
-  if (typeof idleWindow.requestIdleCallback === 'function') {
-    heroShaderIdleHandle = idleWindow.requestIdleCallback(() => {
-      heroShaderIdleHandle = null;
-      if (!heroMotionPreferences.snapshot.reducedMotion && heroMotionPreferences.snapshot.visible) heroShaderRequested.value = true;
-    }, { timeout: 1800 });
-    return;
-  }
-
-  // Safari and older browsers without requestIdleCallback get a short post-render delay.
-  heroShaderTimeout = window.setTimeout(() => {
-    heroShaderTimeout = null;
-    if (!heroMotionPreferences.snapshot.reducedMotion && heroMotionPreferences.snapshot.visible) heroShaderRequested.value = true;
-  }, 900);
-}
-
-function syncDeferredHeroShaderPreference(): void {
-  if (heroMotionPreferences.snapshot.reducedMotion || !heroMotionPreferences.snapshot.visible) {
-    cancelDeferredHeroShader();
-    return;
-  }
-  scheduleHeroShader();
 }
 
 function disconnectScrollTrigger(): void {
@@ -240,21 +194,10 @@ onMounted(async () => {
   if (window.scrollY > 0) hasScrolled.value = true;
   else window.addEventListener('scroll', activateLandingMotionAfterScroll, { passive: true });
 
-  if (heroSection.value && typeof IntersectionObserver !== 'undefined') {
-    heroVisibilityObserver = new IntersectionObserver((entries) => {
-      heroFluidActive.value = Boolean(entries[0]?.isIntersecting);
-    }, { threshold: 0.01 });
-    heroVisibilityObserver.observe(heroSection.value);
-  } else {
-    heroFluidActive.value = true;
-  }
-
   heroMotionSubscription = heroMotionPreferences.state$.subscribe(() => {
-    syncDeferredHeroShaderPreference();
     handleSpringMotionPreference();
     syncScrollTrigger();
   });
-  syncDeferredHeroShaderPreference();
 
   if (storyRunway.value && typeof IntersectionObserver !== 'undefined') {
     storyVisibilityObserver = new IntersectionObserver((entries) => {
@@ -292,11 +235,8 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   cancelTelemetry();
   window.removeEventListener('scroll', activateLandingMotionAfterScroll);
-  heroVisibilityObserver?.disconnect();
-  heroVisibilityObserver = null;
   storyVisibilityObserver?.disconnect();
   storyVisibilityObserver = null;
-  cancelDeferredHeroShader();
   heroMotionSubscription?.unsubscribe();
   heroMotionSubscription = null;
   storyMediaQuery?.removeEventListener('change', syncScrollTrigger);
@@ -310,15 +250,8 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="home-page">
-    <section ref="heroSection" class="home-hero" aria-labelledby="home-title">
-      <div v-if="!heroShaderRequested" class="home-hero__shader-placeholder" aria-hidden="true" />
-      <VisualLabShaderPreview
-        v-if="heroShaderRequested"
-        class="home-hero__fluid-shader"
-        kind="shader-fluid"
-        :active="heroFluidActive"
-        :preferences="heroMotionPreferences"
-      />
+    <section class="home-hero" aria-labelledby="home-title">
+      <HeroScene />
       <div class="home-hero__shader-overlay" aria-hidden="true" />
 
       <div class="home-hero__inner rx-content-rail rx-content-rail--wide">
