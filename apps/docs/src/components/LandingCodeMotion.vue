@@ -5,6 +5,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Animation, RetargetableMotion, Timeline, Tween, type AnimationState } from '@lib';
 import { bindSvgPathMorph } from '@lib/svg';
 import type { Subscription } from 'rxjs';
+import CodeBlock, { type ScrubParam } from './CodeBlock.vue';
 
 type DemoMode = 'spring' | 'timeline' | 'svg';
 type PlaybackActions = {
@@ -25,8 +26,6 @@ const progress = ref(0);
 const secondaryProgress = ref(0);
 const timelineProgress = ref(0);
 const playbackState = ref<AnimationState | 'reduced-motion'>('idle');
-const copied = ref(false);
-const copyFailed = ref(false);
 const gate = useMotionGate(root);
 const prefersReducedMotion = gate.reducedMotion;
 const modeOptions: ReadonlyArray<{ value: DemoMode; label: string }> = [
@@ -59,8 +58,8 @@ if (!target) throw new Error('Missing motion target');
 
 const motion = new RetargetableMotion({
   initialValue: 0,
-  stiffness: 240,
-  damping: 28,
+  stiffness: {{stiffness}},
+  damping: {{damping}},
 });
 
 const subscription = motion.value$.subscribe((x) => {
@@ -146,6 +145,34 @@ binding.unsubscribe();`,
 };
 const sourceCode = computed(() => codeSamples[activeDemo.value]);
 
+// DESIGN-009: the spring numbers in the snippet are controls. The same refs drive the preview's spring, so the
+// snippet, the copied text and the motion never drift apart.
+const SPRING_DEFAULTS = { stiffness: 240, damping: 28 } as const;
+const springStiffness = ref<number>(SPRING_DEFAULTS.stiffness);
+const springDamping = ref<number>(SPRING_DEFAULTS.damping);
+const springParams = computed<Record<string, ScrubParam>>(() =>
+  activeDemo.value === 'spring'
+    ? {
+        stiffness: { value: springStiffness.value, initial: SPRING_DEFAULTS.stiffness, min: 20, max: 600, step: 1, label: 'stiffness' },
+        damping: { value: springDamping.value, initial: SPRING_DEFAULTS.damping, min: 1, max: 100, step: 1, label: 'damping' },
+      }
+    : {},
+);
+let activeSpring: RetargetableMotion | null = null;
+
+/** A scrubbed value retargets the running spring in flight: position and velocity carry over, nothing resets. */
+function onScrub(name: string, value: number): void {
+  if (name === 'stiffness') springStiffness.value = value;
+  else if (name === 'damping') springDamping.value = value;
+  activeSpring?.to(springTarget.value, { stiffness: springStiffness.value, damping: springDamping.value });
+}
+
+function resetScrub(): void {
+  springStiffness.value = SPRING_DEFAULTS.stiffness;
+  springDamping.value = SPRING_DEFAULTS.damping;
+  activeSpring?.to(springTarget.value, { stiffness: springStiffness.value, damping: springDamping.value });
+}
+
 let currentActions: PlaybackActions | null = null;
 let currentSubscriptions = new (class {
   private cleanups: Array<() => void> = [];
@@ -224,13 +251,17 @@ async function setupDemo(): Promise<void> {
     if (activeDemo.value === 'spring') {
       const motion = new RetargetableMotion({
         initialValue: 0,
-        stiffness: 240,
-        damping: 28,
+        stiffness: springStiffness.value,
+        damping: springDamping.value,
         mass: 1,
         restDelta: 0.001,
         restSpeed: 0.01,
       });
-      currentSubscriptions.addCleanup(() => motion.dispose());
+      currentSubscriptions.addCleanup(() => {
+        if (activeSpring === motion) activeSpring = null;
+        motion.dispose();
+      });
+      activeSpring = motion;
       springTarget.value = 1;
       const target = root.value.querySelector<HTMLElement>('[data-motion-target]');
       if (!target) {
@@ -366,17 +397,6 @@ function replay(): void {
   if (!canAnimate() && playbackState.value === 'running') currentActions.pause();
 }
 
-async function copySnippet(): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(sourceCode.value);
-    copied.value = true;
-    copyFailed.value = false;
-  } catch {
-    copied.value = false;
-    copyFailed.value = true;
-  }
-}
-
 function handleMotionPreference(reduced: boolean): void {
   if (reduced) {
     manuallyPaused = true;
@@ -488,9 +508,9 @@ onBeforeUnmount(() => {
 
       <div class="landing-code-motion__code">
         <div class="landing-code-motion__code-header"><span><i aria-hidden="true" /> {{ activeDemo === 'spring' ? copy.staticText.springCodeFilename : activeDemo === 'timeline' ? copy.staticText.timelineCodeFilename : copy.staticText.svgCodeFilename }}</span><span>{{ copy.staticText.typescript }}</span></div>
-        <pre tabindex="0"><code>{{ sourceCode }}</code></pre>
-        <div class="landing-code-motion__code-footer"><span>{{ copy.staticText.composableMotionExplicitCleanup }}</span><button type="button" @click="copySnippet"><au-icon :icon="copied ? 'check' : 'copy'" decorative /> {{ copied ? copy.staticText.copied : copy.staticText.copySnippet }}</button></div>
-        <p v-if="copyFailed" class="landing-code-motion__feedback" role="status">{{ copy.staticText.clipboardAccessIsUnavailableSelectTheCodeToCopyItManually }}</p>
+        <CodeBlock :template="sourceCode" :params="springParams" :label="copy.staticText.typescript" @change="onScrub" @reset="resetScrub">
+          <template #note><span class="landing-code-motion__code-note">{{ copy.staticText.composableMotionExplicitCleanup }}</span></template>
+        </CodeBlock>
       </div>
     </div>
   </section>

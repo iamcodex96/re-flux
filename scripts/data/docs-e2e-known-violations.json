@@ -7,7 +7,6 @@
     "color-contrast|.home-lab__hint",
     "color-contrast|.home-story-step--active > .home-story-step__meta > span",
     "color-contrast|.landing-code-motion__caption",
-    "color-contrast|.landing-code-motion__code-footer > span",
     "color-contrast|.landing-code-motion__code-header > span",
     "color-contrast|.landing-code-motion__preview-footer > span",
     "color-contrast|.landing-code-motion__preview-header > span",

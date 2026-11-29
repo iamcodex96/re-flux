@@ -5,6 +5,7 @@ import { ref, shallowRef, watchEffect, onBeforeUnmount , computed} from 'vue';
 import { Tween, type AnimationState } from '@lib';
 import LabeledSlider from '../../LabeledSlider.vue';
 import MetricTile from '../../MetricTile.vue';
+import CodeBlock, { type ScrubParam } from '../../CodeBlock.vue';
 import { useMotionSource } from '../../../motion/useMotionSource';
 
 useMotionSource({ primitive: 'Tween', label: 'Tween values playground' });
@@ -34,6 +35,23 @@ watchEffect((onCleanup) => {
   onCleanup(() => subscriptions.forEach((subscription) => subscription.unsubscribe()));
 });
 
+const tweenParams = computed<Record<string, ScrubParam>>(() => ({
+  from: { value: tweenFrom.value, initial: 0, min: -1000, max: 1000, step: 1, label: 'from' },
+  to: { value: tweenTo.value, initial: 100, min: -1000, max: 1000, step: 1, label: 'to' },
+  duration: { value: tweenDuration.value, initial: 1000, min: 100, max: 10000, step: 50, label: 'duration' },
+}));
+function scrubTween(name: string, value: number): void {
+  if (name === 'from') tweenFrom.value = value;
+  else if (name === 'to') tweenTo.value = value;
+  else tweenDuration.value = value;
+  applyTweenOptions();
+}
+function resetTween(): void {
+  tweenFrom.value = 0;
+  tweenTo.value = 100;
+  tweenDuration.value = 1000;
+  applyTweenOptions();
+}
 function applyTweenOptions(): void {
   tween.value.stop();
   tween.value = createTween();
@@ -48,7 +66,7 @@ function restartTween(): void { tween.value.restart(); }
 function stopTween(): void { tween.value.stop(); }
 const tweenCode = `import { Tween } from '@re-code/flux';
 
-const tween = new Tween({ from: 0, to: 100, duration: 1000 });
+const tween = new Tween({ from: {{from}}, to: {{to}}, duration: {{duration}} });
 tween.value$.subscribe((value) => render(value));
 tween.play();
 await tween;`;
@@ -96,7 +114,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="rx-accordion mt-5">
         <details class="rx-accordion__item"><summary class="rx-accordion__title">{{ copy.staticText.viewTheTypeScript }}</summary><div class="rx-accordion__content">
-          <div class="rx-accordion__text"><pre class="motion-code"><code>{{ tweenCode }}</code></pre></div>
+          <div class="rx-accordion__text"><CodeBlock :template="tweenCode" :params="tweenParams" :label="copy.staticText.tweenNumber" @change="scrubTween" @reset="resetTween" /></div>
         </div></details>
       </div>
     </div>

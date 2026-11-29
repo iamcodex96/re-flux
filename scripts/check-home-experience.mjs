@@ -172,7 +172,10 @@ for (const concept of [
 for (const mode of ["'spring'", "'timeline'", "'svg'"]) {
   assert.ok(codeMotion.includes(mode), `Code in Motion is missing demo mode ${mode}.`);
 }
-assert.ok(codeMotion.includes('navigator.clipboard.writeText(sourceCode.value)'), 'Code examples must be copyable.');
+assert.ok(
+  codeMotion.includes('<CodeBlock :template="sourceCode"') && codeMotion.includes('@change="onScrub"'),
+  'Code examples must render through CodeBlock, which copies the snippet with the current values and scrubs the spring numbers.',
+);
 assert.ok(
   codeMotion.includes('gate.visible.value'),
   'Code Motion playback must respect document visibility through the motion gate.',

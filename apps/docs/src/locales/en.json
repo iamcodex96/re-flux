@@ -2961,6 +2961,12 @@
           "animatedTechnicalIllustrationAriaLabel": "{title}: animated technical illustration driven by a re;Flux value stream"
         }
       },
+      "codeBlock": {
+        "copy": "Copy",
+        "copied": "@ref:app.view.common.actions.copied",
+        "copyFailed": "Copy failed",
+        "reset": "Reset values"
+      },
       "telemetryDock": {
         "toggle": "Telemetry",
         "title": "Telemetry dock",

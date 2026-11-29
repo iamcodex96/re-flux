@@ -283,6 +283,50 @@ async function checkPauseMotion(browser, origin) {
   return problems;
 }
 
+/** DESIGN-009: the spring snippet's numbers are spinbuttons that retarget the live spring, and Copy keeps the values. */
+async function checkScrubbableCode(browser, origin) {
+  const problems = [];
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    reducedMotion: 'no-preference',
+    permissions: ['clipboard-read', 'clipboard-write'],
+  });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/#/`, { waitUntil: 'load' });
+    await page.waitForTimeout(500);
+    await page.evaluate(() => window.scrollTo(0, 1));
+    const stiffness = page.getByRole('spinbutton', { name: 'stiffness' }).first();
+    await stiffness.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1500);
+    const before = Number(await stiffness.getAttribute('aria-valuenow'));
+    await stiffness.focus();
+    const leftBefore = await page.evaluate(() =>
+      Number.parseFloat(document.querySelector('[data-motion-target]').style.left),
+    );
+    for (let index = 0; index < 10; index += 1) await page.keyboard.press('Shift+ArrowUp');
+    const after = Number(await stiffness.getAttribute('aria-valuenow'));
+    if (after - before !== 100) problems.push(`stiffness moved by ${after - before}, expected 100`);
+    const leftAfter = await page.evaluate(() =>
+      Number.parseFloat(document.querySelector('[data-motion-target]').style.left),
+    );
+    if (Math.abs(leftAfter - leftBefore) > 40)
+      problems.push(`the preview jumped from ${leftBefore}% to ${leftAfter}% on a retarget`);
+    const target = await page.locator('.landing-code-motion__stage-label--left b').textContent();
+    if (!/^\d\.\d\d$/.test(target?.trim() ?? '')) problems.push(`the target readout reads "${target}"`);
+
+    await page.locator('.landing-code-motion__code .copy-button au-button').click();
+    await page.waitForTimeout(300);
+    const clipboard = await page.evaluate(() => navigator.clipboard.readText());
+    if (!clipboard.includes(`stiffness: ${after}`))
+      problems.push('the copied snippet does not contain the scrubbed stiffness');
+    if (clipboard.includes('{{')) problems.push('the copied snippet still contains template placeholders');
+  } finally {
+    await context.close();
+  }
+  return problems;
+}
+
 /** DESIGN-006: the Telemetry Dock lists live sources, closes on Escape, reads Idle when paused, and fits at 320px. */
 async function checkTelemetryDock(browser, origin) {
   const problems = [];
@@ -559,6 +603,25 @@ try {
       if (readFileSync(path.join(distDirectory, href[1]), 'utf8').includes('object unsubscribed')) {
         failures.push(`rxjs entered the entry bundle (${href[1]}) through the motion switch`);
       }
+    }
+  }
+  if (!selfTest && !updateKnown) {
+    const scrubProblems = await checkScrubbableCode(browser, server.origin);
+    process.stdout.write(`${scrubProblems.length === 0 ? '✓' : '✗'} scrubbable code blocks\n`);
+    for (const problem of scrubProblems) {
+      process.stdout.write(`    ${problem}\n`);
+      failures.push(`scrubbable code: ${problem}`);
+    }
+  }
+  if (!selfTest && !updateKnown) {
+    const codeChunks = readdirSync(path.join(distDirectory, 'assets')).filter((file) =>
+      /^CodeBlock-.*\.js$/.test(file),
+    );
+    if (codeChunks.length !== 1) failures.push(`expected one CodeBlock chunk, found ${codeChunks.length}`);
+    for (const chunk of codeChunks) {
+      const size = gzipSync(readFileSync(path.join(distDirectory, 'assets', chunk))).length;
+      process.stdout.write(`code block chunk ${chunk}: ${size} B gzip\n`);
+      if (size > 5120) failures.push(`the CodeBlock chunk is ${size} B gzip, over the 5 KB budget`);
     }
   }
   if (!selfTest && !updateKnown) {
