@@ -21,9 +21,20 @@ const storyStyles = await source('apps/docs/src/styles/views/home/_story.scss');
 const labPreview = await source('apps/docs/src/components/LandingLabPreview.vue');
 const app = await source('apps/docs/src/App.vue');
 
-for (const section of ['home-hero', 'home-story-runway', 'home-lab', 'home-principles', 'home-closing']) {
+for (const section of ['home-hero', 'home-story-runway', 'home-lab', 'home-closing']) {
   assert.ok(home.includes(section), `Home is missing the ${section} section.`);
 }
+// DESIGN-008: the principles are merged into the story chapters, and the story is one scroll-bound Timeline.
+assert.ok(!home.includes('home-principles'), 'The standalone principles section was merged into the story chapters.');
+assert.ok(
+  home.includes('createStoryTimeline') && home.includes('timeline: storyTimeline.timeline'),
+  'The story must scrub one Timeline through createScrollTrigger({ timeline }).',
+);
+assert.ok(home.includes('<ChapterRail') && home.includes('@select="goToChapter"'), 'Home needs the chapter rail.');
+assert.ok(
+  home.includes('scrollIntoView') && !/href="#/.test(home),
+  'Chapters are reached by scrolling, never by hash fragments.',
+);
 assert.ok(home.includes('<LandingTelemetryStage'), 'Home must render the telemetry hero visual.');
 assert.match(
   home,

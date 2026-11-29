@@ -2236,6 +2236,8 @@
           "outputRender": "OUTPUT: render()",
           "springTarget": "SPRING TARGET",
           "springTargetPosition": "Spring target position",
+          "storyChapters": "Story chapters",
+          "storyProgress": "Story progress",
           "scrollProgress": "@ref:app.view.common.labels.scrollProgressUpper",
           "inspect": "Inspect",
           "makeYourInterfaces": "Make your interfaces",

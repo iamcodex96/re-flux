@@ -283,6 +283,96 @@ async function checkPauseMotion(browser, origin) {
   return problems;
 }
 
+/** DESIGN-008: the page is the timeline: rail progress follows scroll, chapters are reachable without hashes, posters replace pinning. */
+async function checkHomeStory(browser, origin) {
+  const problems = [];
+  const runwaySelector = '.home-story-runway';
+  const open = async (viewport, reducedMotion) => {
+    const context = await browser.newContext({ viewport, reducedMotion });
+    const page = await context.newPage();
+    await page.goto(`${origin}/#/`, { waitUntil: 'load' });
+    await page.locator(runwaySelector).waitFor({ state: 'attached' });
+    return { context, page };
+  };
+
+  let session = await open({ width: 1280, height: 800 }, 'no-preference');
+  try {
+    const { page } = session;
+    const sections = await page.evaluate(() => document.querySelectorAll('.home-page > section').length);
+    if (sections > 5) problems.push(`Home renders ${sections} top-level sections, at most 5 expected`);
+    await page.evaluate(() => {
+      const runway = document.querySelector('.home-story-runway');
+      const top = runway.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo(0, top - 1);
+      window.scrollTo(0, top + (runway.offsetHeight - window.innerHeight) * 0.5);
+    });
+    await page.waitForTimeout(1200);
+    const value = await page.locator('.chapter-rail__progress').evaluate((element) => element.value);
+    if (value < 45 || value > 55) problems.push(`rail progress is ${value}% at 50% of the runway`);
+    const current = await page
+      .locator('.chapter-rail au-button[aria-current="step"]')
+      .evaluateAll((nodes) =>
+        nodes.map((node) =>
+          node.closest('li')?.previousElementSibling ? [...node.closest('ol').children].indexOf(node.closest('li')) : 0,
+        ),
+      );
+    if (!current.some((index) => index === 1 || index === 2))
+      problems.push(`chapter 02 or 03 should be current at 50%, got ${JSON.stringify(current)}`);
+    const hashBefore = await page.evaluate(() => location.hash);
+    await page.locator('.chapter-rail li:nth-child(4) au-button').click();
+    await page.waitForTimeout(1800);
+    const hashAfter = await page.evaluate(() => location.hash);
+    if (hashAfter !== hashBefore)
+      problems.push(`activating a chapter changed the hash (${hashBefore} to ${hashAfter})`);
+    const inView = await page.evaluate(() => {
+      const heading = document.querySelectorAll('.home-story-step h3')[3];
+      const box = heading.getBoundingClientRect();
+      return box.top >= 0 && box.bottom <= window.innerHeight;
+    });
+    if (!inView) problems.push("chapter 04's heading is not in the viewport after activating it");
+  } finally {
+    await session.context.close();
+  }
+
+  session = await open({ width: 1280, height: 800 }, 'reduce');
+  try {
+    const { page } = session;
+    const sticky = await page.evaluate(
+      () =>
+        [...document.querySelectorAll('.home-story-runway *')].filter(
+          (node) => getComputedStyle(node).position === 'sticky',
+        ).length,
+    );
+    if (sticky > 0) problems.push(`${sticky} runway element(s) are sticky under reduced motion`);
+    const posters = await page.evaluate(
+      () =>
+        [...document.querySelectorAll('.home-story-step__poster')].filter(
+          (node) => getComputedStyle(node).display !== 'none',
+        ).length,
+    );
+    if (posters !== 4) problems.push(`expected 4 visible chapter posters under reduced motion, found ${posters}`);
+  } finally {
+    await session.context.close();
+  }
+
+  session = await open({ width: 375, height: 800 }, 'no-preference');
+  try {
+    const { page } = session;
+    const posters = await page.evaluate(
+      () =>
+        [...document.querySelectorAll('.home-story-step__poster')].filter(
+          (node) => getComputedStyle(node).display !== 'none',
+        ).length,
+    );
+    if (posters !== 4) problems.push(`expected 4 inline chapter stages at 375px, found ${posters}`);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if (overflow > 0) problems.push(`Home overflows horizontally by ${overflow}px at 375px`);
+  } finally {
+    await session.context.close();
+  }
+  return problems;
+}
+
 /** DESIGN-007: the workbench starts in the first viewport, the switcher steps without wrapping, and the disclosure is keyboard reachable. */
 async function checkPlaygroundSwitcher(browser, origin) {
   const problems = [];
@@ -417,6 +507,14 @@ try {
       if (readFileSync(path.join(distDirectory, href[1]), 'utf8').includes('object unsubscribed')) {
         failures.push(`rxjs entered the entry bundle (${href[1]}) through the motion switch`);
       }
+    }
+  }
+  if (!selfTest && !updateKnown) {
+    const storyProblems = await checkHomeStory(browser, server.origin);
+    process.stdout.write(`${storyProblems.length === 0 ? '✓' : '✗'} home story timeline, chapter rail and posters\n`);
+    for (const problem of storyProblems) {
+      process.stdout.write(`    ${problem}\n`);
+      failures.push(`home story: ${problem}`);
     }
   }
   if (!selfTest && !updateKnown) {

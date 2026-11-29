@@ -11,6 +11,8 @@ import LandingTelemetryStage from '../components/LandingTelemetryStage.vue';
 import LandingCodeMotion from '../components/LandingCodeMotion.vue';
 import LandingLabPreview, { type LandingLabPreviewKind } from '../components/LandingLabPreview.vue';
 import LandingPrincipleVisual, { type LandingPrincipleVisualKind } from '../components/LandingPrincipleVisual.vue';
+import ChapterRail from '../components/ChapterRail.vue';
+import { chapterAt, createStoryTimeline, type StoryTimeline } from '../motion/storyTimeline';
 const VisualLabShaderPreview = defineAsyncComponent(() => import('../components/VisualLab/VisualLabShaderPreview.vue'));
 
 type IdleWindow = Window & {
@@ -56,6 +58,8 @@ let heroShaderIdleHandle: number | null = null;
 let heroShaderTimeout: number | null = null;
 let heroMotionSubscription: Subscription | null = null;
 let storyTrigger: ScrollTriggerController | null = null;
+let storyTimeline: StoryTimeline | null = null;
+let timelineSubscription: Subscription | null = null;
 let storySubscription: Subscription | null = null;
 let stepObserver: IntersectionObserver | null = null;
 let storyMediaQuery: MediaQueryList | null = null;
@@ -70,6 +74,17 @@ function setStepRef(element: unknown, index: number): void {
 function scrollToStory(): void {
   storyIntro.value?.scrollIntoView({ behavior: heroMotionPreferences.snapshot.reducedMotion ? 'auto' : 'smooth', block: 'start' });
 }
+
+/** Chapter rail: scroll to a chapter's text. No hash fragments, so it works under hash and history routing. */
+function goToChapter(index: number): void {
+  stepElements[index]?.scrollIntoView({
+    behavior: heroMotionPreferences.snapshot.reducedMotion ? 'auto' : 'smooth',
+    block: 'center',
+  });
+}
+const chapterRailItems = computed(() =>
+  copy.value.story.steps.map((step) => ({ number: step.number, title: step.title })),
+);
 
 let telemetryIdleHandle: number | null = null;
 let telemetryTimeout: number | null = null;
@@ -143,6 +158,10 @@ function syncDeferredHeroShaderPreference(): void {
 }
 
 function disconnectScrollTrigger(): void {
+  timelineSubscription?.unsubscribe();
+  timelineSubscription = null;
+  storyTimeline?.timeline.stop();
+  storyTimeline = null;
   storySubscription?.unsubscribe();
   storySubscription = null;
   storyTrigger?.destroy();
@@ -187,12 +206,17 @@ function syncScrollTrigger(): void {
   if (!storyMotionEnabled.value || !storyMediaQuery?.matches || heroMotionPreferences.snapshot.reducedMotion || !storyRunway.value) return;
 
   try {
+    // One Timeline, four chapter segments; the scroll position is its playhead (DESIGN-008).
+    storyTimeline = createStoryTimeline(copy.value.story.steps.length);
     storyTrigger = createScrollTrigger(storyRunway.value, {
       start: 'top top',
       end: 'bottom bottom',
-      onUpdate: (event) => { storyProgress.value = event.progress; },
+      timeline: storyTimeline.timeline,
     });
-    storySubscription = storyTrigger.progress$.subscribe((progress) => { storyProgress.value = progress; });
+    timelineSubscription = storyTimeline.timeline.progress$.subscribe((progress) => {
+      storyProgress.value = progress;
+      activeStep.value = chapterAt(progress, copy.value.story.steps.length);
+    });
   } catch {
     // The story remains readable if the browser cannot establish a scroll range.
     storyProgress.value = 0;
@@ -383,11 +407,14 @@ onBeforeUnmount(() => {
                 <label for="home-spring-factor">{{ copy.staticText.springTarget }} <output>{{ springTargetFactor.toFixed(2) }}</output></label>
                 <input id="home-spring-factor" v-model.number="springTargetFactor" type="range" min="0.2" max="1" step="0.01" :aria-label="copy.staticText.springTargetPosition" />
               </div>
-              <div class="home-story-visual__footer">
-                <span>{{ copy.staticText.scrollProgress }}</span>
-                <span class="home-story-visual__percent">{{ Math.round(storyProgress * 100) }}%</span>
-                <span class="home-story-visual__progress"><i :style="{ transform: `scaleX(${storyProgress})` }" /></span>
-              </div>
+              <ChapterRail
+                :label="copy.staticText.storyChapters"
+                :progress-label="copy.staticText.storyProgress"
+                :chapters="chapterRailItems"
+                :active-index="activeStep"
+                :progress="storyProgress"
+                @select="goToChapter"
+              />
             </div>
           </div>
         </div>
@@ -406,6 +433,14 @@ onBeforeUnmount(() => {
             <h3>{{ step.title }}</h3>
             <p class="home-story-step__description">{{ step.description }}</p>
             <p class="home-story-step__detail"><span aria-hidden="true">↳</span>{{ step.detail }}</p>
+            <div class="home-story-step__principle">
+              <p class="home-story-step__principle-tag">{{ copy.principles.items[index]?.tag }}</p>
+              <h4>{{ copy.principles.items[index]?.title }}</h4>
+              <p>{{ copy.principles.items[index]?.description }}</p>
+            </div>
+            <div class="home-story-step__poster">
+              <LandingPrincipleVisual :kind="getPrincipleVisualKind(copy.principles.items[index]?.index ?? '01')" :title="copy.principles.items[index]?.title ?? step.title" :motion-enabled="hasScrolled" once />
+            </div>
             <pre class="home-story-step__code"><code><span v-for="(line, lineIndex) in [copy.story.samples[index]?.lineOne, copy.story.samples[index]?.lineTwo, copy.story.samples[index]?.lineThree, copy.story.samples[index]?.lineFour]" :key="lineIndex" :class="`home-code-line home-code-line--${lineIndex}`">{{ line }}</span></code></pre>
           </article>
         </div>
@@ -443,26 +478,6 @@ onBeforeUnmount(() => {
     <div class="rx-content-rail rx-content-rail--wide home-code-motion-wrap">
       <LandingCodeMotion :motion-enabled="hasScrolled" />
     </div>
-
-    <section class="home-principles rx-content-rail rx-content-rail--wide" aria-labelledby="home-principles-title">
-      <div class="home-section-heading">
-        <div>
-          <p class="home-eyebrow"><span class="home-eyebrow__dot" aria-hidden="true" />{{ copy.principles.eyebrow }}</p>
-          <h2 id="home-principles-title">{{ copy.principles.title }}</h2>
-        </div>
-        <p>{{ copy.principles.description }}</p>
-      </div>
-
-      <div class="home-principles__grid">
-        <article v-for="item in copy.principles.items" :key="item.index" class="home-principle-card">
-          <div class="home-principle-card__top"><span>{{ item.index }} / {{ item.tag }}</span><span class="home-principle-card__glyph" aria-hidden="true">{{ ['✳', '↗', '⌘', '▱'][Number(item.index) - 1] }}</span></div>
-          <h3>{{ item.title }}</h3>
-          <p>{{ item.description }}</p>
-          <LandingPrincipleVisual :kind="getPrincipleVisualKind(item.index)" :title="item.title" :motion-enabled="hasScrolled" />
-          <span class="home-principle-card__bottom"><span class="home-principle-card__line" /><span>{{ copy.staticText.reFlux }} {{ item.index }}</span></span>
-        </article>
-      </div>
-    </section>
 
     <section class="home-closing" aria-labelledby="home-closing-title">
       <div class="home-closing__glow" aria-hidden="true" />
