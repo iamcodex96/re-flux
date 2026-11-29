@@ -71,7 +71,10 @@ for (const file of files) {
 }
 assert(!(await exists(resolve(sourceRoot, 'components/ui/UiPrimitives.ts'))), 'UiPrimitives.ts must stay deleted.');
 assert(!(await exists(resolve(sourceRoot, 'ui-components.d.ts'))), 'ui-components.d.ts must stay deleted.');
-assert(!(await exists(resolve(sourceRoot, 'styles/components/_ui-primitives.scss'))), '_ui-primitives.scss must stay deleted.');
+assert(
+  !(await exists(resolve(sourceRoot, 'styles/components/_ui-primitives.scss'))),
+  '_ui-primitives.scss must stay deleted.',
+);
 assert(!/UiPrimitives|UiComponents/.test(main), 'main.ts must not register the Ui* primitives.');
 
 assert(!(await exists(resolve(sourceRoot, 'plugins/vuetify.ts'))), 'The old framework plugin file still exists.');
