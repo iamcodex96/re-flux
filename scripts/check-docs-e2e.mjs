@@ -283,6 +283,68 @@ async function checkPauseMotion(browser, origin) {
   return problems;
 }
 
+/** DESIGN-010: the Motion Design Lab: linear() export, keyboard-operable pad and bezier handles, static previews. */
+async function checkMotionLab(browser, origin) {
+  const problems = [];
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/#/playground/easings`, { waitUntil: 'load' });
+    await page.locator('au-tab[value="curve"][selected], au-tab[value="curve"]').first().waitFor({ state: 'visible' });
+    await page.waitForTimeout(800);
+
+    const handle = page.locator('.motion-lab__handle').first();
+    const exported = async () => (await page.locator('[data-export="bezier"]').textContent()) ?? '';
+    const x1 = async () => Number(/cubicBezier\(([-\d.]+),/.exec(await exported())?.[1]);
+    const beforeX = await x1();
+    await handle.focus();
+    await page.keyboard.press('ArrowRight');
+    const afterX = await x1();
+    if (Math.abs(afterX - beforeX - 0.01) > 0.0001)
+      problems.push(`x1 moved from ${beforeX} to ${afterX}, expected +0.01`);
+
+    await page.locator('au-tab[value="spring"]').click();
+    await page.locator('[data-export="linear"]').waitFor({ state: 'visible' });
+    const linear = (await page.locator('[data-export="linear"]').textContent()) ?? '';
+    const supported = await page.evaluate((value) => CSS.supports('transition-timing-function', value), linear);
+    if (!supported) problems.push('the exported linear() easing does not parse');
+    const stops = linear.slice('linear('.length, -1).split(', ');
+    if (stops.length > 40 || stops.at(-1) !== '1')
+      problems.push(`linear() has ${stops.length} stops ending at ${stops.at(-1)}`);
+
+    const ratioBefore = await page.locator('[data-spring-ratio]').textContent();
+    const puckBefore = await page.locator('.motion-lab__puck').getAttribute('cx');
+    await page.locator('input[type="range"][min="60"]').focus();
+    for (let index = 0; index < 20; index += 1) await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(150);
+    const ratioAfter = await page.locator('[data-spring-ratio]').textContent();
+    const puckAfter = await page.locator('.motion-lab__puck').getAttribute('cx');
+    if (ratioBefore === ratioAfter) problems.push('the damping ratio text did not update with the stiffness range');
+    if (puckBefore === puckAfter) problems.push('the puck did not move with the stiffness range');
+  } finally {
+    await context.close();
+  }
+
+  const quiet = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  const quietPage = await quiet.newPage();
+  await quietPage.addInitScript({ content: RAF_COUNTER });
+  try {
+    await quietPage.goto(`${origin}/#/playground/easings`, { waitUntil: 'load' });
+    await quietPage.waitForTimeout(1500);
+    const before = await quietPage.evaluate(() => window.__rafState.total);
+    await quietPage.locator('au-tab-panel:visible au-button').first().click();
+    await quietPage.waitForTimeout(700);
+    const frames = await quietPage.evaluate((total) => window.__rafState.total - total, before);
+    if (frames > 1) problems.push(`${frames} frames were requested by the lab previews under reduced motion`);
+    const ghost = await quietPage.locator('.motion-lab__dot--ghost').count();
+    const note = await quietPage.locator('.motion-lab__note').count();
+    if (ghost < 1 || note < 1) problems.push('reduced motion should show the static start and end poses with a note');
+  } finally {
+    await quiet.close();
+  }
+  return problems;
+}
+
 /** DESIGN-009: the spring snippet's numbers are spinbuttons that retarget the live spring, and Copy keeps the values. */
 async function checkScrubbableCode(browser, origin) {
   const problems = [];
@@ -603,6 +665,23 @@ try {
       if (readFileSync(path.join(distDirectory, href[1]), 'utf8').includes('object unsubscribed')) {
         failures.push(`rxjs entered the entry bundle (${href[1]}) through the motion switch`);
       }
+    }
+  }
+  if (!selfTest && !updateKnown) {
+    const labProblems = await checkMotionLab(browser, server.origin);
+    process.stdout.write(`${labProblems.length === 0 ? '✓' : '✗'} motion design lab\n`);
+    for (const problem of labProblems) {
+      process.stdout.write(`    ${problem}\n`);
+      failures.push(`motion lab: ${problem}`);
+    }
+    const labChunks = readdirSync(path.join(distDirectory, 'assets')).filter((file) =>
+      /^EasingsPlayground-.*\.js$/.test(file),
+    );
+    if (labChunks.length !== 1) failures.push(`expected one EasingsPlayground chunk, found ${labChunks.length}`);
+    for (const chunk of labChunks) {
+      const size = gzipSync(readFileSync(path.join(distDirectory, 'assets', chunk))).length;
+      process.stdout.write(`motion lab chunk ${chunk}: ${size} B gzip\n`);
+      if (size > 10240) failures.push(`the lab route chunk is ${size} B gzip, over the 10 KB budget`);
     }
   }
   if (!selfTest && !updateKnown) {
