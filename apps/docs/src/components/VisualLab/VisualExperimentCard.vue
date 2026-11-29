@@ -2,7 +2,7 @@
 import { useAppStore } from '../../stores/app';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { map } from 'rxjs';
-import { MotionPreferences, Tween } from '@lib';
+import { Tween, type MotionPreferencesSource } from '@lib';
 import { bindCanvas, resizeCanvas } from '@lib/canvas';
 import { createKineticTypography, type KineticTypographyHandle } from './kineticTypographyMotion';
 import { bindSvgAttributes, bindSvgPathDrawing, bindSvgPathMorph } from '@lib/svg';
@@ -23,7 +23,7 @@ const props = defineProps<{
   kind: VisualExperimentKind;
   tags: readonly string[];
   to: string;
-  preferences: MotionPreferences;
+  preferences: MotionPreferencesSource;
 }>();
 
 const root = ref<HTMLElement | null>(null);

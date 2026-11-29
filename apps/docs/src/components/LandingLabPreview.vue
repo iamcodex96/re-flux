@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useAppStore } from '../stores/app';
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
-import { MotionPreferences, Tween } from '@lib';
+import { Tween } from '@lib';
+import { getSiteMotion } from '../motion/siteMotion';
 import { bindCanvas, resizeCanvas } from '@lib/canvas';
 import { draggable, type DraggableHandle } from '@lib/dom';
 import { bindSvgPathMorph } from '@lib/svg';
@@ -29,7 +30,7 @@ const uniqueId = useId().replaceAll(':', '');
 
 const shapeStart = 'M 140 37 L 206 139 L 91 151 Z';
 const shapeEnd = 'M 135 51 C 174 24 220 56 202 91 C 225 121 184 163 149 147 C 116 168 74 135 94 101 C 79 71 106 43 135 51 Z';
-const preferences = new MotionPreferences();
+const preferences = getSiteMotion();
 const cleanups: Array<() => void> = [];
 const visible = ref(false);
 let motionInitialized = false;
@@ -219,7 +220,6 @@ onBeforeUnmount(() => {
   dragHandle = null;
   isDragging.value = false;
   for (const cleanup of cleanups.splice(0).reverse()) cleanup();
-  preferences.destroy();
 });
 </script>
 

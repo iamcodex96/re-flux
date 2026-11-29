@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useAppStore } from '../stores/app';
+import { useMotionGate } from '../motion/useMotionGate';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Animation, RetargetableMotion, Timeline, Tween, type AnimationState } from '@lib';
 import { bindSvgPathMorph } from '@lib/svg';
@@ -26,7 +27,8 @@ const timelineProgress = ref(0);
 const playbackState = ref<AnimationState | 'reduced-motion'>('idle');
 const copied = ref(false);
 const copyFailed = ref(false);
-const prefersReducedMotion = ref(false);
+const gate = useMotionGate(root);
+const prefersReducedMotion = gate.reducedMotion;
 const modeOptions: ReadonlyArray<{ value: DemoMode; label: string }> = [
   { value: 'spring', label: copy.value.staticText.springPhysics },
   { value: 'timeline', label: copy.value.staticText.timelineOrchestration },
@@ -151,10 +153,7 @@ let currentSubscriptions = new (class {
   addCleanup(cleanup: () => void): void { this.cleanups.push(cleanup); }
   clear(): void { for (const cleanup of this.cleanups.splice(0).reverse()) cleanup(); }
 })();
-let observer: IntersectionObserver | null = null;
-let motionQuery: MediaQueryList | null = null;
-const visible = ref(false);
-let documentVisible = true;
+const visible = gate.onScreen;
 let manuallyPaused = false;
 const springTarget = ref(1);
 let springRetargetTimer: number | null = null;
@@ -162,11 +161,11 @@ let demoGeneration = 0;
 let demoSetupPending = false;
 
 function canAnimate(): boolean {
-  return props.motionEnabled && visible.value && documentVisible && !prefersReducedMotion.value && !manuallyPaused;
+  return props.motionEnabled && visible.value && gate.visible.value && !prefersReducedMotion.value && !manuallyPaused;
 }
 
 function canSetUpDemo(): boolean {
-  return props.motionEnabled && visible.value && documentVisible && !prefersReducedMotion.value;
+  return props.motionEnabled && visible.value && gate.visible.value && !prefersReducedMotion.value;
 }
 
 function stopSpringTimer(): void {
@@ -378,9 +377,8 @@ async function copySnippet(): Promise<void> {
   }
 }
 
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  prefersReducedMotion.value = event.matches;
-  if (event.matches) {
+function handleMotionPreference(reduced: boolean): void {
+  if (reduced) {
     manuallyPaused = true;
     stopSpringTimer();
     currentActions?.pause();
@@ -390,10 +388,8 @@ function handleMotionPreference(event: MediaQueryListEvent): void {
   }
 }
 
-function handleVisibilityChange(): void {
-  documentVisible = document.visibilityState === 'visible';
-  syncDemoActivation();
-}
+watch(prefersReducedMotion, handleMotionPreference);
+watch([gate.visible, visible], syncDemoActivation);
 
 watch(activeDemo, () => {
   if (canSetUpDemo()) void setupDemo();
@@ -402,28 +398,10 @@ watch(activeDemo, () => {
 watch(() => props.motionEnabled, syncDemoActivation);
 
 onMounted(() => {
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  prefersReducedMotion.value = motionQuery.matches;
-  documentVisible = document.visibilityState === 'visible';
-  motionQuery.addEventListener('change', handleMotionPreference);
-  document.addEventListener('visibilitychange', handleVisibilityChange);
-
-  if (typeof IntersectionObserver !== 'undefined') {
-    observer = new IntersectionObserver((entries) => {
-      visible.value = entries.some((entry) => entry.isIntersecting);
-      syncDemoActivation();
-    }, { rootMargin: '120px 0px', threshold: 0.1 });
-    if (root.value) observer.observe(root.value);
-  } else {
-    visible.value = true;
-  }
   syncDemoActivation();
 });
 
 onBeforeUnmount(() => {
-  observer?.disconnect();
-  motionQuery?.removeEventListener('change', handleMotionPreference);
-  document.removeEventListener('visibilitychange', handleVisibilityChange);
   disposeDemo();
 });
 </script>

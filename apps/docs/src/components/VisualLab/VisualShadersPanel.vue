@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { useAppStore } from '../../stores/app';
 import { computed, onBeforeUnmount, ref } from 'vue';
-import { MotionPreferences } from '@lib';
+import { getSiteMotion } from '../../motion/siteMotion';
 import VisualLabShaderPreview from './VisualLabShaderPreview.vue';
 import type { VisualLabShaderKind } from './visualLabTypes';
 
 
 const appStore = useAppStore();
 const copy = computed(() => appStore.app.view.visualShadersPanel);
-const preferences = new MotionPreferences();
+const preferences = getSiteMotion();
 const activeShader = ref<VisualLabShaderKind>('dispersion');
 const reducedMotion = ref(preferences.snapshot.reducedMotion);
 const preferenceSubscription = preferences.state$.subscribe((state) => { reducedMotion.value = state.reducedMotion; });
@@ -67,7 +67,6 @@ async function copySnippet(): Promise<void> {
 
 onBeforeUnmount(() => {
   preferenceSubscription.unsubscribe();
-  preferences.destroy();
   if (feedbackTimer !== null) clearTimeout(feedbackTimer);
 });
 </script>

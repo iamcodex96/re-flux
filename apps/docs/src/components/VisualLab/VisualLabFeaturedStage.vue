@@ -2,7 +2,7 @@
 import { useAppStore } from '../../stores/app';
 import { combineLatest, BehaviorSubject, map, type Subscription } from 'rxjs';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { MotionPreferences, RetargetableMotion, Tween } from '@lib';
+import { RetargetableMotion, Tween, type MotionPreferencesSource } from '@lib';
 import { combineSteering, flee, seek, separate, stepSteeringAgent, type SteeringAgent, type WeightedSteeringForce } from '@lib/steering';
 import { distanceBetween, vectorFromAngle } from '@lib/utils';
 import { createBubbleChamberLayer, drawBubbleChamberDrift, drawBubbleChamberMotion, type BubbleChamberPalette } from './bubbleChamberBackground';
@@ -30,7 +30,7 @@ const TELEMETRY_INTERVAL_MS = 250;
 
 const props = defineProps<{
   config: VisualLabStageConfig;
-  preferences: MotionPreferences;
+  preferences: MotionPreferencesSource;
 }>();
 
 const emit = defineEmits<{ telemetry: [telemetry: VisualLabTelemetry] }>();

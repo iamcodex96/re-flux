@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useAppStore } from '../../stores/app';
 import { nextTick, onBeforeUnmount, onMounted, ref, watch, computed } from 'vue';
-import { MotionPreferences } from '@lib';
+import { getSiteMotion } from '../../motion/siteMotion';
 import { animateNumber, draggable, flip, type DraggableHandle } from '@lib/dom';
 import { createKineticTypography, type KineticTypographyHandle } from './kineticTypographyMotion';
 import VisualLabSceneExplorer from './VisualLabSceneExplorer.vue';
@@ -21,7 +21,7 @@ const countSamples = ref<HTMLElement | null>(null);
 const countLatency = ref<HTMLElement | null>(null);
 const countUptime = ref<HTMLElement | null>(null);
 const layoutTarget = ref<HTMLElement | null>(null);
-const preferences = new MotionPreferences();
+const preferences = getSiteMotion();
 const activeCleanups: Array<() => void> = [];
 let layoutAnimation: ReturnType<typeof flip> | null = null;
 let kineticTypography: KineticTypographyHandle | null = null;
@@ -238,7 +238,6 @@ onMounted(async () => mountActiveScene(activeScene.value));
 
 onBeforeUnmount(() => {
   cleanupActiveScene();
-  preferences.destroy();
 });
 </script>
 

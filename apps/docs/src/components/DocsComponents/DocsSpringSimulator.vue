@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RetargetableMotion } from '@lib';
 import type { Subscription } from 'rxjs';
 import { useAppStore } from '../../stores/app';
+import { getSiteMotion } from '../../motion/siteMotion';
 
 const appStore = useAppStore();
 const copy = computed(() => appStore.app.view.docs);
@@ -17,7 +18,9 @@ const velocityX = ref(0);
 const velocityY = ref(0);
 const isDragging = ref(false);
 const activeStreamCount = ref(0);
-const reducedMotion = ref(false);
+const siteMotion = getSiteMotion();
+const reducedMotion = ref(siteMotion.snapshot.reducedMotion);
+let motionSubscription: Subscription | null = null;
 const copied = ref(false);
 const motionState = ref<'idle' | 'running' | 'paused' | 'settled'>('idle');
 let xMotion: RetargetableMotion | null = null;
@@ -28,7 +31,6 @@ let xVelocitySub: Subscription | undefined;
 let yVelocitySub: Subscription | undefined;
 let xStateSub: Subscription | undefined;
 let yStateSub: Subscription | undefined;
-let mediaQuery: MediaQueryList | undefined;
 let resizeObserver: ResizeObserver | undefined;
 let pointerId: number | null = null;
 let copyFeedbackTimeout: number | undefined;
@@ -176,10 +178,6 @@ async function copyConfig(): Promise<void> {
   }
 }
 
-function readReducedMotion(): void {
-  reducedMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
 watch(reducedMotion, () => {
   createMotions(x.value, y.value);
 });
@@ -192,9 +190,9 @@ watch([stiffness, damping, mass], () => {
 });
 
 onMounted(() => {
-  readReducedMotion();
-  mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  mediaQuery.addEventListener('change', readReducedMotion);
+  motionSubscription = siteMotion.state$.subscribe((state) => {
+    reducedMotion.value = state.reducedMotion;
+  });
   createMotions(0, 0);
   if (stage.value && typeof ResizeObserver !== 'undefined') {
     resizeObserver = new ResizeObserver(() => {
@@ -205,7 +203,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  mediaQuery?.removeEventListener('change', readReducedMotion);
+  motionSubscription?.unsubscribe();
   resizeObserver?.disconnect();
   window.clearTimeout(copyFeedbackTimeout);
   stopSubscriptions();

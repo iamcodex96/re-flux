@@ -6,6 +6,7 @@ import { Subject } from 'rxjs';
 import { frameCoordinator, type FrameCoordinatorMetrics } from '@lib';
 import { animate, type DOMAnimation } from '@lib/dom';
 import { bindSvgAttributes } from '@lib/svg';
+import { useMotionGate } from '../motion/useMotionGate';
 
 
 const props = withDefaults(defineProps<{ motionEnabled?: boolean }>(), { motionEnabled: true });
@@ -30,11 +31,10 @@ const SPARKLINE_TOP = 196;
 const SPARKLINE_BOTTOM = 282;
 
 let animations: DOMAnimation[] = [];
-let observer: IntersectionObserver | null = null;
-let motionQuery: MediaQueryList | null = null;
-const visible = ref(false);
-const prefersReducedMotion = ref(false);
-const documentVisible = ref(true);
+const gate = useMotionGate(root);
+const visible = gate.onScreen;
+const prefersReducedMotion = gate.reducedMotion;
+const documentVisible = gate.visible;
 const paused = ref(false);
 const deltaTrace = ref<SVGPathElement | null>(null);
 
@@ -161,38 +161,11 @@ function syncPlayback(): void {
   }
 }
 
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  prefersReducedMotion.value = event.matches;
-  syncPlayback();
-}
-
-function handleVisibilityChange(): void {
-  documentVisible.value = document.visibilityState === 'visible';
-  syncPlayback();
-}
-
-watch(() => props.motionEnabled, syncPlayback);
+watch([() => props.motionEnabled, visible, prefersReducedMotion, documentVisible], syncPlayback);
 
 onMounted(() => {
-  const element = root.value;
-  if (!element) return;
   if (deltaTrace.value) traceSubscription = bindSvgAttributes(deltaTrace.value, traceAttributes$);
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  prefersReducedMotion.value = motionQuery.matches;
-  motionQuery.addEventListener('change', handleMotionPreference);
-  document.addEventListener('visibilitychange', handleVisibilityChange);
-
-  if (typeof IntersectionObserver !== 'undefined') {
-    observer = new IntersectionObserver((entries) => {
-      visible.value = entries.some((entry) => entry.isIntersecting);
-      syncPlayback();
-    }, { rootMargin: '120px 0px', threshold: 0.08 });
-    observer.observe(element);
-  } else {
-    visible.value = true;
-    syncPlayback();
-  }
+  syncPlayback();
 });
 
 onBeforeUnmount(() => {
@@ -200,9 +173,6 @@ onBeforeUnmount(() => {
   traceSubscription?.unsubscribe();
   traceSubscription = null;
   traceAttributes$.complete();
-  observer?.disconnect();
-  motionQuery?.removeEventListener('change', handleMotionPreference);
-  document.removeEventListener('visibilitychange', handleVisibilityChange);
   for (const animation of animations) animation.dispose();
   animations = [];
 });

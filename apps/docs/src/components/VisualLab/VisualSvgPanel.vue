@@ -2,7 +2,8 @@
 import { useAppStore } from '../../stores/app';
 import { nextTick, onBeforeUnmount, onMounted, ref, watch , computed} from 'vue';
 import { map } from 'rxjs';
-import { MotionPreferences, Tween } from '@lib';
+import { Tween } from '@lib';
+import { getSiteMotion } from '../../motion/siteMotion';
 import { bindSvgAttributes, bindSvgPathDrawing, bindSvgPathMorph, followSvgPath$ } from '@lib/svg';
 import VisualLabSceneExplorer from './VisualLabSceneExplorer.vue';
 import type { VisualLabSceneDefinition } from './visualLabSceneTypes';
@@ -21,7 +22,7 @@ const liquidTurbulence = ref<SVGFETurbulenceElement | null>(null);
 const liquidDisplacement = ref<SVGFEDisplacementMapElement | null>(null);
 const morphA = 'M 160 38 L 215 150 L 105 150 Z';
 const morphB = 'M 150 60 C 181 30 220 62 204 96 C 223 125 190 166 157 150 C 125 171 84 140 101 105 C 85 75 119 43 150 60 Z';
-const preferences = new MotionPreferences();
+const preferences = getSiteMotion();
 const activeCleanups: Array<() => void> = [];
 let pathDrawingTween: Tween<number> | null = null;
 
@@ -136,7 +137,6 @@ onMounted(async () => mountActiveScene(activeScene.value));
 
 onBeforeUnmount(() => {
   cleanupActiveScene();
-  preferences.destroy();
 });
 </script>
 

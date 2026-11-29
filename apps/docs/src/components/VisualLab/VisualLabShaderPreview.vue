@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useAppStore } from '../../stores/app';
 import { onBeforeUnmount, onMounted, ref, watch , computed} from 'vue';
-import { Tween, type MotionPreferences } from '@lib';
+import { Tween, type MotionPreferencesSource } from '@lib';
 import type { ShaderPreviewKind } from './visualLabTypes';
 
 
@@ -16,7 +16,7 @@ type UniformLocationSet = {
 const props = defineProps<{
   kind: ShaderPreviewKind;
   active: boolean;
-  preferences: MotionPreferences;
+  preferences: MotionPreferencesSource;
 }>();
 
 const root = ref<HTMLDivElement | null>(null);

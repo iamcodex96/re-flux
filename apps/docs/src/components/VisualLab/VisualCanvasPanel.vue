@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useAppStore } from '../../stores/app';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { MotionPreferences, Tween } from '@lib';
+import { Tween } from '@lib';
+import { getSiteMotion } from '../../motion/siteMotion';
 import { drawFrequencyBars } from '@lib/effects/canvas';
 import { drawParticleConstellation, drawWaveField, drawWireframeSphere, drawRadialSpectrum, drawFireworks, createSteeringSwarm, stepSteeringSwarm, drawSteeringSwarm } from '@demos/canvas';
 import type { SteeringSwarmSimulation } from '@demos/canvas';
@@ -16,7 +17,7 @@ type CanvasKind = 'particles' | 'flow-field' | 'wave' | 'wireframe' | 'radial' |
 
 const activeScene = ref<string>('frequency');
 const activeCanvas = ref<HTMLCanvasElement | null>(null);
-const preferences = new MotionPreferences();
+const preferences = getSiteMotion();
 const activeCleanups: Array<() => void> = [];
 const canvasResizeCallbacks = new Map<HTMLCanvasElement, () => void>();
 let resizeHandler: (() => void) | null = null;
@@ -293,7 +294,6 @@ onBeforeUnmount(() => {
   resizeObserver?.disconnect();
   resizeObserver = null;
   canvasResizeCallbacks.clear();
-  preferences.destroy();
 });
 </script>
 
