@@ -175,4 +175,15 @@ Filled in when the owner says Aurora is ready (Stage 0). One line per row: relea
 
 | # | Verdict | Version and evidence | Notes |
 |---|---|---|---|
-| (empty) | | | |
+| 1 | ok | `@re-code/aurora@0.3.0`, npm `latest` (no `beta` tag; pin exactly) | Published 2026-11-28/29. |
+| 2 | ok | Optional peers `@re-code/flux ^0.5.0-beta.0` and `rxjs`; duplicate-copy warning in `integrations/flux/registry` | Not yet tried with the docs alias (A02). |
+| 3 to 7, 10 to 12 | ok | Tags and subpath exports present in the tarball | Contracts not yet checked in a browser. |
+| 8 | ok | `./icons/mdi` map covers all 70 `mdi-*` names used in `apps/docs/src` | |
+| 9 | partly | `utilities/base.css` (7 KB gzip) and `responsive.css` (29 KB gzip); full file still 36 KB gzip | Selective generation not verified. |
+| 13, 14 | ok | `au-stat`, `au-list`, `au-table`, `au-skeleton`, `au-menu`, `au-combobox`, `au-number-input`, `au-field`, `au-splitter` present | `au-drawer` is `au-dialog placement="start\|end\|top\|bottom"` (owner accepted). Drawer focus trap and scroll lock on mobile unverified. |
+| 15 | **waived (tech debt)** | Aurora roadmap item still open; the package uses the Stencil `hydrated` class, no attribute flag | Owner decision 2026-11-29: revisit later. Reopens `DESIGN-A08` for this row only, or wait for Aurora. |
+| 16 | **waived (tech debt)** | Aurora roadmap item still open; only `au-skeleton` has an animation prop | Owner decision 2026-11-29: revisit later. Blocks `DESIGN-A09` until released. |
+| 17 | ok | `custom-elements.json` and `./vue` types in the tarball | |
+| 18 | ok | `./observers`, `./announcer`, `./clipboard`; info, code-surface, mono, elevation and focus-ring tokens | |
+| Basics | ok | `@re-code/basics@0.2.1` (130 exports, all P0 present) | `format` and `stripIndent` not exported (`interpolate` and `dedent` exist). |
+| `au-spinner`, `au-link` | deferred by Aurora | Not required by the gate | `au-button loading` and a plain `<a>` cover the cases. |
