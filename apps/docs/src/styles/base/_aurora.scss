@@ -12,3 +12,19 @@
 :where(au-button):not(:defined) {
   min-block-size: 2.5rem;
 }
+
+// Icons follow the font size of the text they sit in (they were glyphs before DESIGN-A05). `au-icon` reflects
+// `size="medium"`, and that rule beats `--aurora-icon-size`, so all three size tokens are set. Individual icons set
+// `style="font-size: …"`; a class on the host is forbidden by the glue rule.
+au-icon {
+  --aurora-icon-size: 1em;
+  --aurora-icon-size-small: 1em;
+  --aurora-icon-size-medium: 1em;
+  --aurora-icon-size-large: 1em;
+
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  line-height: var(--rx-line-height-solid);
+}

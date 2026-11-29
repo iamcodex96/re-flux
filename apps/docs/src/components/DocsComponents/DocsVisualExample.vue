@@ -410,8 +410,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <UiCard variant="outlined" rounded="lg" class="docs-visual-example my-4">
-    <UiCardText class="pa-3 pa-sm-4">
+  <div class="docs-visual-example my-4">
+    <au-card variant="outlined" padding="medium">
       <div class="docs-visual-example__workspace" :class="{ 'docs-visual-example__workspace--with-code': Boolean(code) }">
         <div class="docs-visual-example__preview">
           <div class="docs-visual-example__pane-header">
@@ -478,8 +478,8 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="docs-visual-example__controls">
-            <UiButton color="primary" variant="flat" size="small" prepend-icon="play" @click="playDemo()">{{ ui.play }}</UiButton>
-            <UiButton color="primary" variant="outlined" size="small" prepend-icon="pause" @click="pauseDemo()">{{ ui.pause }}</UiButton>
+            <au-button variant="primary" size="small" @click="playDemo()"><au-icon icon="play" decorative /> {{ ui.play }}</au-button>
+            <au-button variant="outline" size="small" @click="pauseDemo()"><au-icon icon="pause" decorative /> {{ ui.pause }}</au-button>
           </div>
         </div>
 
@@ -491,8 +491,8 @@ onBeforeUnmount(() => {
           <pre class="docs-code-block" tabindex="0" :aria-label="ui.typescriptSourceCodeAriaLabel.replace('{title}', codeTitle)"><code>{{ code }}</code></pre>
         </section>
       </div>
-    </UiCardText>
-  </UiCard>
+    </au-card>
+  </div>
 </template>
 
 <style scoped lang="scss" src="../../styles/components/docs-visual-example.scss"></style>

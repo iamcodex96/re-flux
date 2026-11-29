@@ -12,7 +12,7 @@ const snippets = computed(() => copy.value.snippets);
 <template>
   <section id="frame-observability" class="docs-anchor docs-performance-section">
     <div class="docs-section-heading">
-      <span class="docs-section-heading__icon"><UiIcon icon="chart-line" size="22" /></span>
+      <span class="docs-section-heading__icon"><au-icon icon="chart-line" decorative style="font-size: 22px" /></span>
       <div><p class="docs-section-eyebrow">{{ ui.performanceEyebrow }}</p><h2>{{ copy.section['frame-observability'].title }}</h2></div>
     </div>
     <p class="docs-section-intro">{{ copy.section['frame-observability'].description }}</p>

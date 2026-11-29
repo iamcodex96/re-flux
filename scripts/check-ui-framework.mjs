@@ -54,6 +54,15 @@ for (const file of files) {
   );
 }
 
+// DESIGN-A06: routes retire the in-house `Ui*` primitives one at a time. A route listed here must not use them again.
+// Add the next route's files in the same commit that migrates it; the last commit deletes `UiPrimitives.ts` itself.
+const retiredRoutes = ['views/Docs.vue', 'components/DocsComponents'];
+for (const file of files) {
+  const path = relative(sourceRoot, file);
+  if (!retiredRoutes.some((entry) => path === entry || path.startsWith(`${entry}/`))) continue;
+  assert(!/<\/?Ui[A-Z]/.test(await readFile(file, 'utf8')), `${path}: a retired route uses a Ui* primitive again.`);
+}
+
 assert(!(await exists(resolve(sourceRoot, 'plugins/vuetify.ts'))), 'The old framework plugin file still exists.');
 console.log(`UI framework removal checks passed (${files.length} source files inspected).`);
 

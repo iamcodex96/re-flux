@@ -2,6 +2,9 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAppStore } from '../stores/app';
+import { registerDocsRoute } from '../aurora/register-docs';
+
+void registerDocsRoute();
 
 const route = useRoute();
 const router = useRouter();
@@ -67,9 +70,9 @@ watch(() => route.fullPath, async () => {
           </nav>
 
           <div class="docs-sidebar__footer">
-            <RouterLink to="/api" class="docs-sidebar__utility-link"><UiIcon size="16" icon="sliders-horizontal" /> {{ ui.apiPlaygroundLink }}</RouterLink>
-            <RouterLink to="/visuals" class="docs-sidebar__utility-link"><UiIcon size="16" icon="flask-conical" /> {{ ui.visualShowcaseLink }}</RouterLink>
-            <a class="docs-sidebar__utility-link" href="https://github.com/iamcodex96/re-flux" target="_blank" rel="noreferrer noopener"><UiIcon size="16" icon="custom:github" /> {{ ui.githubSource }}</a>
+            <RouterLink to="/api" class="docs-sidebar__utility-link"><au-icon icon="sliders-horizontal" decorative style="font-size: 16px" /> {{ ui.apiPlaygroundLink }}</RouterLink>
+            <RouterLink to="/visuals" class="docs-sidebar__utility-link"><au-icon icon="flask-conical" decorative style="font-size: 16px" /> {{ ui.visualShowcaseLink }}</RouterLink>
+            <a class="docs-sidebar__utility-link" href="https://github.com/iamcodex96/re-flux" target="_blank" rel="noreferrer noopener"><au-icon icon="custom:github" decorative style="font-size: 16px" /> {{ ui.githubSource }}</a>
           </div>
         </div>
       </aside>
@@ -77,9 +80,9 @@ watch(() => route.fullPath, async () => {
       <div class="docs-article-column">
         <div class="docs-mobile-toolbar">
           <button class="docs-mobile-toolbar__toggle" type="button" :aria-expanded="mobileNavigationOpen" aria-controls="docs-mobile-page-menu" @click="mobileNavigationOpen = !mobileNavigationOpen">
-            <UiIcon :icon="mobileNavigationOpen ? 'x' : 'menu'" />
+            <au-icon :icon="mobileNavigationOpen ? 'x' : 'menu'" decorative />
             <span>{{ ui.documentationLabel }}</span>
-            <UiIcon icon="chevron-down" />
+            <au-icon icon="chevron-down" decorative />
           </button>
           <nav v-if="mobileNavigationOpen" id="docs-mobile-page-menu" class="docs-mobile-toolbar__menu" :aria-label="ui.navigationAriaLabel">
             <section v-for="group in pageNavigation" :key="group.label" class="docs-mobile-toolbar__group">
@@ -99,7 +102,7 @@ watch(() => route.fullPath, async () => {
           <header class="docs-page-heading">
             <div class="docs-breadcrumbs">
               <RouterLink to="/docs/introduction">{{ ui.coreArchitectureBreadcrumb }}</RouterLink>
-              <UiIcon size="13" icon="chevron-right" />
+              <au-icon icon="chevron-right" decorative style="font-size: 13px" />
               <span class="docs-breadcrumbs__current">{{ page.label }}</span>
             </div>
             <div class="docs-meta-chips" :aria-label="ui.packageMetadata">
@@ -119,19 +122,19 @@ watch(() => route.fullPath, async () => {
 
           <nav class="docs-page-pagination" :aria-label="ui.articlePaginationLabel">
             <RouterLink v-if="previousPage" class="docs-page-pagination__item docs-page-pagination__item--previous" :to="previousPage.value">
-              <span class="docs-page-pagination__eyebrow"><UiIcon icon="arrow-left" size="14" /> {{ ui.previousArticleLabel }}</span>
+              <span class="docs-page-pagination__eyebrow"><au-icon icon="arrow-left" decorative style="font-size: 14px" /> {{ ui.previousArticleLabel }}</span>
               <strong>{{ previousPage.title.split(' / ').slice(-1)[0] }}</strong>
             </RouterLink>
             <span v-else class="docs-page-pagination__spacer" />
             <RouterLink v-if="nextPage" class="docs-page-pagination__item docs-page-pagination__item--next" :to="nextPage.value">
-              <span class="docs-page-pagination__eyebrow">{{ ui.nextArticleLabel }} <UiIcon icon="arrow-right" size="14" /></span>
+              <span class="docs-page-pagination__eyebrow">{{ ui.nextArticleLabel }} <au-icon icon="arrow-right" decorative style="font-size: 14px" /></span>
               <strong>{{ nextPage.title.split(' / ').slice(-1)[0] }}</strong>
             </RouterLink>
           </nav>
 
           <footer class="docs-article-footer">
             <span>{{ ui.docsFeedbackPrompt }}</span>
-            <a href="https://github.com/iamcodex96/re-flux/issues" target="_blank" rel="noreferrer noopener">{{ ui.editOrImproveDocs }} <UiIcon icon="external-link" size="13" /></a>
+            <a href="https://github.com/iamcodex96/re-flux/issues" target="_blank" rel="noreferrer noopener">{{ ui.editOrImproveDocs }} <au-icon icon="external-link" decorative style="font-size: 13px" /></a>
             <span class="docs-article-footer__package">{{ ui.packageLabel }} <code>@re-code/flux</code></span>
           </footer>
         </article>
