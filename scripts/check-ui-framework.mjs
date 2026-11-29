@@ -71,6 +71,11 @@ const retiredRoutes = [
   // Visual Lab
   'components/VisualLab',
   'views/VisualShowcase.vue',
+  // Home, Benchmarks and the shell
+  'views/Home.vue',
+  'views/BrowserBenchmarks.vue',
+  'App.vue',
+  'components/LandingCodeMotion.vue',
 ];
 for (const file of files) {
   const path = relative(sourceRoot, file);

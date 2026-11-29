@@ -69,7 +69,7 @@
     cursor: pointer;
     transition: border-color var(--rx-motion-duration-interaction) ease, color var(--rx-motion-duration-interaction) ease;
 
-    .ui-icon { font-size: var(--rx-font-size-ui-large); }
+    au-icon { font-size: var(--rx-font-size-ui-large); }
     &:hover { border-color: var(--rx-color-primary); color: var(--rx-color-white); }
     &:focus-visible { outline: var(--rx-border-width-strong) solid var(--rx-color-secondary); outline-offset: var(--rx-space-0-5); }
   }
@@ -171,7 +171,7 @@
       cursor: pointer;
       font:var(--rx-font-weight-medium) var(--rx-font-size-micro)/var(--rx-line-height-normal) var(--rx-font-mono), monospace;
 
-      .ui-icon { font-size: var(--rx-font-size-ui); }
+      au-icon { font-size: var(--rx-font-size-ui); }
       &:hover { border-color: rgba(var(--rx-theme-secondary), 0.45); color: var(--rx-color-white); }
       &:focus-visible { outline: var(--rx-border-width-strong) solid var(--rx-color-primary); outline-offset: var(--rx-space-0-5); }
     }
