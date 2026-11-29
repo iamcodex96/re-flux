@@ -1,6 +1,7 @@
 // Global stylesheet entrypoint. Order matters: tokens and foundations first,
 // UI primitives and local utility classes, then view-specific styles.
 @use './abstracts/tokens';
+@use './themes/aurora-rx';
 @use './base/reset';
 @use './base/typography';
 @use './base/accessibility';

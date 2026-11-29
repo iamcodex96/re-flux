@@ -1,0 +1,58 @@
+// The docs brand as a theme over Aurora's dark theme (DESIGN-A04).
+//
+// `@re-code/aurora/styles.css` is imported in `main.ts` before this file. The doubled attribute selector
+// makes these values win over Aurora's `[data-aurora-theme='dark']` block whatever the load order is.
+// Only `--aurora-*` properties are set, each one computed from the existing `--rx-theme-*` RGB triples,
+// so there is a single source for every colour. The docs stay dark-only: there is no light palette here.
+:root[data-aurora-theme='dark'][data-rx-theme='dark'] {
+  --aurora-color-canvas: rgb(var(--rx-theme-background));
+  --aurora-color-surface: rgb(var(--rx-theme-surface));
+  --aurora-color-surface-raised: rgb(var(--rx-theme-surface-variant));
+  --aurora-color-surface-muted: rgb(var(--rx-theme-surface-variant));
+  --aurora-color-text: rgb(var(--rx-theme-on-background));
+  --aurora-color-text-muted: rgba(var(--rx-theme-on-background), var(--rx-medium-emphasis-opacity));
+  --aurora-color-border: rgba(var(--rx-theme-border-strong), 0.38);
+  --aurora-color-primary: rgb(var(--rx-theme-primary));
+  --aurora-color-primary-contrast: rgb(var(--rx-theme-on-primary));
+  --aurora-color-secondary: rgb(var(--rx-theme-secondary));
+  --aurora-color-success: rgb(var(--rx-theme-success));
+  --aurora-color-warning: rgb(var(--rx-theme-warning));
+  --aurora-color-danger: rgb(var(--rx-theme-error));
+  --aurora-color-danger-contrast: rgb(var(--rx-theme-on-error));
+  --aurora-color-info: rgb(var(--rx-theme-info));
+  --aurora-color-focus: rgb(var(--rx-theme-primary));
+  --aurora-focus-ring-color: rgb(var(--rx-theme-primary));
+
+  // Aurora's dark theme paints a radial glow on the page; the docs draw their own backdrops.
+  --aurora-effect-canvas: none;
+
+  // Aurora declares Lato and Montserrat stacks but ships no font files. Overriding the families means
+  // those two are never requested.
+  --aurora-font-family-body: var(--rx-font-body);
+  --aurora-font-family-sans: var(--rx-font-body);
+  --aurora-font-family-description: var(--rx-font-body);
+  --aurora-font-family-small: var(--rx-font-body);
+  --aurora-font-family-heading: var(--rx-font-heading);
+  --aurora-font-family-mono: var(--rx-font-mono);
+
+  // The motion language of the docs (proposal 2.3), so Aurora's CSS transitions match.
+  --aurora-motion-duration-instant: 100ms;
+  --aurora-motion-duration-fast: 160ms;
+  --aurora-motion-duration-normal: 240ms;
+  --aurora-motion-duration-slow: 420ms;
+  --aurora-motion-duration-long: 600ms;
+
+  // Layering aligned with `--rx-z-*`: overlays sit above the sticky header (100) and the mobile menu (200).
+  --aurora-z-index-overlay: var(--rx-z-overlay);
+  --aurora-z-index-modal: 900;
+  --aurora-z-index-tooltip: 950;
+  --aurora-z-index-toast: 960;
+}
+
+// Text floor: with more contrast requested, muted text and borders reach full strength.
+@media (prefers-contrast: more) {
+  :root[data-aurora-theme='dark'][data-rx-theme='dark'] {
+    --aurora-color-text-muted: rgb(var(--rx-theme-on-background));
+    --aurora-color-border: rgb(var(--rx-theme-border-strong));
+  }
+}

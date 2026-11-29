@@ -4,6 +4,10 @@
 :root {
   color-scheme: dark;
 
+  // DEPRECATED (DESIGN-A04): the semantic `--rx-color-*`, `--rx-radius-*`, `--rx-motion-duration-*` and legacy
+  // alias tokens below duplicate Aurora's `--aurora-*` tokens, which `themes/_aurora-rx.scss` now derives
+  // from the `--rx-theme-*` triples. Do not add new consumers; DESIGN-A06 removes them route by route.
+
   // Theme colors use RGB channel triples where alpha compositing is needed.
   --rx-theme-background: 12, 14, 19;
   --rx-theme-on-background: 238, 240, 247;
