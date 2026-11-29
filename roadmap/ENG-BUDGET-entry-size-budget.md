@@ -22,7 +22,7 @@ The entry budget in proposal 5.2 was measured by hand with `gzip -c index-*.js`.
 
 - Add `scripts/measure-entry-budget.mjs`: read `apps/docs/dist/index.html`, gzip every script, modulepreload and stylesheet it references, print JS and CSS totals, and compare with a committed baseline file (default tolerance 512 B).
 - Support the first-load rule of proposal 3A.6 v later (request log from DESIGN-002), without building it now.
-- Record the baseline (2026-11-29, `0.5.0` build): 99 298 B JS and 81 398 B CSS.
+- Record the baseline (2026-11-29, after DESIGN-A05): 100 040 B JS and 32 751 B CSS, plus the lazy Aurora shell chunks (about 23.7 KB gzip).
 
 ## Non-goals
 

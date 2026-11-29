@@ -278,12 +278,12 @@ onBeforeUnmount(() => {
               <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 10h11M10 4l6 6-6 6" /></svg>
             </RouterLink>
             <RouterLink class="home-button home-button--secondary" to="/docs">
-              <UiIcon icon="mdi-book-open-page-variant-outline" />
+              <UiIcon icon="book-open" />
               {{ copy.exploreApi }}
             </RouterLink>
             <button class="home-install-command" type="button" @click="copyInstallCommand">
               <code><span aria-hidden="true">›</span> {{ installCommand }}</code>
-              <UiIcon :icon="installCopied ? 'mdi-check' : 'mdi-content-copy'" />
+              <UiIcon :icon="installCopied ? 'check' : 'copy'" />
             </button>
           </div>
           <p v-if="installCopied || installCopyError" class="home-hero__copy-feedback" role="status" aria-live="polite">
@@ -441,7 +441,7 @@ onBeforeUnmount(() => {
         </div>
         <button class="home-install-command home-install-command--closing" type="button" @click="copyInstallCommand">
           <code><span aria-hidden="true">$</span> {{ installCommand }}</code>
-          <UiIcon :icon="installCopied ? 'mdi-check' : 'mdi-content-copy'" />
+          <UiIcon :icon="installCopied ? 'check' : 'copy'" />
         </button>
       </div>
     </section>

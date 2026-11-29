@@ -12,5 +12,6 @@ export function registerShell(): Promise<void> {
   return Promise.all([
     import('@re-code/aurora/actions/au-button'),
     import('@re-code/aurora/primitives/au-icon'),
+    import('./register-icons').then(({ registerDocsIcons }) => registerDocsIcons()),
   ]).then(() => undefined);
 }

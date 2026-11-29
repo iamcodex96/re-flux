@@ -12,36 +12,36 @@ const playgroundGroups = computed(() => [
     key: 'animation',
     title: copy.value.staticText.animation,
     items: [
-      { name: 'playground-animation', title: copy.value.staticText.animation, subtitle: copy.value.staticText.timingAndPlayback, icon: 'mdi-play-circle-outline' },
-      { name: 'playground-timeline', title: copy.value.staticText.timeline, subtitle: copy.value.staticText.sequenceAndCompose, icon: 'mdi-timeline-clock-outline' },
-      { name: 'playground-easings', title: copy.value.staticText.easings, subtitle: copy.value.staticText.interpolationCurves, icon: 'mdi-chart-bell-curve' },
+      { name: 'playground-animation', title: copy.value.staticText.animation, subtitle: copy.value.staticText.timingAndPlayback, icon: 'circle-play' },
+      { name: 'playground-timeline', title: copy.value.staticText.timeline, subtitle: copy.value.staticText.sequenceAndCompose, icon: 'clock' },
+      { name: 'playground-easings', title: copy.value.staticText.easings, subtitle: copy.value.staticText.interpolationCurves, icon: 'chart-area' },
     ],
   },
   {
     key: 'reactive-motion',
     title: copy.value.staticText.reactiveMotion,
     items: [
-      { name: 'playground-tween-values', title: copy.value.staticText.tweenValues, subtitle: copy.value.staticText.typedValueStreams, icon: 'mdi-numeric' },
-      { name: 'playground-spring', title: copy.value.staticText.springPhysics, subtitle: copy.value.staticText.retargetingAndInertia, icon: 'mdi-spring' },
-      { name: 'playground-frames', title: copy.value.staticText.frameCoordinator, subtitle: copy.value.staticText.readWritePhases, icon: 'mdi-timeline-clock-outline' },
-      { name: 'playground-gestures', title: copy.value.staticText.gesturePhysics, subtitle: copy.value.staticText.dragAndFollow, icon: 'mdi-gesture-tap' },
-      { name: 'playground-streams', title: copy.value.staticText.reactiveStreams, subtitle: copy.value.staticText.retargetAndSmooth, icon: 'mdi-access-point-network' },
-      { name: 'playground-adaptive', title: copy.value.staticText.adaptiveTween, subtitle: copy.value.staticText.cadenceAwareMotion, icon: 'mdi-chart-timeline-variant' },
+      { name: 'playground-tween-values', title: copy.value.staticText.tweenValues, subtitle: copy.value.staticText.typedValueStreams, icon: 'hash' },
+      { name: 'playground-spring', title: copy.value.staticText.springPhysics, subtitle: copy.value.staticText.retargetingAndInertia, icon: 'waves-horizontal' },
+      { name: 'playground-frames', title: copy.value.staticText.frameCoordinator, subtitle: copy.value.staticText.readWritePhases, icon: 'clock' },
+      { name: 'playground-gestures', title: copy.value.staticText.gesturePhysics, subtitle: copy.value.staticText.dragAndFollow, icon: 'pointer' },
+      { name: 'playground-streams', title: copy.value.staticText.reactiveStreams, subtitle: copy.value.staticText.retargetAndSmooth, icon: 'radio-tower' },
+      { name: 'playground-adaptive', title: copy.value.staticText.adaptiveTween, subtitle: copy.value.staticText.cadenceAwareMotion, icon: 'chart-line' },
     ],
   },
   {
     key: 'motion-simulation',
     title: copy.value.staticText.motionSimulation,
     items: [
-      { name: 'playground-steering', title: copy.value.staticText.steeringAndFlowFields, subtitle: copy.value.staticText.autonomousAgentsAndForceFields, icon: 'mdi-vector-polyline' },
+      { name: 'playground-steering', title: copy.value.staticText.steeringAndFlowFields, subtitle: copy.value.staticText.autonomousAgentsAndForceFields, icon: 'spline' },
     ],
   },
   {
     key: 'rendering-api',
     title: copy.value.staticText.renderingAPI,
     items: [
-      { name: 'playground-canvas', title: copy.value.staticText.canvasAdapter, subtitle: copy.value.staticText.renderAValueStream, icon: 'mdi-canvas' },
-      { name: 'playground-api', title: copy.value.staticText.keyframesDOM, subtitle: copy.value.staticText.selectorsAndStaggering, icon: 'mdi-code-braces' },
+      { name: 'playground-canvas', title: copy.value.staticText.canvasAdapter, subtitle: copy.value.staticText.renderAValueStream, icon: 'frame' },
+      { name: 'playground-api', title: copy.value.staticText.keyframesDOM, subtitle: copy.value.staticText.selectorsAndStaggering, icon: 'braces' },
     ],
   },
 ]);

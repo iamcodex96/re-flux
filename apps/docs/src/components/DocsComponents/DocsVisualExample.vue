@@ -469,8 +469,8 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="docs-visual-example__controls">
-            <UiButton color="primary" variant="flat" size="small" prepend-icon="mdi-play" @click="playDemo()">{{ ui.play }}</UiButton>
-            <UiButton color="primary" variant="outlined" size="small" prepend-icon="mdi-pause" @click="pauseDemo()">{{ ui.pause }}</UiButton>
+            <UiButton color="primary" variant="flat" size="small" prepend-icon="play" @click="playDemo()">{{ ui.play }}</UiButton>
+            <UiButton color="primary" variant="outlined" size="small" prepend-icon="pause" @click="pauseDemo()">{{ ui.pause }}</UiButton>
           </div>
         </div>
 

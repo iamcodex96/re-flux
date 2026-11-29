@@ -461,9 +461,9 @@ onBeforeUnmount(() => {
         <div class="landing-code-motion__preview-header">
           <span><i aria-hidden="true" /> {{ activeDemo === 'spring' ? copy.staticText.retargetableMotion : activeDemo === 'timeline' ? copy.staticText.composedTimeline : copy.staticText.svgPathInterpolation }}</span>
           <div class="landing-code-motion__controls">
-            <button type="button" :aria-label="copy.staticText.playAnimation" :title="copy.staticText.play" :disabled="prefersReducedMotion" @click="play"><UiIcon icon="mdi-play" /></button>
-            <button type="button" :aria-label="copy.staticText.pauseAnimation" :title="copy.staticText.pause" @click="pause"><UiIcon icon="mdi-pause" /></button>
-            <button type="button" :aria-label="copy.staticText.replayAnimation" :title="copy.staticText.replay" :disabled="prefersReducedMotion" @click="replay"><UiIcon icon="mdi-replay" /></button>
+            <button type="button" :aria-label="copy.staticText.playAnimation" :title="copy.staticText.play" :disabled="prefersReducedMotion" @click="play"><UiIcon icon="play" /></button>
+            <button type="button" :aria-label="copy.staticText.pauseAnimation" :title="copy.staticText.pause" @click="pause"><UiIcon icon="pause" /></button>
+            <button type="button" :aria-label="copy.staticText.replayAnimation" :title="copy.staticText.replay" :disabled="prefersReducedMotion" @click="replay"><UiIcon icon="iteration-ccw" /></button>
           </div>
         </div>
 
@@ -511,7 +511,7 @@ onBeforeUnmount(() => {
       <div class="landing-code-motion__code">
         <div class="landing-code-motion__code-header"><span><i aria-hidden="true" /> {{ activeDemo === 'spring' ? copy.staticText.springCodeFilename : activeDemo === 'timeline' ? copy.staticText.timelineCodeFilename : copy.staticText.svgCodeFilename }}</span><span>{{ copy.staticText.typescript }}</span></div>
         <pre tabindex="0"><code>{{ sourceCode }}</code></pre>
-        <div class="landing-code-motion__code-footer"><span>{{ copy.staticText.composableMotionExplicitCleanup }}</span><button type="button" @click="copySnippet"><UiIcon :icon="copied ? 'mdi-check' : 'mdi-content-copy'" /> {{ copied ? copy.staticText.copied : copy.staticText.copySnippet }}</button></div>
+        <div class="landing-code-motion__code-footer"><span>{{ copy.staticText.composableMotionExplicitCleanup }}</span><button type="button" @click="copySnippet"><UiIcon :icon="copied ? 'check' : 'copy'" /> {{ copied ? copy.staticText.copied : copy.staticText.copySnippet }}</button></div>
         <p v-if="copyFailed" class="landing-code-motion__feedback" role="status">{{ copy.staticText.clipboardAccessIsUnavailableSelectTheCodeToCopyItManually }}</p>
       </div>
     </div>

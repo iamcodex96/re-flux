@@ -63,6 +63,8 @@ Every stage keeps the shared gates of proposal section 5.2 (docs gate, token che
 
 ### Stage 1. Integration prerequisites (proposal "Phase 0")
 
+**Done 2026-11-29 on branch `feat/redesign-stage-0-1`** (A01, A03, A02, A07, A04, A05). The e2e criteria of A03, A04, A05 and A07 are checked by hand in the browser and stay open until `DESIGN-002` provides the Playwright harness. Notes: Aurora's own `mdi-map` was used for the MDI to Lucide mapping (it differs from the proposal table in a few entries, for example `replay`, `restart`, `chart-bell-curve`); the icons are registered by name in `apps/docs/src/aurora/register-icons.ts` instead of enabling Aurora's autoload; `@lucide/icons` is pinned to `1.65.0`, the version Aurora pins.
+
 Order: **A01, then A03 and A02, then A04, then A05, then A07.** A07 (Basics) has no Aurora dependency and can run in parallel with anything.
 
 | Item | Title | Score | Depends on (revised) |
@@ -126,7 +128,7 @@ The proposal is dated 2026-11-22 (rev 2 on 2026-11-23). These facts changed befo
 |---|---|---|
 | Engine roadmap | Phases 0 to 4 pending | **Done and merged to `main`** (PERF-002 to PERF-011, REFACTOR-003 to REFACTOR-005, API-001, UNIT, BENCH, CHORE). Sessions and worktrees closed |
 | Docs dependencies | Older Vue, Vite, router, Pinia | CHORE-008 landed: `vue` 3.5.46, `vue-router` 5.5.1, `pinia` 4.1.0, `vite` 8.3.8, `@vitejs/plugin-vue` 6.0.11, `vue-tsc` 3.3.14. **Check the `isCustomElement` setup, hash history and the router-link `custom` slot against these versions in A03** |
-| Entry budget baseline | 98 908 B JS and 81 157 B CSS | Re-measured in Stage 0 (2026-11-29, `0.5.0` build): **99 298 B JS** and **81 398 B CSS** gzip. The entry is now `index-*.js` + `app-*.js` + `useApi-*.js`; the measuring command in proposal 5.2 was updated |
+| Entry budget baseline | 98 908 B JS and 81 157 B CSS | Re-measured in Stage 0 (2026-11-29, `0.5.0` build): **99 298 B JS** and **81 398 B CSS** gzip; after A05 the baseline is **100 040 B JS** and **32 751 B CSS** (the Aurora shell, about 23.7 KB gzip, loads as its own lazy chunk). The entry is now `index-*.js` + `app-*.js` + `useApi-*.js`; the measuring command in proposal 5.2 was updated |
 | Basics | `@re-code/basics@~0.1.0` | The repository already uses `@re-code/basics@~0.2.1` (dev-only in the library, in `apps/docs/package.json`), with `percentile`, `median` and the deviation helpers consumed by the benchmarks and the Benchmark Lab. **A07 is partly done: its scope is the remaining hand-rolled helpers**. Use the `~0.2.1` line, not `~0.1.0` |
 | Library depends on Basics? | open | **No.** CHORE-011 decided against a runtime dependency (adoption made bundles 150 to 450 bytes larger and thin wrappers 2 to 5% slower). The decision is recorded in its file; this redesign adopts Basics in the docs app only, as A07 says |
 | Lint | none | Biome lints and formats the library. **`apps/docs` is not covered.** Add it in A06 or as a separate small item, so migrated routes are held to the same rules |

@@ -58,9 +58,9 @@ const snippets = computed(() => copy.value.snippets);
   </section>
   <UiCard variant="outlined" rounded="lg" class="mt-7 mb-4">
     <UiCardText class="d-flex flex-wrap align-center ga-4 pa-4">
-      <UiAvatar color="secondary" variant="tonal" size="44"><UiIcon icon="mdi-waveform" size="24" /></UiAvatar>
+      <UiAvatar color="secondary" variant="tonal" size="44"><UiIcon icon="audio-waveform" size="24" /></UiAvatar>
       <div class="flex-grow-1 docs-prompt-copy"><div class="text-overline text-secondary">{{ ui.newPlayground }}</div><h3 class="text-subtitle-1 font-weight-bold ma-0">{{ ui.valuesPhysics }}</h3><p class="text-body-2 text-medium-emphasis mt-1 mb-0">{{ ui.motionCardPrefix }} <code>Tween&lt;T&gt;</code>, {{ ui.motionCardSuffix }}</p></div>
-      <UiButton to="/playground/streams" color="primary" variant="flat" append-icon="mdi-arrow-right">{{ ui.exploreApi }}</UiButton>
+      <UiButton to="/playground/streams" color="primary" variant="flat" append-icon="arrow-right">{{ ui.exploreApi }}</UiButton>
     </UiCardText>
   </UiCard>
 </template>

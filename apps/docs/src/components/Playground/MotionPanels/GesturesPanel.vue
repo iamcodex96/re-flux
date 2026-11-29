@@ -290,7 +290,7 @@ onBeforeUnmount(() => {
         <UiChip size="small" variant="tonal" color="primary">{{ copy.staticText.pointerdownMoveUp }}</UiChip>
         <UiChip size="small" variant="tonal" color="secondary">{{ copy.staticText.exponentialInertia }}</UiChip>
         <UiChip size="small" variant="tonal">{{ copy.staticText.springFollower }}</UiChip>
-        <UiButton size="small" variant="tonal" prepend-icon="mdi-restore" @click="resetGesture">{{ copy.staticText.resetPositions }}</UiButton>
+        <UiButton size="small" variant="tonal" prepend-icon="undo-2" @click="resetGesture">{{ copy.staticText.resetPositions }}</UiButton>
       </div>
       <UiExpansionPanels variant="accordion">
         <UiExpansionPanel :title="copy.staticText.viewTheTypeScript">

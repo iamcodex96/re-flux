@@ -29,7 +29,7 @@ const emit = defineEmits<{
         variant="text"
         color="secondary"
         size="small"
-        prepend-icon="mdi-delete-sweep-outline"
+        prepend-icon="trash"
         :disabled="entries.length === 0"
         @click="emit('clear')"
       >
@@ -49,7 +49,7 @@ const emit = defineEmits<{
       <UiListItem
         v-for="(entry, index) in entries"
         :key="`${entry}-${index}`"
-        prepend-icon="mdi-console-line"
+        prepend-icon="square-terminal"
       >
         <UiListItemTitle class="text-caption font-monospace">{{ entry }}</UiListItemTitle>
       </UiListItem>

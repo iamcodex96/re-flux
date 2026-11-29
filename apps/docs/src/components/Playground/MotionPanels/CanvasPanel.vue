@@ -66,8 +66,8 @@ onBeforeUnmount(stopCanvasDemo);
   <UiCardText class="pa-4 pa-md-5">
     <canvas ref="canvasElement" class="canvas-adapter-stage mb-4" width="640" height="160" role="img" :aria-label="copy.staticText.canvasAnimationPreview.replace('{position}', canvasPosition.toFixed(1))"></canvas>
     <div class="d-flex flex-wrap align-center ga-2 mb-4">
-      <UiButton color="primary" prepend-icon="mdi-play" :disabled="canvasStatus === 'running'" @click="startCanvasDemo">{{ copy.staticText.startCanvasAnimation }}</UiButton>
-      <UiButton variant="outlined" color="primary" prepend-icon="mdi-stop" :disabled="canvasStatus === 'idle'" @click="stopCanvasDemo">{{ copy.staticText.stopAndClear }}</UiButton>
+      <UiButton color="primary" prepend-icon="play" :disabled="canvasStatus === 'running'" @click="startCanvasDemo">{{ copy.staticText.startCanvasAnimation }}</UiButton>
+      <UiButton variant="outlined" color="primary" prepend-icon="square" :disabled="canvasStatus === 'idle'" @click="stopCanvasDemo">{{ copy.staticText.stopAndClear }}</UiButton>
       <UiChip :color="canvasStatus === 'running' ? 'success' : 'default'" variant="tonal">{{ canvasStatusLabel }}</UiChip>
     </div>
     <UiAlert density="compact" variant="tonal" type="info" class="mb-4">{{ copy.staticText.theAdapterClearsTheBitmapBeforeEach8ae4be }}</UiAlert>

@@ -9,11 +9,11 @@ const copy = computed(() => appStore.app.view.visualShowcase);
 
 const route = useRoute();
 const panels = computed(() => [
-  { id: 'svg', name: 'visuals-svg', title: copy.value.staticText.svgAndGeometry, subtitle: copy.value.staticText.pathsMorphingAndFilters, icon: 'mdi-vector-curve' },
-  { id: 'shaders', name: 'visuals-shaders', title: copy.value.staticText.webglAndShaders, subtitle: copy.value.staticText.fragmentShaderStudies, icon: 'mdi-shimmer' },
-  { id: 'canvas', name: 'visuals-canvas', title: copy.value.staticText.canvasAndData, subtitle: copy.value.staticText.particlesWavesAndSpectra, icon: 'mdi-chart-bell-curve-cumulative' },
-  { id: 'interactions', name: 'visuals-interactions', title: copy.value.staticText.domAndInteractions, subtitle: copy.value.staticText.countersDragAndLayout, icon: 'mdi-gesture-tap' },
-  { id: 'scroll', name: 'visuals-scroll', title: copy.value.staticText.scrollMotion, subtitle: copy.value.staticText.triggersAndTimelineScrubbing, icon: 'mdi-arrow-down-bold-box-outline' },
+  { id: 'svg', name: 'visuals-svg', title: copy.value.staticText.svgAndGeometry, subtitle: copy.value.staticText.pathsMorphingAndFilters, icon: 'spline-pointer' },
+  { id: 'shaders', name: 'visuals-shaders', title: copy.value.staticText.webglAndShaders, subtitle: copy.value.staticText.fragmentShaderStudies, icon: 'sparkles' },
+  { id: 'canvas', name: 'visuals-canvas', title: copy.value.staticText.canvasAndData, subtitle: copy.value.staticText.particlesWavesAndSpectra, icon: 'chart-spline' },
+  { id: 'interactions', name: 'visuals-interactions', title: copy.value.staticText.domAndInteractions, subtitle: copy.value.staticText.countersDragAndLayout, icon: 'pointer' },
+  { id: 'scroll', name: 'visuals-scroll', title: copy.value.staticText.scrollMotion, subtitle: copy.value.staticText.triggersAndTimelineScrubbing, icon: 'square-arrow-down' },
 ] as const);
 const activePanel = computed(() => panels.value.find((panel) => panel.name === route.name) ?? panels.value[0]!);
 const pageTitle = computed(() => activePanel.value.title);
@@ -63,7 +63,7 @@ const pageDescription = computed(() => activePanel.value.subtitle);
           </UiList>
           <UiDivider />
           <div class="pa-4 text-caption text-medium-emphasis">
-            <UiIcon size="14" class="mr-1" color="success">{{ copy.staticText.mdiCircle }}</UiIcon>
+            <UiIcon size="14" class="mr-1" color="success" filled>{{ copy.staticText.mdiCircle }}</UiIcon>
             {{ copy.staticText.showingCategoryOnly.replace('{category}', activePanel.title.toLowerCase()) }}
           </div>
         </UiCard>
@@ -89,7 +89,7 @@ const pageDescription = computed(() => activePanel.value.subtitle);
           <h2 class="text-h5 font-weight-bold mb-2">{{ copy.staticText.oneReactiveFoundationManyRenderingPossibilities }}</h2>
           <p class="text-body-2 text-medium-emphasis mb-0">{{ copy.staticText.gesturesScrollTimelinesAndPhysicsCanFeedTheSameDomSvgCanvasOrThreeJsLayer }}</p>
         </div>
-        <UiButton color="primary" variant="flat" to="/docs" append-icon="mdi-arrow-right">{{ copy.staticText.exploreTheApi }}</UiButton>
+        <UiButton color="primary" variant="flat" to="/docs" append-icon="arrow-right">{{ copy.staticText.exploreTheApi }}</UiButton>
       </UiCardText>
     </UiCard>
   </UiContainer>

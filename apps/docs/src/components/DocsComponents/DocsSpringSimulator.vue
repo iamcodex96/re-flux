@@ -217,7 +217,7 @@ onBeforeUnmount(() => {
 <template>
   <section id="live-spring-simulator" class="docs-anchor docs-spring-simulator">
     <header class="docs-demo-heading">
-      <div class="docs-demo-heading__title"><UiIcon icon="mdi-tune-variant" size="20" /><h2>{{ text.title }}</h2><span class="docs-demo-status">{{ motionState === 'running' ? text.running : motionState === 'settled' ? text.settled : text.staged }}</span></div>
+      <div class="docs-demo-heading__title"><UiIcon icon="sliders-horizontal" size="20" /><h2>{{ text.title }}</h2><span class="docs-demo-status">{{ motionState === 'running' ? text.running : motionState === 'settled' ? text.settled : text.staged }}</span></div>
       <p class="docs-demo-heading__hint">{{ text.hint }}</p>
     </header>
 
@@ -228,7 +228,7 @@ onBeforeUnmount(() => {
           <span>{{ text.solver }}: <strong>semi-implicit Euler</strong></span>
           <span>{{ text.coordinate }}: <strong>X {{ x.toFixed(1) }}, Y {{ y.toFixed(1) }}</strong></span>
         </div>
-        <button class="docs-spring-orb" :class="{ 'docs-spring-orb--dragging': isDragging }" :style="orbStyle" type="button" :aria-label="text.orbAriaLabel" @pointerdown="startDrag" @keydown="onOrbKeydown" @click="onOrbClick"><UiIcon icon="mdi-target" size="22" /></button>
+        <button class="docs-spring-orb" :class="{ 'docs-spring-orb--dragging': isDragging }" :style="orbStyle" type="button" :aria-label="text.orbAriaLabel" @pointerdown="startDrag" @keydown="onOrbKeydown" @click="onOrbClick"><UiIcon icon="target" size="22" /></button>
         <div class="docs-spring-stage__metrics">
           <div><span>{{ text.velocity }}</span><strong>{{ velocity.toFixed(1) }} px/s</strong></div>
           <div><span>{{ text.displacement }}</span><strong>{{ displacement.toFixed(2) }} px</strong></div>
@@ -261,10 +261,10 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <div class="docs-spring-controls__actions">
-          <button class="docs-spring-button docs-spring-button--primary" type="button" @click="triggerImpulse"><UiIcon icon="mdi-lightning-bolt" size="18" /> {{ text.triggerImpulse }}</button>
+          <button class="docs-spring-button docs-spring-button--primary" type="button" @click="triggerImpulse"><UiIcon icon="zap" size="18" /> {{ text.triggerImpulse }}</button>
           <div class="docs-spring-controls__secondary">
-            <button class="docs-spring-button" type="button" @click="resetCenter"><UiIcon icon="mdi-refresh" size="16" /> {{ text.resetCenter }}</button>
-            <button class="docs-spring-button" type="button" @click="copyConfig"><UiIcon :icon="copied ? 'mdi-check' : 'mdi-content-copy'" size="16" /> {{ copied ? copy.ui.copied : text.copyConfig }}</button>
+            <button class="docs-spring-button" type="button" @click="resetCenter"><UiIcon icon="refresh-cw" size="16" /> {{ text.resetCenter }}</button>
+            <button class="docs-spring-button" type="button" @click="copyConfig"><UiIcon :icon="copied ? 'check' : 'copy'" size="16" /> {{ copied ? copy.ui.copied : text.copyConfig }}</button>
           </div>
           <p v-if="reducedMotion" class="docs-spring-controls__note">{{ text.reducedMotionNote }}</p>
         </div>

@@ -135,10 +135,8 @@ export const UiButton = defineComponent({
   },
   setup(props, { attrs, slots, emit }) {
     const toggle = inject<ButtonToggleContext | null>(buttonToggleKey, null);
-    const renderIcon = (name: string, position: 'start' | 'end') => h('span', {
-      class: ['mdi', mdiClass(name), 'ui-button__icon', `ui-button__icon--${position}`],
-      'aria-hidden': 'true',
-    });
+    const renderIcon = (name: string, position: 'start' | 'end') =>
+      auroraIcon(name, ['ui-button__icon', `ui-button__icon--${position}`]);
 
     return () => {
       const isToggleActive = toggle !== null && props.value !== undefined && toggle.modelValue.value === props.value;
@@ -187,8 +185,18 @@ function cssLength(value: unknown): string {
   return typeof value === 'number' || /^-?\d+(?:\.\d+)?$/.test(normalized) ? `${normalized}px` : normalized;
 }
 
-function mdiClass(name: string): string {
-  return name.startsWith('mdi-') ? name : `mdi-${name}`;
+/**
+ * A decorative Aurora icon. `name` is a Lucide slug (or `custom:github`); the glyph is registered in
+ * `aurora/register-icons.ts`. The size follows the surrounding font size (`--aurora-icon-size: 1em`).
+ */
+function auroraIcon(name: string, classes: Array<string | undefined>, filled = false) {
+  return h('au-icon', {
+    icon: name,
+    decorative: true,
+    'aria-hidden': 'true',
+    class: [...classes, name === 'loader-circle' ? 'ui-icon--spin' : undefined],
+    ...(filled ? { fill: 'currentColor' } : {}),
+  });
 }
 function slotText(nodes: unknown[]): string {
   return nodes.map((node) => {
@@ -209,6 +217,7 @@ export const UiIcon = defineComponent({
     size: { type: [String, Number], default: undefined },
     color: { type: String, default: undefined },
     start: Boolean,
+    filled: Boolean,
   },
   setup(props, { attrs, slots }) {
     return () => {
@@ -216,10 +225,18 @@ export const UiIcon = defineComponent({
       const style: Record<string, string> = {};
       if (props.size !== undefined) style.fontSize = cssLength(props.size);
       if (props.color) style.color = colorValue(props.color);
-      return h('span', mergeProps(attrs, {
-        class: ['mdi', mdiClass(name), 'ui-icon', props.start ? 'ui-icon--start' : undefined, props.color ? `text-${props.color}` : undefined],
+      return h('au-icon', mergeProps(attrs, {
+        icon: name,
+        decorative: true,
+        class: [
+          'ui-icon',
+          props.start ? 'ui-icon--start' : undefined,
+          props.color ? `text-${props.color}` : undefined,
+          name === 'loader-circle' ? 'ui-icon--spin' : undefined,
+        ],
         style,
         'aria-hidden': attrs['aria-hidden'] ?? 'true',
+        ...(props.filled ? { fill: 'currentColor' } : {}),
       }));
     };
   },
@@ -341,7 +358,7 @@ export const UiListItem = defineComponent({
     return () => {
       const classes = ['ui-list-item', props.active ? 'ui-list-item--active' : undefined, props.rounded ? `ui-list-item--rounded-${String(props.rounded)}` : undefined, props.color ? `ui-list-item--${props.color}` : undefined];
       const content = [
-        props.prependIcon ? h('span', { class: ['mdi', mdiClass(props.prependIcon), 'ui-list-item__icon'], 'aria-hidden': 'true' }) : null,
+        props.prependIcon ? auroraIcon(props.prependIcon, ['ui-list-item__icon']) : null,
         h('span', { class: 'ui-list-item__content' }, slots.default?.() ?? [
           props.title ? h('span', { class: 'ui-list-item__title' }, props.title) : null,
           props.subtitle ? h('span', { class: 'ui-list-item__subtitle' }, props.subtitle) : null,

@@ -122,7 +122,7 @@ onBeforeUnmount(() => { animation.value.stop(); });
           </UiCardText>
           <UiDivider />
           <UiCardActions class="d-flex flex-column align-stretch pa-4 ga-2">
-            <UiButton block @click="applyOptions" color="primary" variant="flat" append-icon="mdi-refresh">{{ copy.staticText.applyOptions }}</UiButton>
+            <UiButton block @click="applyOptions" color="primary" variant="flat" append-icon="refresh-cw">{{ copy.staticText.applyOptions }}</UiButton>
             <p class="text-caption text-medium-emphasis mb-0">{{ copy.staticText.constructorOptionsAreImmutableApplyingStopsAndReplacesTheActiveInstance }}</p>
           </UiCardActions>
         </UiCard>
@@ -148,16 +148,16 @@ onBeforeUnmount(() => { animation.value.stop(); });
             </UiRow>
             <UiProgressLinear :model-value="progress * 100" :aria-label="copy.staticText.animationProgress" :aria-valuetext="progressPercent" color="primary" height="6" rounded class="mb-5" />
             <div class="d-flex flex-wrap ga-2 mb-5">
-              <UiButton @click="playAnimation" color="primary" variant="flat" prepend-icon="mdi-play">{{ copy.staticText.play }}</UiButton>
-              <UiButton @click="pauseAnimation" variant="tonal" prepend-icon="mdi-pause">{{ copy.staticText.pause }}</UiButton>
-              <UiButton @click="stopAnimation" variant="tonal" prepend-icon="mdi-stop">{{ copy.staticText.stop }}</UiButton>
-              <UiButton @click="restartAnimation" variant="tonal" prepend-icon="mdi-restart">{{ copy.staticText.restart }}</UiButton>
+              <UiButton @click="playAnimation" color="primary" variant="flat" prepend-icon="play">{{ copy.staticText.play }}</UiButton>
+              <UiButton @click="pauseAnimation" variant="tonal" prepend-icon="pause">{{ copy.staticText.pause }}</UiButton>
+              <UiButton @click="stopAnimation" variant="tonal" prepend-icon="square">{{ copy.staticText.stop }}</UiButton>
+              <UiButton @click="restartAnimation" variant="tonal" prepend-icon="rotate-ccw">{{ copy.staticText.restart }}</UiButton>
             </div>
             <div class="mb-5">
               <div class="d-flex justify-space-between text-body-2 mb-2"><span>{{ copy.staticText.seek }}</span><span class="font-weight-medium">{{ progressPercent }}</span></div>
               <LabeledSlider :label="copy.staticText.seekAnimationProgress" :model-value="progress" :min="0" :max="1" :step="0.01" @update:model-value="seekFromInput" />
             </div>
-            <UiButton @click="playAndWait" color="secondary" variant="outlined" prepend-icon="mdi-code-braces">{{ copy.staticText.playAndAwaitWith }} <code class="ml-1">await animation</code></UiButton>
+            <UiButton @click="playAndWait" color="secondary" variant="outlined" prepend-icon="braces">{{ copy.staticText.playAndAwaitWith }} <code class="ml-1">await animation</code></UiButton>
           </UiCardText>
         </UiCard>
 

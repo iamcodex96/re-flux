@@ -233,9 +233,9 @@ onBeforeUnmount(() => {
             </UiRow>
             <LabeledSlider :model-value="sequenceProgress" :label="copy.staticText.seekKeyframeSequence" :min="0" :max="1" :step="0.01" class="mb-3" @update:model-value="seekSequence" />
             <div class="d-flex flex-wrap ga-2">
-              <UiButton color="primary" prepend-icon="mdi-play" @click="playSequence">{{ copy.staticText.play }}</UiButton>
-              <UiButton color="primary" variant="outlined" prepend-icon="mdi-restart" @click="restartSequence">{{ copy.staticText.restart }}</UiButton>
-              <UiButton variant="outlined" prepend-icon="mdi-stop" @click="stopSequence">{{ copy.staticText.stop }}</UiButton>
+              <UiButton color="primary" prepend-icon="play" @click="playSequence">{{ copy.staticText.play }}</UiButton>
+              <UiButton color="primary" variant="outlined" prepend-icon="rotate-ccw" @click="restartSequence">{{ copy.staticText.restart }}</UiButton>
+              <UiButton variant="outlined" prepend-icon="square" @click="stopSequence">{{ copy.staticText.stop }}</UiButton>
             </div>
             <UiExpansionPanels variant="accordion" class="mt-5">
               <UiExpansionPanel :title="copy.staticText.viewTheTypescript">
@@ -268,9 +268,9 @@ onBeforeUnmount(() => {
               <UiCol cols="6"><LabeledSlider v-model="domStagger" :label="copy.staticText.staggerMs" :min="0" :max="180" :step="5" /></UiCol>
             </UiRow>
             <div class="d-flex flex-wrap ga-2 mb-4">
-              <UiButton color="primary" prepend-icon="mdi-play" @click="playDOMAnimation">{{ copy.staticText.play }}</UiButton>
-              <UiButton variant="outlined" prepend-icon="mdi-restart" @click="resetDOMAnimation">{{ copy.staticText.applyAndReset }}</UiButton>
-              <UiButton variant="outlined" prepend-icon="mdi-broom" @click="disposeDOMAnimation">{{ copy.staticText.dispose }}</UiButton>
+              <UiButton color="primary" prepend-icon="play" @click="playDOMAnimation">{{ copy.staticText.play }}</UiButton>
+              <UiButton variant="outlined" prepend-icon="rotate-ccw" @click="resetDOMAnimation">{{ copy.staticText.applyAndReset }}</UiButton>
+              <UiButton variant="outlined" prepend-icon="brush-cleaning" @click="disposeDOMAnimation">{{ copy.staticText.dispose }}</UiButton>
             </div>
             <p class="text-body-2 text-medium-emphasis mb-3">{{ copy.staticText.eachPropertyCanDefineItsOwnValuesOrExplicitKeyframesDurationDelayEasingRepeatAndYoyoBehaviorGlobalTimingOptionsAreFallbacksAStaggerDelayIsAddedToEachPropertySDelayCall }} <code>dispose()</code> {{ copy.staticText.toRestoreInlineStylesAndReleaseBindings }}</p>
             <UiExpansionPanels variant="accordion">

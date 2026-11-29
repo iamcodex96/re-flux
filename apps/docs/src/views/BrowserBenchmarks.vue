@@ -173,9 +173,9 @@ onBeforeUnmount(() => activeController?.abort());
         {{ copy.staticText.runTheSameBrowserSideWorkloadWithReFluxGsapAndAnimeJsResultsAreProducedOnYourMachineUsingRealDomSvgOrCanvasTargetsNotPrerecordedScores }}
       </p>
       <div class="browser-benchmarks__hero-meta">
-        <span><UiIcon icon="mdi-laptop" /> {{ copy.staticText.clientSideExecution }}</span>
-        <span><UiIcon icon="mdi-repeat" /> {{ copy.staticText.text10MeasuredRepetitionsPerEngine }}</span>
-        <span><UiIcon icon="mdi-download-outline" /> {{ copy.staticText.exportableJson }}</span>
+        <span><UiIcon icon="laptop" /> {{ copy.staticText.clientSideExecution }}</span>
+        <span><UiIcon icon="repeat" /> {{ copy.staticText.text10MeasuredRepetitionsPerEngine }}</span>
+        <span><UiIcon icon="download" /> {{ copy.staticText.exportableJson }}</span>
       </div>
     </section>
 
@@ -225,12 +225,12 @@ onBeforeUnmount(() => activeController?.abort());
 
       <div class="browser-benchmarks__actions">
         <button class="browser-benchmarks__primary-button" type="button" :disabled="isRunning" @click="runComparison">
-          <UiIcon :icon="isRunning ? 'mdi-loading' : 'mdi-play-circle-outline'" />
+          <UiIcon :icon="isRunning ? 'loader-circle' : 'circle-play'" />
           {{ isRunning ? copy.staticText.benchmarkRunning : measuredResultsExist ? copy.staticText.runAgain : copy.staticText.runComparison }}
         </button>
         <button v-if="isRunning" class="browser-benchmarks__secondary-button" type="button" @click="cancelBenchmark">{{ copy.staticText.cancel }}</button>
         <button class="browser-benchmarks__secondary-button" type="button" :disabled="!report && !measuredResultsExist" @click="downloadReport">
-          <UiIcon icon="mdi-download-outline" /> {{ copy.staticText.exportJson }}
+          <UiIcon icon="download" /> {{ copy.staticText.exportJson }}
         </button>
         <span class="browser-benchmarks__actions-note">{{ copy.staticText.keepThisTabInTheForegroundLoadingGsapAndAnimeJsRequiresANetworkConnection }}</span>
       </div>
@@ -333,7 +333,7 @@ onBeforeUnmount(() => activeController?.abort());
         </div>
 
         <div v-if="!measuredResultsExist" class="browser-benchmarks__empty-result">
-          <UiIcon icon="mdi-chart-timeline-variant-shimmer" />
+          <UiIcon icon="chart-spline" />
           <p>{{ copy.staticText.resultsWillAppearHereAfterTheFirstMeasuredRepetition }}</p>
         </div>
       </div>
@@ -360,7 +360,7 @@ onBeforeUnmount(() => activeController?.abort());
       <h2 id="benchmark-notes-title">{{ copy.staticText.versionsAndLimitations }}</h2>
       <div class="browser-benchmarks__library-links">
         <a v-for="engine in engines" :key="engine.id" :href="engine.href" target="_blank" rel="noopener noreferrer">
-          <span>{{ engine.name }}</span><strong>{{ engine.version }}</strong><UiIcon icon="mdi-open-in-new" />
+          <span>{{ engine.name }}</span><strong>{{ engine.version }}</strong><UiIcon icon="external-link" />
         </a>
       </div>
       <ul>
