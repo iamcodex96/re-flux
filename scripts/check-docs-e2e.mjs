@@ -283,6 +283,58 @@ async function checkPauseMotion(browser, origin) {
   return problems;
 }
 
+/** DESIGN-006: the Telemetry Dock lists live sources, closes on Escape, reads Idle when paused, and fits at 320px. */
+async function checkTelemetryDock(browser, origin) {
+  const problems = [];
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' });
+  const page = await context.newPage();
+  await page.addInitScript({ content: RAF_COUNTER });
+  try {
+    await page.goto(`${origin}/#/visuals`, { waitUntil: 'load' });
+    await page.waitForTimeout(1500);
+    const toggle = page.locator('[data-telemetry-toggle]');
+    await toggle.click();
+    await page.locator('[data-telemetry-sources]').waitFor({ state: 'visible' });
+    const primitives = await page.locator('[data-telemetry-sources] code').allTextContents();
+    if (!primitives.includes('RetargetableMotion'))
+      problems.push(`dock sources do not include RetargetableMotion (${JSON.stringify(primitives)})`);
+
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    const visible = await page.locator('[data-telemetry-sources]').isVisible();
+    if (visible) problems.push('Escape did not close the dock');
+    const focused = await page.evaluate(() => document.activeElement?.closest('.telemetry-dock-toggle') !== null);
+    if (!focused) problems.push('focus did not return to the dock toggle');
+
+    await toggle.click();
+    await page.locator('[data-telemetry-sources]').waitFor({ state: 'visible' });
+    await page.getByRole('button', { name: 'Pause motion' }).click();
+    await page.waitForTimeout(1200);
+    const clock = (await page.locator('[data-telemetry-clock]').textContent())?.trim();
+    if (clock !== 'Idle') problems.push(`the dock clock reads "${clock}" with every scene paused, expected Idle`);
+    const mark = await page.evaluate(() => window.__rafState.total);
+    await page.waitForTimeout(1000);
+    const frames = await page.evaluate((total) => window.__rafState.total - total, mark);
+    if (frames > 1) problems.push(`${frames} frames were requested in a second with the dock open and motion paused`);
+  } finally {
+    await context.close();
+  }
+
+  const narrow = await browser.newContext({ viewport: { width: 320, height: 700 }, reducedMotion: 'no-preference' });
+  const narrowPage = await narrow.newPage();
+  try {
+    await narrowPage.goto(`${origin}/#/visuals`, { waitUntil: 'load' });
+    await narrowPage.waitForTimeout(1000);
+    await narrowPage.locator('[data-telemetry-toggle]').click();
+    await narrowPage.locator('[data-telemetry-sources]').waitFor({ state: 'visible' });
+    const overflow = await narrowPage.evaluate(() => document.documentElement.scrollWidth - 320);
+    if (overflow > 0) problems.push(`the open dock overflows the page by ${overflow}px at 320px`);
+  } finally {
+    await narrow.close();
+  }
+  return problems;
+}
+
 /** DESIGN-008: the page is the timeline: rail progress follows scroll, chapters are reachable without hashes, posters replace pinning. */
 async function checkHomeStory(browser, origin) {
   const problems = [];
@@ -507,6 +559,24 @@ try {
       if (readFileSync(path.join(distDirectory, href[1]), 'utf8').includes('object unsubscribed')) {
         failures.push(`rxjs entered the entry bundle (${href[1]}) through the motion switch`);
       }
+    }
+  }
+  if (!selfTest && !updateKnown) {
+    const dockProblems = await checkTelemetryDock(browser, server.origin);
+    process.stdout.write(`${dockProblems.length === 0 ? '✓' : '✗'} telemetry dock\n`);
+    for (const problem of dockProblems) {
+      process.stdout.write(`    ${problem}\n`);
+      failures.push(`telemetry dock: ${problem}`);
+    }
+    const assets = readdirSync(path.join(distDirectory, 'assets'));
+    const dockChunks = assets.filter((file) => /^TelemetryDock-.*\.js$/.test(file));
+    if (dockChunks.length !== 1) failures.push(`expected one TelemetryDock chunk, found ${dockChunks.length}`);
+    for (const chunk of dockChunks) {
+      const size = gzipSync(readFileSync(path.join(distDirectory, 'assets', chunk))).length;
+      process.stdout.write(`telemetry dock chunk ${chunk}: ${size} B gzip\n`);
+      if (size > 8192) failures.push(`the dock chunk is ${size} B gzip, over the 8 KB budget`);
+      if (readFileSync(path.join(distDirectory, 'index.html'), 'utf8').includes(chunk))
+        failures.push('the dock chunk is referenced from index.html');
     }
   }
   if (!selfTest && !updateKnown) {

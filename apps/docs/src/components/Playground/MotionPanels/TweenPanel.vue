@@ -5,6 +5,9 @@ import { ref, shallowRef, watchEffect, onBeforeUnmount , computed} from 'vue';
 import { Tween, type AnimationState } from '@lib';
 import LabeledSlider from '../../LabeledSlider.vue';
 import MetricTile from '../../MetricTile.vue';
+import { useMotionSource } from '../../../motion/useMotionSource';
+
+useMotionSource({ primitive: 'Tween', label: 'Tween values playground' });
 
 
 const appStore = useAppStore();

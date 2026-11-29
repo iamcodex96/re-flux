@@ -5,6 +5,9 @@ import { projectInertiaTarget, RetargetableMotion, type AnimationState } from '@
 import LabeledSlider from '../../LabeledSlider.vue';
 import MetricTile from '../../MetricTile.vue';
 import EventLog from '../../EventLog.vue';
+import { useMotionSource } from '../../../motion/useMotionSource';
+
+useMotionSource({ primitive: 'RetargetableMotion', label: 'Spring physics playground' });
 
 
 const appStore = useAppStore();

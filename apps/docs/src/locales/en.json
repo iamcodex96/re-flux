@@ -2961,6 +2961,18 @@
           "animatedTechnicalIllustrationAriaLabel": "{title}: animated technical illustration driven by a re;Flux value stream"
         }
       },
+      "telemetryDock": {
+        "toggle": "Telemetry",
+        "title": "Telemetry dock",
+        "clock": "Frame clock",
+        "running": "@ref:app.view.common.states.running",
+        "idle": "@ref:app.view.common.states.idle",
+        "rate": "Frame rate",
+        "noFrames": "No frames while the clock is idle.",
+        "summary": "Frame work: average {avg} ms, max {max} ms over the last {count} frames.",
+        "sources": "Live sources",
+        "noSources": "No motion primitive is mounted on this page."
+      },
       "qualityChip": {
         "tierLabel": "Quality {tier}/3",
         "staticLabel": "Quality: static",
