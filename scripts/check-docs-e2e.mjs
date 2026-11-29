@@ -229,6 +229,53 @@ async function checkHomeScenarios(browser, origin) {
   return problems;
 }
 
+/** DESIGN-003: the header "Pause motion" switch stops every scene and instrument, and survives a reload. */
+async function checkPauseMotion(browser, origin) {
+  const problems = [];
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' });
+  const page = await context.newPage();
+  await page.addInitScript({ content: RAF_COUNTER });
+  const quietFor = async (ms) => {
+    await page.waitForTimeout(ms);
+    return page.evaluate(
+      (window_ms) => ({ ...window.__rafState, since: performance.now() - window.__rafState.lastRequestAt, window_ms }),
+      ms,
+    );
+  };
+  try {
+    await page.goto(`${origin}/#/`, { waitUntil: 'load' });
+    await page.locator('.telemetry-stage').waitFor({ state: 'visible' });
+    await page.waitForTimeout(2500);
+    const before = await page.evaluate(() => window.__rafState.total);
+    const toggle = page.getByRole('button', { name: 'Pause motion' });
+    await toggle.waitFor({ state: 'visible' });
+    if ((await toggle.getAttribute('aria-pressed')) !== 'false') problems.push('Pause motion should start unpressed');
+    const live = await page.evaluate((total) => window.__rafState.total - total, before);
+    await toggle.click();
+    await page.waitForTimeout(500);
+    const pressed = await page.locator('.site-motion-switch au-button').getAttribute('aria-pressed');
+    if (pressed !== 'true') problems.push(`Pause motion should be pressed after the click, aria-pressed is ${pressed}`);
+    const mark = await page.evaluate(() => window.__rafState.total);
+    const quiet = await quietFor(1000);
+    if (quiet.total - mark > 1)
+      problems.push(`${quiet.total - mark} frames were requested in the second after Pause motion`);
+    if (quiet.outstanding !== 0) problems.push(`${quiet.outstanding} callbacks still outstanding after Pause motion`);
+    void live;
+
+    await page.reload({ waitUntil: 'load' });
+    await page.locator('.telemetry-stage').waitFor({ state: 'visible' });
+    await page.waitForTimeout(1500);
+    const reloaded = await page.locator('.site-motion-switch au-button').getAttribute('aria-pressed');
+    if (reloaded !== 'true') problems.push('Pause motion should still be pressed after a reload');
+    const afterReload = await page.evaluate(() => window.__rafState.total);
+    const stillQuiet = await quietFor(1000);
+    if (stillQuiet.total - afterReload > 1) problems.push('a scene ran after a reload with motion paused');
+  } finally {
+    await context.close();
+  }
+  return problems;
+}
+
 runSingleFluxCheck();
 const built = providedDist ? null : await buildDocsApp();
 const distDirectory = providedDist ?? built.directory;
@@ -258,6 +305,21 @@ try {
     for (const problem of homeProblems) {
       process.stdout.write(`    ${problem}\n`);
       failures.push(`home scenarios: ${problem}`);
+    }
+  }
+  if (!selfTest && !updateKnown) {
+    const pauseProblems = await checkPauseMotion(browser, server.origin);
+    process.stdout.write(`${pauseProblems.length === 0 ? '✓' : '✗'} pause motion stops scenes and survives a reload\n`);
+    for (const problem of pauseProblems) {
+      process.stdout.write(`    ${problem}\n`);
+      failures.push(`pause motion: ${problem}`);
+    }
+    for (const href of readFileSync(path.join(distDirectory, 'index.html'), 'utf8').matchAll(
+      /(?:src|href)="\/([^"]+\.js)"/g,
+    )) {
+      if (readFileSync(path.join(distDirectory, href[1]), 'utf8').includes('object unsubscribed')) {
+        failures.push(`rxjs entered the entry bundle (${href[1]}) through the motion switch`);
+      }
     }
   }
   if (updateKnown) {

@@ -39,3 +39,8 @@ export function restoreMotionOverride(win: Window = window): void {
     // Storage unavailable: nothing to restore.
   }
 }
+
+/** The OS reduced-motion preference, for the switch's initial state. The only entry-safe reader (no rxjs here). */
+export function osPrefersReducedMotion(win: Window = window): boolean {
+  return win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}

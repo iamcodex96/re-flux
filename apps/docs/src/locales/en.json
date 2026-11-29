@@ -1917,7 +1917,9 @@
         "staticText": {
           "closeNavigation": "Close navigation",
           "openNavigation": "Open navigation",
-          "githubAriaLabel": "re;Flux on GitHub"
+          "githubAriaLabel": "re;Flux on GitHub",
+          "pauseMotion": "Pause motion",
+          "motionOsReduced": "Your system asks for reduced motion, so motion is already off."
         }
       },
       "home": {

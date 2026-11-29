@@ -60,12 +60,15 @@ assert.ok(
   home.includes('v-if="!heroShaderRequested"'),
   'The Home hero must show a static visual while the shader chunk is deferred.',
 );
-assert.ok(home.includes('new MotionPreferences()'), 'Home shader background must use shared motion preferences.');
+assert.ok(home.includes('getSiteMotion()'), 'Home shader background must use the shared site motion source.');
 assert.ok(
   home.includes('heroVisibilityObserver?.disconnect()'),
   'Home shader background must stop observing visibility on unmount.',
 );
-assert.ok(home.includes('heroMotionPreferences.destroy()'), 'Home must release its motion preferences listeners.');
+assert.ok(
+  home.includes('heroMotionSubscription?.unsubscribe()') && !home.includes('heroMotionPreferences.destroy()'),
+  'Home must release its subscription to the shared site motion source without destroying it.',
+);
 assert.ok(
   !home.includes('home-hero__wave-field') && !home.includes('home-wave-flow'),
   'The old SVG-wave hero treatment should be removed in favor of the Fluid Noise shader.',
@@ -150,8 +153,7 @@ for (const concept of [
   'RetargetableMotion',
   'new Timeline()',
   'bindSvgPathMorph',
-  'prefers-reduced-motion',
-  'IntersectionObserver',
+  'useMotionGate',
   'onBeforeUnmount',
 ]) {
   assert.ok(codeMotion.includes(concept), `Code in Motion is missing ${concept}.`);
@@ -160,7 +162,10 @@ for (const mode of ["'spring'", "'timeline'", "'svg'"]) {
   assert.ok(codeMotion.includes(mode), `Code in Motion is missing demo mode ${mode}.`);
 }
 assert.ok(codeMotion.includes('navigator.clipboard.writeText(sourceCode.value)'), 'Code examples must be copyable.');
-assert.ok(codeMotion.includes('document.visibilityState'), 'Code Motion playback must respect document visibility.');
+assert.ok(
+  codeMotion.includes('gate.visible.value'),
+  'Code Motion playback must respect document visibility through the motion gate.',
+);
 assert.ok(
   codeMotion.includes("playbackState.value === 'reduced-motion'"),
   'Code Motion must resume if the user turns reduced motion off.',
@@ -168,7 +173,10 @@ assert.ok(
 assert.ok(codeMotion.includes('springTarget.toFixed(2)'), 'Spring preview must display its actual target value.');
 
 assert.ok(principleVisual.includes('new Tween'), 'Principle illustrations must be driven by re;Flux.');
-assert.ok(principleVisual.includes('prefers-reduced-motion'), 'Principle illustrations must respect reduced motion.');
+assert.ok(
+  principleVisual.includes('useMotionGate'),
+  'Principle illustrations must respect reduced motion through the motion gate.',
+);
 assert.ok(
   principleVisual.includes('valueSubscription?.unsubscribe()'),
   'Principle illustrations must release subscriptions.',

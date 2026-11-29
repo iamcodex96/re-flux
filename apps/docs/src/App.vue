@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute } from 'vue-router';
 import { useAppStore } from './stores/app';
+import { osPrefersReducedMotion, readMotionOverride, setMotionOverride } from './motion/pageMotion';
 
 const route = useRoute();
 const appStore = useAppStore();
@@ -11,6 +12,10 @@ const isDocsRoute = computed(() => route.path.startsWith('/docs'));
 const isVisualRoute = computed(() => route.path.startsWith('/visuals'));
 const isPlaygroundRoute = computed(() => route.path.startsWith('/playground'));
 const mobileMenuOpen = ref(false);
+const motionPaused = ref(readMotionOverride(document.documentElement) === 'paused');
+const osReducedMotion = ref(osPrefersReducedMotion());
+/** Pressed means motion is stopped: by the user, or because the OS asks for reduced motion. */
+const motionStopped = computed(() => motionPaused.value || osReducedMotion.value);
 const currentYear = new Date().getFullYear();
 
 const navigation = computed(() => [
@@ -26,6 +31,12 @@ function isActive(to: string): boolean {
   if (to === '/docs') return isDocsRoute.value;
   if (to === '/benchmarks') return route.name === 'benchmarks';
   return route.path === to;
+}
+
+function toggleMotion(): void {
+  if (osReducedMotion.value) return;
+  motionPaused.value = !motionPaused.value;
+  setMotionOverride(motionPaused.value ? 'paused' : null);
 }
 
 function skipToMainContent(): void {
@@ -72,6 +83,17 @@ watch(() => route.fullPath, async () => {
         </nav>
 
         <div class="site-header__actions">
+          <span class="site-motion-switch">
+            <au-button
+              variant="ghost"
+              size="small"
+              :aria-pressed="String(motionStopped)"
+              v-bind="osReducedMotion ? { disabled: true, title: copy.staticText.motionOsReduced } : {}"
+              @click="toggleMotion"
+            >
+              {{ copy.staticText.pauseMotion }}
+            </au-button>
+          </span>
           <a class="site-github-link" href="https://github.com/iamcodex96/re-flux" target="_blank" rel="noreferrer noopener" :aria-label="copy.staticText.githubAriaLabel" :title="copy.githubSource">
             <UiIcon icon="custom:github" />
           </a>

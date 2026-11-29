@@ -403,3 +403,9 @@
   .site-github-link,
   .site-menu-toggle { transition: none; }
 }
+
+.site-motion-switch {
+  flex: 0 0 auto;
+  // The ghost button label on the sunken header is lifted to the text floor (inherited by the au-button inside).
+  --aurora-button-ghost-color: rgba(var(--rx-theme-on-background), var(--rx-text-floor-opacity));
+}

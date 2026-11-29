@@ -118,7 +118,10 @@ const simulator = await read(requiredComponents[0]);
 const telemetry = await read(requiredComponents[2]);
 const pipeline = await read(requiredComponents[1]);
 assert.ok(simulator.includes('RetargetableMotion'), 'Spring simulator must use the public RetargetableMotion API.');
-assert.ok(simulator.includes('prefers-reduced-motion'), 'Spring simulator must account for reduced motion.');
+assert.ok(
+  simulator.includes('getSiteMotion') && simulator.includes('reducedMotion'),
+  'Spring simulator must account for reduced motion through the site motion source.',
+);
 assert.ok(telemetry.includes('frameCoordinator.metrics$'), 'Telemetry must use real FrameCoordinator metrics.');
 assert.ok(telemetry.includes('lastFrameWorkMs'), 'Telemetry must show actual measured frame work.');
 assert.ok(pipeline.includes('retargetMotion'), 'Architecture example must use the public retargetMotion operator.');
