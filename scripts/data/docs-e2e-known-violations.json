@@ -1,0 +1,32 @@
+{
+  "/": [
+    "color-contrast|.home-button--primary.home-button[href$=\"#/playground\"]",
+    "color-contrast|.home-lab-card--canvas > .home-lab-card__info > .home-lab-card__meta > span",
+    "color-contrast|.home-lab-card--interaction > .home-lab-card__info > .home-lab-card__meta > span",
+    "color-contrast|.home-lab__hint",
+    "color-contrast|.home-principle-card > .home-principle-card__bottom > span",
+    "color-contrast|.home-story-step--active > .home-story-step__meta > span",
+    "color-contrast|.home-story-visual__footer > span",
+    "color-contrast|.landing-code-motion__caption",
+    "color-contrast|.landing-code-motion__code-footer > span",
+    "color-contrast|.landing-code-motion__code-header > span",
+    "color-contrast|.landing-code-motion__preview-footer > span",
+    "color-contrast|.landing-code-motion__preview-header > span",
+    "color-contrast|.landing-principle-visual--adapters > .landing-principle-visual__caption",
+    "color-contrast|.landing-principle-visual--frames > .landing-principle-visual__caption",
+    "color-contrast|.landing-principle-visual--lifecycle > .landing-principle-visual__caption",
+    "color-contrast|.landing-principle-visual--stream > .landing-principle-visual__caption",
+    "color-contrast|.landing-principle-visual__adapter-nodes > span",
+    "color-contrast|.landing-principle-visual__frame-labels > span",
+    "color-contrast|.landing-principle-visual__frame-row > code",
+    "color-contrast|.landing-principle-visual__lifecycle > span > i",
+    "color-contrast|article > .home-story-step__code > code > .home-code-line--0.home-code-line",
+    "color-contrast|article > .home-story-step__code > code > .home-code-line--2.home-code-line",
+    "color-contrast|article > .home-story-step__description",
+    "color-contrast|article > .home-story-step__detail",
+    "color-contrast|article > .home-story-step__meta > span",
+    "color-contrast|span",
+    "color-contrast|span > b",
+    "color-contrast|span > i"
+  ]
+}

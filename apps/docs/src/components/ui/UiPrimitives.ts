@@ -243,7 +243,7 @@ export const UiIcon = defineComponent({
 });
 
 function colorValue(color: string): string {
-  if (color === 'purple') return '#a78bfa';
+  if (color === 'purple') return 'var(--rx-viz-violet)';
   return `var(--rx-color-${color === 'default' ? 'text' : color}, currentColor)`;
 }
 

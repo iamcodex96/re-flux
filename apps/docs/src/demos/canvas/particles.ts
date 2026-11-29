@@ -1,5 +1,6 @@
 import { validateFrame } from './helpers.js';
 import type { CanvasDemoSize } from './types.js';
+import { readCanvasPalette } from '../../motion/palette';
 
 export interface ParticleConstellationOptions {
   readonly count?: number;
@@ -50,7 +51,7 @@ export function drawParticleConstellation(
         if (distance >= connectionDistance) continue;
         const alpha = 0.22 * (1 - distance / connectionDistance);
         context.globalAlpha = alpha;
-        context.strokeStyle = options.linkColor ?? '#67e8f9';
+        context.strokeStyle = options.linkColor ?? readCanvasPalette().cyan;
         context.beginPath();
         context.moveTo(point.x, point.y);
         context.lineTo(other.x, other.y);
@@ -61,7 +62,7 @@ export function drawParticleConstellation(
     points.forEach((point) => {
       context.beginPath();
       context.arc(point.x, point.y, point.radius, 0, Math.PI * 2);
-      context.fillStyle = point.accent ? (options.accentColor ?? '#d8b4fe') : (options.nodeColor ?? '#67e8f9');
+      context.fillStyle = point.accent ? (options.accentColor ?? readCanvasPalette().lilac) : (options.nodeColor ?? readCanvasPalette().cyan);
       context.fill();
     });
   } finally {

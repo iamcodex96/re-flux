@@ -1000,6 +1000,8 @@
           "editOrImproveDocs": "Open an issue",
           "packageLabel": "Package",
           "performanceEyebrow": "Runtime telemetry",
+          "adaptsTitle": "How this site adapts",
+          "adaptsBody": "The scenes on this site watch the same frame coordinator you can observe above. They read metrics$, never frames$, so measuring cannot keep the clock awake. When frames take consistently longer than the screen's refresh interval, the site lowers scene detail one step (shorter trails, fewer drifting bubbles, a lower pixel ratio) and raises it again when frames recover. After two ups and downs it stays at the lower step. Reduced motion, the Pause motion switch and the Still image choice in the Quality control stop the scenes completely.",
           "coreArchitectureBreadcrumb": "Core Architecture",
           "viewExampleCode": "View TypeScript",
           "livePREVIEW": "@ref:app.view.common.labels.livePreviewUpper",
@@ -1917,7 +1919,9 @@
         "staticText": {
           "closeNavigation": "Close navigation",
           "openNavigation": "Open navigation",
-          "githubAriaLabel": "re;Flux on GitHub"
+          "githubAriaLabel": "re;Flux on GitHub",
+          "pauseMotion": "Pause motion",
+          "motionOsReduced": "Your system asks for reduced motion, so motion is already off."
         }
       },
       "home": {
@@ -2951,6 +2955,18 @@
           "animatedTechnicalIllustrationAriaLabel": "{title}: animated technical illustration driven by a re;Flux value stream"
         }
       },
+      "qualityChip": {
+        "tierLabel": "Quality {tier}/3",
+        "staticLabel": "Quality: static",
+        "menuTitle": "Scene quality",
+        "auto": "Auto (measured)",
+        "high": "Full detail",
+        "medium": "Balanced",
+        "low": "Light",
+        "static": "Still image",
+        "explain": "Auto lowers scene detail when frames take too long, and raises it again when they recover.",
+        "reduced": "Scene quality reduced to keep motion smooth"
+      },
       "landingTelemetryStage": {
         "staticText": {
           "telemetrySTAGE": "TELEMETRY STAGE",
@@ -2967,7 +2983,16 @@
           "flow": "FLOW",
           "observableMotionOutput": "observable → motion → output",
           "illustrativeMotionPipelineAriaLabel": "Illustrative motion pipeline",
-          "animatedVectorPipelineAriaLabel": "Animated vector paths and nodes illustrate values moving through a reactive animation pipeline."
+          "animatedVectorPipelineAriaLabel": "Animated vector paths and nodes illustrate values moving through a reactive animation pipeline.",
+          "subscribers": "SUBSCRIBERS",
+          "pendingReadWrite": "READ / WRITE",
+          "frameWork": "WORK",
+          "frameDelta": "FRAME Δ",
+          "clockIdle": "@ref:app.view.common.states.lowercaseIdle",
+          "measuring": "measuring",
+          "reducedMotion": "Reduced motion",
+          "pauseTelemetry": "Pause telemetry",
+          "playTelemetry": "Play telemetry"
         }
       },
       "easingCurve": {

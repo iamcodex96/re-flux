@@ -5,7 +5,11 @@ import App from './App.vue';
 import { router } from './router';
 import { UiComponents } from './components/ui/UiPrimitives';
 import { registerShell } from './aurora/register-shell';
+import { restoreMotionOverride } from './motion/pageMotion';
 import './styles/main.scss';
+
+// Before anything mounts, so a stored Pause motion choice is in place before any scene starts.
+restoreMotionOverride();
 
 const app = createApp(App);
 for (const [name, component] of Object.entries(UiComponents)) {

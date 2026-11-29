@@ -2,7 +2,8 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { createScrollTrigger, type ScrollTriggerController } from '@lib/dom';
-import { MotionPreferences, RetargetableMotion } from '@lib';
+import { RetargetableMotion } from '@lib';
+import { getSiteMotion } from '../motion/siteMotion';
 import type { Subscription } from 'rxjs';
 import { useAppStore } from '../stores/app';
 import { versionInstallCommand } from '../utils/packageInstall';
@@ -20,10 +21,13 @@ type IdleWindow = Window & {
 const store = useAppStore();
 const copy = computed(() => store.app.view.home);
 const hasScrolled = ref(false);
+/** The above-the-fold telemetry stage starts once the page has been idle (and when it is visible, which the stage checks itself). */
+const telemetryReady = ref(false);
+const storyIntro = ref<HTMLElement | null>(null);
 const heroSection = ref<HTMLElement | null>(null);
 const heroFluidActive = ref(false);
 const heroShaderRequested = ref(false);
-const heroMotionPreferences = new MotionPreferences();
+const heroMotionPreferences = getSiteMotion();
 const storyRunway = ref<HTMLElement | null>(null);
 const storyVisible = ref(false);
 const storyMotionEnabled = computed(() => hasScrolled.value && storyVisible.value);
@@ -55,12 +59,41 @@ let storyTrigger: ScrollTriggerController | null = null;
 let storySubscription: Subscription | null = null;
 let stepObserver: IntersectionObserver | null = null;
 let storyMediaQuery: MediaQueryList | null = null;
-let springMotionQuery: MediaQueryList | null = null;
 let springMotion: RetargetableMotion | null = null;
 let springValueSubscription: Subscription | null = null;
 
 function setStepRef(element: unknown, index: number): void {
   if (element instanceof HTMLElement) stepElements[index] = element;
+}
+
+/** The hero cue is a button, not an in-page hash link: under hash routing such a link would change the route. */
+function scrollToStory(): void {
+  storyIntro.value?.scrollIntoView({ behavior: heroMotionPreferences.snapshot.reducedMotion ? 'auto' : 'smooth', block: 'start' });
+}
+
+let telemetryIdleHandle: number | null = null;
+let telemetryTimeout: number | null = null;
+
+function scheduleTelemetry(): void {
+  const idleWindow = window as IdleWindow;
+  if (typeof idleWindow.requestIdleCallback === 'function') {
+    telemetryIdleHandle = idleWindow.requestIdleCallback(() => {
+      telemetryIdleHandle = null;
+      telemetryReady.value = true;
+    }, { timeout: 1200 });
+    return;
+  }
+  telemetryTimeout = window.setTimeout(() => {
+    telemetryTimeout = null;
+    telemetryReady.value = true;
+  }, 600);
+}
+
+function cancelTelemetry(): void {
+  if (telemetryIdleHandle !== null) (window as IdleWindow).cancelIdleCallback?.(telemetryIdleHandle);
+  if (telemetryTimeout !== null) window.clearTimeout(telemetryTimeout);
+  telemetryIdleHandle = null;
+  telemetryTimeout = null;
 }
 
 function activateLandingMotionAfterScroll(): void {
@@ -119,7 +152,7 @@ function disconnectScrollTrigger(): void {
 
 function handleSpringMotionPreference(): void {
   if (!springMotion) return;
-  if (springMotionQuery?.matches && storyMotionEnabled.value) {
+  if (!heroMotionPreferences.snapshot.reducedMotion && storyMotionEnabled.value) {
     springMotion.to(springTargetFactor.value);
   } else {
     springMotion.pause();
@@ -132,7 +165,7 @@ watch(springTargetFactor, (target) => {
     springFactor.value = target;
     return;
   }
-  if (springMotionQuery?.matches && storyMotionEnabled.value) springMotion.to(target);
+  if (!heroMotionPreferences.snapshot.reducedMotion && storyMotionEnabled.value) springMotion.to(target);
   else {
     springMotion.pause();
     springFactor.value = target;
@@ -151,7 +184,7 @@ watch(storyMotionEnabled, (enabled) => {
 
 function syncScrollTrigger(): void {
   disconnectScrollTrigger();
-  if (!storyMotionEnabled.value || !storyMediaQuery?.matches || !storyRunway.value) return;
+  if (!storyMotionEnabled.value || !storyMediaQuery?.matches || heroMotionPreferences.snapshot.reducedMotion || !storyRunway.value) return;
 
   try {
     storyTrigger = createScrollTrigger(storyRunway.value, {
@@ -179,6 +212,7 @@ async function copyInstallCommand(): Promise<void> {
 
 onMounted(async () => {
   await nextTick();
+  scheduleTelemetry();
   if (window.scrollY > 0) hasScrolled.value = true;
   else window.addEventListener('scroll', activateLandingMotionAfterScroll, { passive: true });
 
@@ -191,7 +225,11 @@ onMounted(async () => {
     heroFluidActive.value = true;
   }
 
-  heroMotionSubscription = heroMotionPreferences.state$.subscribe(() => syncDeferredHeroShaderPreference());
+  heroMotionSubscription = heroMotionPreferences.state$.subscribe(() => {
+    syncDeferredHeroShaderPreference();
+    handleSpringMotionPreference();
+    syncScrollTrigger();
+  });
   syncDeferredHeroShaderPreference();
 
   if (storyRunway.value && typeof IntersectionObserver !== 'undefined') {
@@ -203,11 +241,9 @@ onMounted(async () => {
     storyVisible.value = true;
   }
 
-  storyMediaQuery = window.matchMedia('(min-width: 800px) and (prefers-reduced-motion: no-preference)');
-  springMotionQuery = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  storyMediaQuery = window.matchMedia('(min-width: 800px)');
   springMotion = new RetargetableMotion({ initialValue: springFactor.value, stiffness: 240, damping: 28, mass: 1 });
   springValueSubscription = springMotion.value$.subscribe((value) => { springFactor.value = value; });
-  springMotionQuery.addEventListener('change', handleSpringMotionPreference);
   handleSpringMotionPreference();
   storyMediaQuery.addEventListener('change', syncScrollTrigger);
   syncScrollTrigger();
@@ -230,6 +266,7 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  cancelTelemetry();
   window.removeEventListener('scroll', activateLandingMotionAfterScroll);
   heroVisibilityObserver?.disconnect();
   heroVisibilityObserver = null;
@@ -238,9 +275,7 @@ onBeforeUnmount(() => {
   cancelDeferredHeroShader();
   heroMotionSubscription?.unsubscribe();
   heroMotionSubscription = null;
-  heroMotionPreferences.destroy();
   storyMediaQuery?.removeEventListener('change', syncScrollTrigger);
-  springMotionQuery?.removeEventListener('change', handleSpringMotionPreference);
   springValueSubscription?.unsubscribe();
   springMotion?.dispose();
   springMotion = null;
@@ -291,7 +326,7 @@ onBeforeUnmount(() => {
           </p>
         </div>
 
-        <LandingTelemetryStage :motion-enabled="hasScrolled" />
+        <LandingTelemetryStage :motion-enabled="telemetryReady" />
 
         <div class="home-hero__footnotes" :aria-label="copy.staticText.libraryCapabilities">
           <span><i aria-hidden="true" /> {{ copy.staticText.rxjsNative }}</span>
@@ -301,13 +336,13 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <a class="home-hero__scroll" href="#home-story">
+      <button class="home-hero__scroll" type="button" @click="scrollToStory">
         <span>{{ copy.heroScrollLabel }}</span>
         <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v13m-6-6 6 6 6-6" /></svg>
-      </a>
+      </button>
     </section>
 
-    <section id="home-story" class="home-story-intro rx-content-rail rx-content-rail--wide" aria-labelledby="home-story-title">
+    <section id="home-story" ref="storyIntro" class="home-story-intro rx-content-rail rx-content-rail--wide" aria-labelledby="home-story-title">
       <div class="home-story-intro__heading">
         <p class="home-eyebrow"><span class="home-eyebrow__dot" aria-hidden="true" />{{ copy.story.eyebrow }}</p>
         <h2 id="home-story-title"><span>{{ copy.story.title }}</span><span class="home-story-intro__accent">{{ copy.story.titleAccent }}</span></h2>

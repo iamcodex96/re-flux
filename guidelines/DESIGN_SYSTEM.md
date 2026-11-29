@@ -66,3 +66,10 @@ The Vue glue lives in `apps/docs/src/aurora` and is limited to functions and dir
 - **Two-way binding:** Vue's `v-model` does not support custom elements. Use `v-au-model="[value, (next) => (value = next)]"`, `v-au-model:checked="[on, (next) => (on = next)]"` for switches and checkboxes, and add `.change` for radio groups and selects. The directive writes DOM properties and listens to `input` (or `change`).
 - **Slots for text:** copy goes in slots and props carry only configuration, so a prerendered page still shows its text before the elements upgrade. `_aurora.scss` reserves the box of an un-upgraded host.
 - **Never bind `class` on an `au-*` host.** Style through a wrapper element, `::part` or documented custom properties. `npm run check:aurora-glue` enforces this.
+
+## Motion
+
+- **One source.** Scenes read motion preferences from `motion/siteMotion.ts` (`getSiteMotion()`) or, per element, from `useMotionGate(elementRef)`. It folds the OS preference, page visibility, element visibility and the header's **Pause motion** switch into one decision. Never read `prefers-reduced-motion` with `matchMedia` in a component, and never call `requestAnimationFrame`: use `nextFrame()` or `frameCoordinator` (`npm run check:site-motion`).
+- **Tokens.** Durations are `--rx-motion-instant` (100 ms), `--rx-motion-quick` (160), `--rx-motion-standard` (240) and `--rx-motion-deliberate` (420). Easings are `--rx-ease-standard`, `-enter`, `-exit` and `-move`. `motion/tokens.ts` holds the TS twin of each curve and the `springPresets`; `tests/docs/motionTokens.test.ts` keeps the two equal within 0.02. The older `--rx-motion-duration-*` tokens are deprecated.
+- **Colours in scenes.** SVG attributes use `var(--rx-viz-*)`. Canvas code calls `readCanvasPalette()` from `motion/palette.ts`. The hex values live only in `styles/abstracts/_tokens.scss`, and `npm run check:hex-literals` fails on a hex in a `.vue` or `.ts` file.
+- **Checks.** `npm run check:docs-e2e` runs the routes with motion allowed and reduced, scans with axe, and counts `requestAnimationFrame` (peak outstanding must be 1; no frames after Pause motion).

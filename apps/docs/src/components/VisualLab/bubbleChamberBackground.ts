@@ -1,3 +1,4 @@
+import { readCanvasPalette } from '../../motion/palette';
 /**
  * Procedural Bubble Chamber artwork used behind the featured kinetic typography.
  * The high-detail grain/galaxy texture is regenerated when size, seed, or theme changes.
@@ -10,16 +11,16 @@ export interface BubbleChamberPalette {
   readonly background: string;
 }
 
-const DEFAULT_PALETTE: BubbleChamberPalette = {
-  cyan: '#67e8f9',
-  violet: '#a78bfa',
-  background: '#080b16',
+const defaultPalette = (): BubbleChamberPalette => {
+  const palette = readCanvasPalette();
+  return { cyan: palette.cyan, violet: palette.violet, background: palette.ink };
 };
 
 type Random = () => number;
 
 function getPalette(theme: BubbleChamberPalette): readonly string[] {
-  return [theme.cyan, '#38bdf8', '#818cf8', theme.violet, '#c4b5fd', '#eef2ff'];
+  const palette = readCanvasPalette();
+  return [theme.cyan, palette.sky, palette.indigo, theme.violet, palette.violetSoft, palette.mist];
 }
 
 function seededRandom(seed: number): Random {
@@ -62,7 +63,7 @@ function drawGrain(
   const total = Math.min(24000, Math.max(4500, Math.floor((width * height) / 25)));
   const colors = getPalette(theme);
   const tones = [
-    { color: colorWithAlpha(colors[5] ?? '#eef2ff', 0.11), share: 0.32, size: 0.8 },
+    { color: colorWithAlpha(colors[5] ?? readCanvasPalette().mist, 0.11), share: 0.32, size: 0.8 },
     { color: colorWithAlpha(theme.violet, 0.15), share: 0.22, size: 0.95 },
     { color: colorWithAlpha(theme.cyan, 0.13), share: 0.17, size: 0.9 },
     { color: colorWithAlpha(theme.background, 0.55), share: 0.29, size: 1.1 },
@@ -212,7 +213,7 @@ export function createBubbleChamberLayer(
   width: number,
   height: number,
   seed = 1124,
-  theme: BubbleChamberPalette = DEFAULT_PALETTE,
+  theme: BubbleChamberPalette = defaultPalette(),
 ): HTMLCanvasElement {
   const layer = document.createElement('canvas');
   layer.width = Math.max(1, Math.ceil(width));
@@ -265,7 +266,7 @@ export function createBubbleChamberLayer(
   for (let index = 0; index < 1800; index += 1) {
     const x = random() * canvasWidth;
     const y = random() * canvasHeight;
-    context.fillStyle = random() > 0.5 ? colorWithAlpha(colors[5] ?? '#eef2ff', 0.13) : colorWithAlpha(theme.background, 0.28);
+    context.fillStyle = random() > 0.5 ? colorWithAlpha(colors[5] ?? readCanvasPalette().mist, 0.13) : colorWithAlpha(theme.background, 0.28);
     context.fillRect(x, y, between(random, 0.3, 0.8), between(random, 0.3, 0.8));
   }
   const vignette = context.createRadialGradient(canvasWidth * 0.5, canvasHeight * 0.48, Math.min(canvasWidth, canvasHeight) * 0.12, canvasWidth * 0.5, canvasHeight * 0.48, Math.max(canvasWidth, canvasHeight) * 0.72);
@@ -286,7 +287,7 @@ export function drawBubbleChamberMotion(
   height: number,
   phase: number,
   seed = 1124,
-  theme: BubbleChamberPalette = DEFAULT_PALETTE,
+  theme: BubbleChamberPalette = defaultPalette(),
 ): void {
   if (width <= 0 || height <= 0) return;
   const canvasWidth = Math.ceil(width);
@@ -321,11 +322,13 @@ export function drawBubbleChamberDrift(
   height: number,
   phase: number,
   seed = 1124,
-  theme: BubbleChamberPalette = DEFAULT_PALETTE,
+  theme: BubbleChamberPalette = defaultPalette(),
+  /** How many drifting bubbles to draw; lower quality tiers draw fewer. */
+  count = 42,
 ): void {
   const random = seededRandom(seed ^ 0x6d2b79f5);
   const colors = getPalette(theme);
-  for (let index = 0; index < 42; index += 1) {
+  for (let index = 0; index < count; index += 1) {
     const orbitSeed = index * 2.399963229728653 + between(random, -0.45, 0.45);
     const horizontalOrbit = 0.12 + (index % 7) * 0.055 + random() * 0.018;
     const verticalOrbit = 0.12 + (index % 5) * 0.06 + random() * 0.014;

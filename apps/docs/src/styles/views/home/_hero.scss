@@ -187,12 +187,17 @@
     display: inline-flex;
     align-items: center;
     gap: var(--rx-space-2);
-    color: rgba(var(--rx-theme-on-background), 0.46);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: rgba(var(--rx-theme-on-background), var(--rx-text-floor-opacity));
+    cursor: pointer;
     font:var(--rx-font-weight-medium) var(--rx-font-size-code-label)/var(--rx-line-height-normal) var(--rx-font-mono), monospace;
     text-decoration: none;
 
     svg { width: 0.85rem; height: 0.85rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.4; }
     &:hover { color: var(--rx-color-secondary); }
+    &:focus-visible { outline: var(--rx-border-width-strong) solid var(--rx-color-primary); outline-offset: var(--rx-space-1); }
   }
 }
 

@@ -2,6 +2,7 @@
 import { useAppStore } from '../stores/app';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Tween } from '@lib';
+import { useMotionGate } from '../motion/useMotionGate';
 import type { Subscription } from 'rxjs';
 
 
@@ -17,13 +18,11 @@ const props = withDefaults(defineProps<{
 
 const root = ref<HTMLElement | null>(null);
 const progress = ref(0);
-const prefersReducedMotion = ref(false);
-const visible = ref(false);
+const gate = useMotionGate(root);
+const prefersReducedMotion = gate.reducedMotion;
+const visible = gate.onScreen;
 let tween: Tween<number> | null = null;
 let valueSubscription: Subscription | null = null;
-let observer: IntersectionObserver | null = null;
-let motionQuery: MediaQueryList | null = null;
-let documentVisible = true;
 
 const lifecycleStep = computed(() => Math.min(3, Math.floor(progress.value * 4)));
 const frameWidths = computed(() => [
@@ -33,7 +32,7 @@ const frameWidths = computed(() => [
 ]);
 
 function initializeTween(): void {
-  if (tween || !props.motionEnabled || !visible.value || !documentVisible || prefersReducedMotion.value) return;
+  if (tween || !props.motionEnabled || !visible.value || !gate.visible.value || prefersReducedMotion.value) return;
   tween = new Tween({
     from: 0,
     to: 1,
@@ -46,7 +45,7 @@ function initializeTween(): void {
 }
 
 function syncPlayback(): void {
-  const canRun = props.motionEnabled && visible.value && documentVisible && !prefersReducedMotion.value;
+  const canRun = props.motionEnabled && visible.value && gate.visible.value && !prefersReducedMotion.value;
   if (canRun) initializeTween();
   if (!tween) return;
   if (canRun && tween.state$.value !== 'running') tween.play();
@@ -55,39 +54,13 @@ function syncPlayback(): void {
 
 watch(() => props.motionEnabled, syncPlayback);
 
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  prefersReducedMotion.value = event.matches;
-  syncPlayback();
-}
-
-function handleDocumentVisibility(): void {
-  documentVisible = document.visibilityState === 'visible';
-  syncPlayback();
-}
+watch([prefersReducedMotion, visible, gate.visible], syncPlayback);
 
 onMounted(() => {
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  prefersReducedMotion.value = motionQuery.matches;
-  documentVisible = document.visibilityState === 'visible';
-  motionQuery.addEventListener('change', handleMotionPreference);
-  document.addEventListener('visibilitychange', handleDocumentVisibility);
-
-  if (typeof IntersectionObserver !== 'undefined') {
-    observer = new IntersectionObserver((entries) => {
-      visible.value = entries.some((entry) => entry.isIntersecting);
-      syncPlayback();
-    }, { rootMargin: '120px 0px', threshold: 0.12 });
-    if (root.value) observer.observe(root.value);
-  } else {
-    visible.value = true;
-  }
   syncPlayback();
 });
 
 onBeforeUnmount(() => {
-  observer?.disconnect();
-  motionQuery?.removeEventListener('change', handleMotionPreference);
-  document.removeEventListener('visibilitychange', handleDocumentVisibility);
   valueSubscription?.unsubscribe();
   valueSubscription = null;
   tween?.stop();

@@ -18,5 +18,7 @@ const snippets = computed(() => copy.value.snippets);
     <p class="docs-section-intro">{{ copy.section['frame-observability'].description }}</p>
     <div class="docs-code-window docs-performance-section__code"><div class="docs-code-window__toolbar"><span class="docs-code-window__filename">frame-coordinator.ts</span><span class="docs-code-window__language">{{ ui.typescriptLabel }}</span></div><pre><code>{{ snippets.frameObservability }}</code></pre></div>
     <DocsRuntimeTelemetry />
+    <h3 class="docs-performance-section__adapts-title">{{ ui.adaptsTitle }}</h3>
+    <p class="docs-section-intro">{{ ui.adaptsBody }}</p>
   </section>
 </template>

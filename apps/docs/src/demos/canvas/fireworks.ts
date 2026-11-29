@@ -1,5 +1,6 @@
 import { validateFrame } from './helpers.js';
 import type { CanvasDemoSize } from './types.js';
+import { readCanvasPalette } from '../../motion/palette';
 
 /** Configuration for deterministic, time-driven Canvas fireworks. */
 export interface FireworksOptions {
@@ -37,8 +38,8 @@ export function drawFireworks(
   }
 
   const cycle = phase / (Math.PI * 2);
-  const baseColor = options.color ?? '#67e8f9';
-  const accentColor = options.accentColor ?? '#c4b5fd';
+  const baseColor = options.color ?? readCanvasPalette().cyan;
+  const accentColor = options.accentColor ?? readCanvasPalette().violetSoft;
   context.save();
   try {
     for (let burst = 0; burst < burstCount; burst += 1) {

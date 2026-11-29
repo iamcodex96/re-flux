@@ -1,5 +1,7 @@
 import { combineSteering, flee, seek, separate, stepSteeringAgent, type SteeringAgent, type WeightedSteeringForce } from '@lib/steering';
 import { distanceBetween } from '@lib/utils';
+import type { Subscription } from 'rxjs';
+import { nextFrame } from '../../motion/nextFrame';
 
 /**
  * Small autonomous glyph agents inspired by steering behaviours in The Nature of Code.
@@ -91,7 +93,7 @@ export function createKineticTypography(target: HTMLElement): KineticTypographyH
   let running = false;
   let active = false;
   let disposed = false;
-  let frameId: number | null = null;
+  let frameId: Subscription | null = null;
   let lastTimestamp = 0;
   let elapsed = 0;
   let resizeObserver: ResizeObserver | null = null;
@@ -112,7 +114,7 @@ export function createKineticTypography(target: HTMLElement): KineticTypographyH
   };
 
   const cancelFrame = (): void => {
-    if (frameId !== null) cancelAnimationFrame(frameId);
+    frameId?.unsubscribe();
     frameId = null;
     lastTimestamp = 0;
     running = false;
@@ -219,13 +221,13 @@ export function createKineticTypography(target: HTMLElement): KineticTypographyH
       cancelFrame();
       return;
     }
-    frameId = requestAnimationFrame(tick);
+    frameId = nextFrame(tick);
   };
 
   const ensureFrame = (): void => {
     if (disposed || frameId !== null || documentRef.visibilityState === 'hidden') return;
     running = true;
-    frameId = requestAnimationFrame(tick);
+    frameId = nextFrame(tick);
   };
 
   const onPointerMove = (event: PointerEvent): void => {
@@ -243,7 +245,7 @@ export function createKineticTypography(target: HTMLElement): KineticTypographyH
 
   const onVisibilityChange = (): void => {
     if (documentRef.visibilityState === 'hidden') {
-      if (frameId !== null) cancelAnimationFrame(frameId);
+      frameId?.unsubscribe();
       frameId = null;
       lastTimestamp = 0;
       running = false;

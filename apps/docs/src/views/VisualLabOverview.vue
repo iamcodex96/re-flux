@@ -2,7 +2,7 @@
 import { useAppStore } from '../stores/app';
 import { computed, onBeforeUnmount, reactive, ref } from 'vue';
 import { RouterLink } from 'vue-router';
-import { MotionPreferences } from '@lib';
+import { getSiteMotion } from '../motion/siteMotion';
 import VisualExperimentCard from '../components/VisualLab/VisualExperimentCard.vue';
 import VisualLabFeaturedStage from '../components/VisualLab/VisualLabFeaturedStage.vue';
 import type { VisualExperimentCategory, VisualExperimentKind, VisualLabStageConfig, VisualLabTelemetry } from '../components/VisualLab/visualLabTypes';
@@ -10,7 +10,7 @@ import type { VisualExperimentCategory, VisualExperimentKind, VisualLabStageConf
 
 const appStore = useAppStore();
 const copy = computed(() => appStore.app.view.visualLabOverview);
-const preferences = new MotionPreferences();
+const preferences = getSiteMotion();
 const activeFilter = ref('all');
 const copied = ref(false);
 const copyError = ref(false);
@@ -323,7 +323,6 @@ onBeforeUnmount(() => {
   if (copyStatusTimer !== null) clearTimeout(copyStatusTimer);
   if (downloadStatusTimer !== null) clearTimeout(downloadStatusTimer);
   preferenceSubscription.unsubscribe();
-  preferences.destroy();
 });
 </script>
 

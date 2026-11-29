@@ -64,7 +64,7 @@ for (const contract of [
   'MAX_FORCE',
   'SEPARATION_DISTANCE',
   'POINTER_RADIUS',
-  'requestAnimationFrame(tick)',
+  'nextFrame(tick)',
   'pointermove',
   'pointerleave',
   'visibilitychange',

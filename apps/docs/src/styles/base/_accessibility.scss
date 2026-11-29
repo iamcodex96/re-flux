@@ -66,3 +66,17 @@
     color: Canvas;
   }
 }
+
+// "Pause motion" (DESIGN-003): the header switch sets `data-rx-motion="paused"` on <html>. Scenes stop through
+// the site motion source; this rule also freezes CSS animations and transitions that no script controls.
+:root[data-rx-motion='paused'] {
+  scroll-behavior: auto;
+
+  *,
+  *::before,
+  *::after {
+    animation-play-state: paused !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}

@@ -11,6 +11,7 @@ import {
 import { animate, type DOMAnimation } from '@lib/dom';
 import { bindCanvas } from '@lib/canvas';
 import { useAppStore } from '../../stores/app';
+import { getSiteMotion } from '../../motion/siteMotion';
 
 export type DocsVisualVariant =
   | 'basic'
@@ -55,8 +56,9 @@ let streamTimer: number | null = null;
 let canvasTween: Tween<number> | null = null;
 let canvasBinding: Subscription | null = null;
 
-const reduceMotionRequested = (): boolean =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const siteMotion = getSiteMotion();
+const reduceMotionRequested = (): boolean => siteMotion.snapshot.reducedMotion;
+let motionSubscription: Subscription | null = null;
 
 function targets(selector: string): Element[] {
   return stage.value ? Array.from(stage.value.querySelectorAll(selector)) : [];
@@ -376,6 +378,12 @@ onMounted(() => {
   }
   if (props.variant === 'render-adapters') setupCanvasDemo();
 
+  // Pause motion, or an OS preference change, stops the demo; clearing it resumes a visible demo.
+  motionSubscription = siteMotion.state$.subscribe((state) => {
+    if (state.reducedMotion) pauseDemo(false);
+    else if (visible && !manuallyPaused) playDemo(false);
+  });
+
   if ('IntersectionObserver' in window && stage.value) {
     observer = new IntersectionObserver((entries) => {
       const entry = entries[0];
@@ -391,6 +399,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   observer?.disconnect();
+  motionSubscription?.unsubscribe();
   pauseDemo(false);
   animations.value.forEach((animation) => animation.dispose());
   retargetSubscription?.unsubscribe();

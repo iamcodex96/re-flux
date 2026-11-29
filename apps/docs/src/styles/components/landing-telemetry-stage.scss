@@ -103,7 +103,8 @@
 
     &--violet { stroke: url('#telemetry-violet'); }
     &--cyan { stroke: url('#telemetry-cyan'); stroke-width: 2; animation-duration: 23s; animation-direction: reverse; }
-    &--ghost { stroke: rgba(var(--rx-color-glow-violet-soft-rgb), 0.28); stroke-width: 1; stroke-dasharray: 3 9; animation-duration: 28s; }
+    // The frame-delta sparkline: a solid trace fed by `metrics$` (never decorative, never animated by CSS).
+    &--delta { stroke: rgba(var(--rx-theme-secondary), 0.85); stroke-width: 1.5; stroke-dasharray: none; animation: none; vector-effect: non-scaling-stroke; }
     &--dashed { stroke: rgba(var(--rx-theme-secondary), 0.3); stroke-width: 1; stroke-dasharray: 4 7; animation-duration: 34s; }
   }
 
@@ -178,6 +179,43 @@
 
     span { color: var(--rx-color-secondary); }
   }
+}
+
+// The live readout under the canvas: real coordinator values at 4 Hz and the Pause control.
+.telemetry-stage__stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rx-space-control-wide) var(--rx-space-4);
+  padding: var(--rx-space-card) var(--rx-space-layout-compact);
+  border-top: var(--rx-border-width) solid rgba(var(--rx-theme-border-strong), 0.16);
+  background: rgba(var(--rx-theme-surface), 0.9);
+  font: var(--rx-font-weight-medium) var(--rx-font-size-caption)/var(--rx-line-height-normal) var(--rx-font-mono), monospace;
+}
+
+.telemetry-stage__stat-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rx-space-control-wide) var(--rx-space-5);
+  margin: 0;
+
+  > div { display: flex; gap: var(--rx-space-control-tight); }
+  dt { color: rgba(var(--rx-theme-on-background), var(--rx-text-floor-opacity)); }
+  dd { min-width: 3.5rem; margin: 0; color: var(--rx-color-secondary); font-variant-numeric: tabular-nums; }
+}
+
+.telemetry-stage__pause {
+  padding: var(--rx-space-fine) var(--rx-space-3);
+  border: var(--rx-border-width) solid rgba(var(--rx-theme-border-strong), 0.38);
+  border-radius: var(--rx-radius-control-sm);
+  background: transparent;
+  color: var(--rx-color-text);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover { border-color: var(--rx-color-secondary); color: var(--rx-color-secondary); }
+  &:focus-visible { outline: var(--rx-border-width-strong) solid var(--rx-color-primary); outline-offset: var(--rx-space-1); }
 }
 
 @keyframes telemetry-trace-drift {

@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { readCanvasPalette } from '../motion/palette';
 import { useAppStore } from '../stores/app';
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
-import { MotionPreferences, Tween } from '@lib';
+import { Tween } from '@lib';
+import { getSiteMotion } from '../motion/siteMotion';
+import { useQuality } from '../motion/useQuality';
 import { bindCanvas, resizeCanvas } from '@lib/canvas';
 import { draggable, type DraggableHandle } from '@lib/dom';
 import { bindSvgPathMorph } from '@lib/svg';
@@ -29,7 +32,10 @@ const uniqueId = useId().replaceAll(':', '');
 
 const shapeStart = 'M 140 37 L 206 139 L 91 151 Z';
 const shapeEnd = 'M 135 51 C 174 24 220 56 202 91 C 225 121 184 163 149 147 C 116 168 74 135 94 101 C 79 71 106 43 135 51 Z';
-const preferences = new MotionPreferences();
+const quality = useQuality(getSiteMotion());
+const preferences = quality.preferences;
+/** Particle count per quality tier (DESIGN-005). */
+const PARTICLES_BY_TIER = { 3: 34, 2: 20, 1: 12, 0: 12 } as const;
 const cleanups: Array<() => void> = [];
 const visible = ref(false);
 let motionInitialized = false;
@@ -88,12 +94,12 @@ function renderParticles(phase: number): void {
   if (!canvasContext) return;
   canvasContext.clearRect(0, 0, canvasSize.width, canvasSize.height);
   drawParticleConstellation(canvasContext, phase, canvasSize, {
-    count: 34,
+    count: PARTICLES_BY_TIER[quality.tier.value],
     connectionDistance: 42,
     speed: 0.38,
-    nodeColor: '#67e8f9',
-    accentColor: '#c4b5fd',
-    linkColor: '#14c8dd',
+    nodeColor: readCanvasPalette().cyan,
+    accentColor: readCanvasPalette().violetSoft,
+    linkColor: readCanvasPalette().teal,
   });
 }
 
@@ -219,7 +225,6 @@ onBeforeUnmount(() => {
   dragHandle = null;
   isDragging.value = false;
   for (const cleanup of cleanups.splice(0).reverse()) cleanup();
-  preferences.destroy();
 });
 </script>
 
@@ -229,8 +234,8 @@ onBeforeUnmount(() => {
       <svg class="landing-lab-preview__svg" viewBox="0 0 280 190" role="img" :aria-label="copy.staticText.svgPathMorphingPreviewAriaLabel.replace('{title}', title)">
         <defs>
           <linearGradient :id="`${uniqueId}-morph-fill`" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#a78bfa" stop-opacity=".42" />
-            <stop offset="1" stop-color="#14c8dd" stop-opacity=".1" />
+            <stop offset="0" stop-color="var(--rx-viz-violet)" stop-opacity=".42" />
+            <stop offset="1" stop-color="var(--rx-viz-teal)" stop-opacity=".1" />
           </linearGradient>
         </defs>
         <circle cx="140" cy="95" r="67" class="landing-lab-preview__orbit" />

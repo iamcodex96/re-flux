@@ -586,3 +586,12 @@
   .lab-feature-stage { transition: none; }
   .lab-sandbox__launchers a { transition: none; }
 }
+
+// The quality control sits in the bottom-left corner of the featured stage (DESIGN-005); the header of the featured
+// section overlaps the top corners, and the interaction hint takes the bottom-right one.
+.lab-feature-stage__quality {
+  position: absolute;
+  z-index: var(--rx-z-raised);
+  bottom: var(--rx-space-2);
+  left: var(--rx-space-3);
+}

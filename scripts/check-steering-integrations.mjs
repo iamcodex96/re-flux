@@ -33,7 +33,7 @@ for (const contract of [
   'createSteeringSwarm(',
   'stepSteeringSwarm(',
   'drawSteeringSwarm(',
-  'requestAnimationFrame(tick)',
+  'nextFrame(tick)',
   "document.addEventListener('visibilitychange'",
   'resizeObserver?.disconnect()',
   'onCanvasKeydown',

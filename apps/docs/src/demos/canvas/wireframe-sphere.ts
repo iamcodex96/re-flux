@@ -1,5 +1,6 @@
 import { validateFrame } from './helpers.js';
 import type { CanvasDemoSize } from './types.js';
+import { readCanvasPalette } from '../../motion/palette';
 
 export interface WireframeSphereOptions {
   readonly latitudeLines?: number;
@@ -54,7 +55,7 @@ export function drawWireframeSphere(
         if (sample === 0) context.moveTo(point.x, point.y);
         else context.lineTo(point.x, point.y);
       }
-      context.strokeStyle = (options.color ?? '#67e8f9');
+      context.strokeStyle = (options.color ?? readCanvasPalette().cyan);
       context.globalAlpha = 0.28 + (averageDepth / (samples + 1) + 1) * 0.24;
       context.lineWidth = Math.abs(latitude) < 0.25 ? 1.35 : 0.85;
       context.stroke();
@@ -72,7 +73,7 @@ export function drawWireframeSphere(
         if (sample === 0) context.moveTo(point.x, point.y);
         else context.lineTo(point.x, point.y);
       }
-      context.strokeStyle = line % 3 === 0 ? (options.accentColor ?? '#a78bfa') : (options.color ?? '#67e8f9');
+      context.strokeStyle = line % 3 === 0 ? (options.accentColor ?? readCanvasPalette().violet) : (options.color ?? readCanvasPalette().cyan);
       context.globalAlpha = 0.3 + (averageDepth / (samples + 1) + 1) * 0.23;
       context.lineWidth = line % 3 === 0 ? 1.2 : 0.75;
       context.stroke();

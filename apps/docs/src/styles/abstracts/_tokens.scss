@@ -32,6 +32,8 @@
   --rx-border-opacity: 1;
   --rx-medium-emphasis-opacity: 0.82;
   --rx-low-emphasis-opacity: 0.66;
+  // Text floor (DESIGN-A04): the weakest text alpha that reaches 4.5:1 on every dark surface (about 6:1 at 0.58).
+  --rx-text-floor-opacity: 0.58;
   --rx-high-emphasis-opacity: 0.96;
   --rx-opacity-subdued: 0.72;
 
@@ -52,7 +54,7 @@
   --rx-brand-surface-sunken: rgb(var(--rx-brand-surface-sunken-rgb));
   --rx-brand-text: rgb(var(--rx-brand-text-rgb));
   --rx-brand-text-muted: rgba(var(--rx-brand-text-rgb), 0.68);
-  --rx-brand-text-subtle: rgba(var(--rx-brand-text-rgb), 0.46);
+  --rx-brand-text-subtle: rgba(var(--rx-brand-text-rgb), 0.58);
   --rx-brand-primary: rgb(var(--rx-brand-primary-rgb));
   --rx-brand-primary-strong: rgb(var(--rx-brand-primary-strong-rgb));
   --rx-brand-secondary: rgb(var(--rx-brand-secondary-rgb));
@@ -224,6 +226,36 @@
   --rx-stage-height-lg: 18.125rem;
 
   // Motion. Animation-specific durations (e.g. a wave cycle) may remain local.
+  // Visualization palette (DESIGN-004): the colours that SVG and canvas scenes draw with. SVG attributes take
+  // `var(--rx-viz-*)`; canvas code reads them through `readCanvasPalette()`. No hex literal belongs in .vue or .ts.
+  --rx-viz-cyan: #67e8f9;
+  --rx-viz-violet: #a78bfa;
+  --rx-viz-violet-soft: #c4b5fd;
+  --rx-viz-indigo: #818cf8;
+  --rx-viz-sky: #38bdf8;
+  --rx-viz-fuchsia: #e879f9;
+  --rx-viz-fuchsia-soft: #f0abfc;
+  --rx-viz-lilac: #d8b4fe;
+  --rx-viz-amber: #f6b96e;
+  --rx-viz-rose: #fda4af;
+  --rx-viz-yellow: #fef08a;
+  --rx-viz-ice: #e0f2fe;
+  --rx-viz-mist: #eef2ff;
+  --rx-viz-mist-cool: #eef3ff;
+  --rx-viz-ink: #080b16;
+  --rx-viz-teal: #14c8dd;
+  --rx-viz-violet-strong: #8f72ff;
+  --rx-viz-violet-fallback: #9680ff;
+
+  // Motion language (DESIGN-004). `motion/tokens.ts` holds the TS twin of every value here; a test keeps them equal.
+  --rx-motion-instant: 100ms;
+  --rx-motion-quick: 160ms;
+  --rx-motion-standard: 240ms;
+  --rx-motion-deliberate: 420ms;
+  --rx-ease-standard: cubic-bezier(0.33, 1, 0.68, 1);
+  --rx-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --rx-ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
+  --rx-ease-move: cubic-bezier(0.65, 0, 0.35, 1);
   --rx-motion-duration-fast: 140ms;
   --rx-motion-duration-interaction: 160ms;
   --rx-motion-duration-standard: 180ms;

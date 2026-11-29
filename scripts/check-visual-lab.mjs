@@ -204,9 +204,9 @@ for (const adapter of ['bindSvgPathMorph', 'bindCanvas', 'drawParticleConstellat
 }
 for (const lifecycleContract of [
   'IntersectionObserver',
-  'MotionPreferences',
+  'getSiteMotion()',
   'onBeforeUnmount',
-  'preferences.destroy()',
+  'preferencesSubscription?.unsubscribe()',
 ]) {
   assert(
     landingPreview.includes(lifecycleContract),
