@@ -1,5 +1,6 @@
 import { validateFrame } from './helpers.js';
 import type { CanvasDemoSize } from './types.js';
+import { readCanvasPalette } from '../../motion/palette';
 
 export interface RadialSpectrumOptions {
   readonly bars?: number;
@@ -40,7 +41,7 @@ export function drawRadialSpectrum(
       context.beginPath();
       context.moveTo(startX, startY);
       context.lineTo(endX, endY);
-      context.strokeStyle = index % 6 === 0 ? (options.accentColor ?? '#d8b4fe') : (options.color ?? '#67e8f9');
+      context.strokeStyle = index % 6 === 0 ? (options.accentColor ?? readCanvasPalette().lilac) : (options.color ?? readCanvasPalette().cyan);
       context.globalAlpha = 0.52 + envelope * 0.48;
       context.lineWidth = index % 6 === 0 ? 2.8 : 1.55;
       context.stroke();
@@ -49,12 +50,12 @@ export function drawRadialSpectrum(
     context.globalAlpha = 0.85;
     context.beginPath();
     context.arc(centerX, centerY, innerRadius * 0.72, 0, Math.PI * 2);
-    context.strokeStyle = options.accentColor ?? '#a78bfa';
+    context.strokeStyle = options.accentColor ?? readCanvasPalette().violet;
     context.lineWidth = 1;
     context.stroke();
     context.beginPath();
     context.arc(centerX, centerY, innerRadius * 0.42, 0, Math.PI * 2);
-    context.fillStyle = options.color ?? '#67e8f9';
+    context.fillStyle = options.color ?? readCanvasPalette().cyan;
     context.fill();
   } finally {
     context.restore();

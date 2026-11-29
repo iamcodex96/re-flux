@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readCanvasPalette } from '../motion/palette';
 import { useAppStore } from '../stores/app';
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { Tween } from '@lib';
@@ -92,9 +93,9 @@ function renderParticles(phase: number): void {
     count: 34,
     connectionDistance: 42,
     speed: 0.38,
-    nodeColor: '#67e8f9',
-    accentColor: '#c4b5fd',
-    linkColor: '#14c8dd',
+    nodeColor: readCanvasPalette().cyan,
+    accentColor: readCanvasPalette().violetSoft,
+    linkColor: readCanvasPalette().teal,
   });
 }
 
@@ -229,8 +230,8 @@ onBeforeUnmount(() => {
       <svg class="landing-lab-preview__svg" viewBox="0 0 280 190" role="img" :aria-label="copy.staticText.svgPathMorphingPreviewAriaLabel.replace('{title}', title)">
         <defs>
           <linearGradient :id="`${uniqueId}-morph-fill`" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#a78bfa" stop-opacity=".42" />
-            <stop offset="1" stop-color="#14c8dd" stop-opacity=".1" />
+            <stop offset="0" stop-color="var(--rx-viz-violet)" stop-opacity=".42" />
+            <stop offset="1" stop-color="var(--rx-viz-teal)" stop-opacity=".1" />
           </linearGradient>
         </defs>
         <circle cx="140" cy="95" r="67" class="landing-lab-preview__orbit" />

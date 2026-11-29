@@ -1,3 +1,4 @@
+import { readCanvasPalette } from '../../motion/palette';
 import { validateFrame } from './helpers.js';
 import type { CanvasDemoSize } from './types.js';
 
@@ -9,7 +10,10 @@ export interface WaveFieldOptions {
   readonly colors?: readonly string[];
 }
 
-const DEFAULT_WAVE_COLORS = ['#67e8f9', '#a78bfa', '#f0abfc', '#818cf8'] as const;
+const defaultWaveColors = (): readonly string[] => {
+  const palette = readCanvasPalette();
+  return [palette.cyan, palette.violet, palette.fuchsiaSoft, palette.indigo];
+};
 
 /** Draw a layered harmonic wave field. `phase` is in radians. */
 export function drawWaveField(
@@ -30,7 +34,7 @@ export function drawWaveField(
 
   const { width, height } = size;
   const midY = height / 2;
-  const palette = options.colors?.length ? options.colors : DEFAULT_WAVE_COLORS;
+  const palette = options.colors?.length ? options.colors : defaultWaveColors();
   context.save();
   try {
     context.lineWidth = lineWidth;

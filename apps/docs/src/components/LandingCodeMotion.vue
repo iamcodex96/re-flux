@@ -470,8 +470,8 @@ onBeforeUnmount(() => {
             <svg class="landing-code-motion__morph" viewBox="0 0 280 190" aria-hidden="true">
               <defs>
                 <linearGradient id="landing-code-morph-fill" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#a78bfa" stop-opacity=".4" />
-                  <stop offset="1" stop-color="#14c8dd" stop-opacity=".08" />
+                  <stop offset="0" stop-color="var(--rx-viz-violet)" stop-opacity=".4" />
+                  <stop offset="1" stop-color="var(--rx-viz-teal)" stop-opacity=".08" />
                 </linearGradient>
               </defs>
               <circle cx="140" cy="95" r="66" class="landing-code-motion__morph-orbit" />

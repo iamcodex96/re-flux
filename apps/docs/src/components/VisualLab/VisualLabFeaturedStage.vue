@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readCanvasPalette } from '../../motion/palette';
 import { useAppStore } from '../../stores/app';
 import { combineLatest, BehaviorSubject, map, type Subscription } from 'rxjs';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -56,9 +57,9 @@ let yMotion: RetargetableMotion | null = null;
 let xMotionSubscription: Subscription | null = null;
 let yMotionSubscription: Subscription | null = null;
 let palette: BubbleChamberPalette = {
-  cyan: '#67e8f9',
-  violet: '#a78bfa',
-  background: '#080b16',
+  cyan: readCanvasPalette().cyan,
+  violet: readCanvasPalette().violet,
+  background: readCanvasPalette().ink,
 };
 let backgroundSeed = createBackgroundSeed();
 
@@ -290,7 +291,7 @@ function drawKineticTypography(context: CanvasRenderingContext2D, frame: StageFr
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   glyphAgents.forEach((agent) => {
-    const accent = agent.index === 2 || agent.index === 5 ? palette.cyan : agent.index % 3 === 0 ? palette.violet : '#eef3ff';
+    const accent = agent.index === 2 || agent.index === 5 ? palette.cyan : agent.index % 3 === 0 ? palette.violet : readCanvasPalette().mistCool;
     context.save();
     context.translate(agent.x, agent.y);
     context.rotate(agent.rotation * Math.PI / 180);
@@ -466,9 +467,9 @@ watch(() => ({ ...props.config }), (config) => {
 onMounted(() => {
   if (!canvas.value) return;
   palette = {
-    cyan: getColor('--rx-color-accent-cyan-rgb', '#67e8f9'),
-    violet: getColor('--rx-theme-primary', '#a78bfa'),
-    background: getColor('--rx-color-canvas-night-deep', '#080b16'),
+    cyan: getColor('--rx-color-accent-cyan-rgb', readCanvasPalette().cyan),
+    violet: getColor('--rx-theme-primary', readCanvasPalette().violet),
+    background: getColor('--rx-color-canvas-night-deep', readCanvasPalette().ink),
   };
   resize();
   if (!canvasContext) {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readCanvasPalette } from '../../../motion/palette';
 import { computed, onBeforeUnmount, ref, shallowRef } from 'vue';
 import { Tween } from '@lib';
 import { bindCanvas } from '@lib/canvas';
@@ -24,7 +25,7 @@ function startCanvasDemo(): void {
   canvasMotion.value = animation;
   canvasBinding = bindCanvas(context, animation.value$, (ctx, x) => {
     canvasPosition.value = x;
-    ctx.fillStyle = getComputedStyle(canvas).getPropertyValue('--rx-color-primary').trim() || '#9680ff';
+    ctx.fillStyle = getComputedStyle(canvas).getPropertyValue('--rx-color-primary').trim() || readCanvasPalette().violet;
     ctx.shadowColor = 'rgba(150, 128, 255, 0.26)';
     ctx.shadowBlur = 16;
     ctx.beginPath();

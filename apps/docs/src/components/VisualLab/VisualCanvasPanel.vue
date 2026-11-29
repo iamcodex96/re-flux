@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readCanvasPalette } from '../../motion/palette';
 import { useAppStore } from '../../stores/app';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Tween } from '@lib';
@@ -34,7 +35,7 @@ const scenes: readonly VisualLabSceneDefinition[] = [
     id: 'fireworks', category: '08 / CANVAS', title: copy.value.staticText.burstTrailAndFadeWithoutAMutableParticleEngine,
     description: copy.value.staticText.fireworkTrailsAreDerivedFromASingle46c9b3,
     stageLabel: copy.value.staticText.liveCANVASSTAGE, fileLabel: copy.value.staticText.fireworksTs, stageTag: copy.value.staticText.deterministicDRAWING, ariaLabel: copy.value.staticText.proceduralCoralAndGoldFireworksWithGlowingTrails,
-    snippet: `import { Tween } from '@re-code/flux';\nimport { bindCanvas } from '@re-code/flux/canvas';\n\nconst phase = new Tween({\n  from: 0,\n  to: Math.PI * 2,\n  duration: 7600,\n  easing: 'linear',\n  repeat: Infinity,\n});\n\nconst binding = bindCanvas(context, phase.value$, (ctx, angle) => {\n  drawFireworks(ctx, angle, size, {\n    burstCount: 5,\n    particlesPerBurst: 26,\n    color: '#fda4af',\n    accentColor: '#fef08a',\n  });\n});\n\nvoid phase.play().catch(() => undefined);\nreturn () => { binding.unsubscribe(); phase.stop(); };`,
+    snippet: `import { Tween } from '@re-code/flux';\nimport { bindCanvas } from '@re-code/flux/canvas';\n\nconst phase = new Tween({\n  from: 0,\n  to: Math.PI * 2,\n  duration: 7600,\n  easing: 'linear',\n  repeat: Infinity,\n});\n\nconst binding = bindCanvas(context, phase.value$, (ctx, angle) => {\n  drawFireworks(ctx, angle, size, {\n    burstCount: 5,\n    particlesPerBurst: 26,\n    color: palette.rose,\n    accentColor: palette.yellow,\n  });\n});\n\nvoid phase.play().catch(() => undefined);\nreturn () => { binding.unsubscribe(); phase.stop(); };`,
   },
   {
     id: 'particles', category: '09 / CANVAS', title: copy.value.staticText.emergentMotionFromSimpleRules,
@@ -258,7 +259,7 @@ function setupCanvas(canvas: HTMLCanvasElement | null, kind: CanvasKind): void {
       case 'wave': drawWaveField(ctx, angle, size, { layers: 4, amplitude: 0.11, lineWidth: 2 }); break;
       case 'wireframe': drawWireframeSphere(ctx, angle, size, { latitudeLines: 9, longitudeLines: 15, rotationSpeed: 0.8 }); break;
       case 'radial': drawRadialSpectrum(ctx, angle, size, { bars: 92 }); break;
-      case 'fireworks': drawFireworks(ctx, angle, size, { burstCount: 5, particlesPerBurst: 26, color: '#fda4af', accentColor: '#fef08a' }); break;
+      case 'fireworks': drawFireworks(ctx, angle, size, { burstCount: 5, particlesPerBurst: 26, color: readCanvasPalette().rose, accentColor: readCanvasPalette().yellow }); break;
       case 'frequency': {
         const bins = Array.from({ length: 84 }, (_, index) => {
           const envelope = Math.exp(-index / 94);

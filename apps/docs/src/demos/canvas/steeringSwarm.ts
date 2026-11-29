@@ -1,3 +1,4 @@
+import { readCanvasPalette } from '../../motion/palette';
 import {
   arrive,
   combineSteering,
@@ -52,11 +53,8 @@ export interface SteeringSwarmStepOptions {
 
 const DEFAULT_AGENT_COUNT = 38;
 const MAX_TRAIL_LENGTH = 14;
-const DEFAULT_AGENT_COLOR = '#67e8f9';
-const DEFAULT_ACCENT_COLOR = '#a78bfa';
 const DEFAULT_FIELD_COLOR = 'rgba(103, 232, 249, 0.24)';
 const DEFAULT_LINK_COLOR = 'rgba(103, 232, 249, 0.16)';
-const DEFAULT_TARGET_COLOR = '#f6b96e';
 
 /** Create a deterministic, resize-specific swarm and its immutable flow field. */
 export function createSteeringSwarm(
@@ -220,7 +218,7 @@ export function drawSteeringSwarm(
           if (index === 0) context.moveTo(point.x, point.y);
           else context.lineTo(point.x, point.y);
         });
-        context.strokeStyle = options.agentColor ?? DEFAULT_AGENT_COLOR;
+        context.strokeStyle = options.agentColor ?? readCanvasPalette().cyan;
         context.globalAlpha = 0.23;
         context.lineWidth = 1.15;
         context.stroke();
@@ -228,19 +226,19 @@ export function drawSteeringSwarm(
       }
       context.beginPath();
       context.arc(agent.x, agent.y, agent.id % 7 === 0 ? 2.6 : 1.8, 0, Math.PI * 2);
-      context.fillStyle = agent.id % 7 === 0 ? (options.accentColor ?? DEFAULT_ACCENT_COLOR) : (options.agentColor ?? DEFAULT_AGENT_COLOR);
+      context.fillStyle = agent.id % 7 === 0 ? (options.accentColor ?? readCanvasPalette().violet) : (options.agentColor ?? readCanvasPalette().cyan);
       context.fill();
     });
 
     if (options.target) {
       context.beginPath();
       context.arc(options.target.x, options.target.y, 7, 0, Math.PI * 2);
-      context.strokeStyle = options.targetColor ?? DEFAULT_TARGET_COLOR;
+      context.strokeStyle = options.targetColor ?? readCanvasPalette().amber;
       context.lineWidth = 1.4;
       context.stroke();
       context.beginPath();
       context.arc(options.target.x, options.target.y, 2, 0, Math.PI * 2);
-      context.fillStyle = options.targetColor ?? DEFAULT_TARGET_COLOR;
+      context.fillStyle = options.targetColor ?? readCanvasPalette().amber;
       context.fill();
     }
   } finally {

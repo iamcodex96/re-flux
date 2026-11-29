@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readCanvasPalette } from '../../motion/palette';
 import { useAppStore } from '../../stores/app';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { map } from 'rxjs';
@@ -64,7 +65,7 @@ let canvasContext: CanvasRenderingContext2D | null = null;
 let latestCanvasPhase = 0;
 let swarmSimulation: SteeringSwarmSimulation | null = null;
 let lastSwarmTimestamp = 0;
-let latestPalette = { cyan: '#67e8f9', violet: '#a78bfa', magenta: '#e879f9', amber: '#f6b96e' };
+let latestPalette = { cyan: readCanvasPalette().cyan, violet: readCanvasPalette().violet, magenta: readCanvasPalette().fuchsia, amber: readCanvasPalette().amber };
 let preferenceSubscription: { unsubscribe(): void } | null = null;
 
 function colorToken(name: string, fallback: string): string {
@@ -89,10 +90,10 @@ function withAlpha(color: string, opacity: number): string {
 
 function readPalette(): void {
   latestPalette = {
-    cyan: colorToken('--rx-color-accent-cyan-rgb', '#67e8f9'),
-    violet: colorToken('--rx-theme-primary', '#a78bfa'),
-    magenta: colorToken('--rx-color-accent-magenta-rgb', '#e879f9'),
-    amber: colorToken('--rx-color-accent-amber-rgb', '#f6b96e'),
+    cyan: colorToken('--rx-color-accent-cyan-rgb', readCanvasPalette().cyan),
+    violet: colorToken('--rx-theme-primary', readCanvasPalette().violet),
+    magenta: colorToken('--rx-color-accent-magenta-rgb', readCanvasPalette().fuchsia),
+    amber: colorToken('--rx-color-accent-amber-rgb', readCanvasPalette().amber),
   };
 }
 

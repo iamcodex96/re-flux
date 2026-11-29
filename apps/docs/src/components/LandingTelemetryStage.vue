@@ -195,14 +195,14 @@ onBeforeUnmount(() => {
       <svg class="telemetry-stage__traces" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="telemetry-violet" x1="0" x2="1" y1="0" y2="0">
-            <stop offset="0" stop-color="#8f72ff" stop-opacity="0" />
-            <stop offset="0.42" stop-color="#a78bfa" stop-opacity="0.8" />
-            <stop offset="1" stop-color="#a78bfa" stop-opacity="0.05" />
+            <stop offset="0" stop-color="var(--rx-viz-violet-strong)" stop-opacity="0" />
+            <stop offset="0.42" stop-color="var(--rx-viz-violet)" stop-opacity="0.8" />
+            <stop offset="1" stop-color="var(--rx-viz-violet)" stop-opacity="0.05" />
           </linearGradient>
           <linearGradient id="telemetry-cyan" x1="0" x2="1" y1="0" y2="0">
-            <stop offset="0" stop-color="#14c8dd" stop-opacity="0.05" />
-            <stop offset="0.55" stop-color="#14c8dd" stop-opacity="0.82" />
-            <stop offset="1" stop-color="#14c8dd" stop-opacity="0" />
+            <stop offset="0" stop-color="var(--rx-viz-teal)" stop-opacity="0.05" />
+            <stop offset="0.55" stop-color="var(--rx-viz-teal)" stop-opacity="0.82" />
+            <stop offset="1" stop-color="var(--rx-viz-teal)" stop-opacity="0" />
           </linearGradient>
         </defs>
         <path class="telemetry-stage__trace telemetry-stage__trace--violet" d="M0 166 C95 166 104 122 188 137 S300 212 392 161 S510 108 592 146 S720 205 804 157 S922 125 1000 163" />

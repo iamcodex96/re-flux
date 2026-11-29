@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readCanvasPalette } from '../../../motion/palette';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { Subscription } from 'rxjs';
 import { useAppStore } from '../../../stores/app';
@@ -70,11 +71,11 @@ function canvasPalette(): { agentColor: string; accentColor: string; fieldColor:
     return `rgb(${raw})`;
   };
   return {
-    agentColor: normalize('--rx-color-accent-cyan-rgb', '#67e8f9'),
-    accentColor: normalize('--rx-theme-primary', '#a78bfa'),
-    fieldColor: normalize('--rx-color-accent-cyan-rgb', '#67e8f9').replace(/^rgb\(([^)]+)\)$/, 'rgba($1, 0.28)'),
-    linkColor: normalize('--rx-color-accent-cyan-rgb', '#67e8f9').replace(/^rgb\(([^)]+)\)$/, 'rgba($1, 0.15)'),
-    targetColor: normalize('--rx-color-accent-amber-rgb', '#f6b96e'),
+    agentColor: normalize('--rx-color-accent-cyan-rgb', readCanvasPalette().cyan),
+    accentColor: normalize('--rx-theme-primary', readCanvasPalette().violet),
+    fieldColor: normalize('--rx-color-accent-cyan-rgb', readCanvasPalette().cyan).replace(/^rgb\(([^)]+)\)$/, 'rgba($1, 0.28)'),
+    linkColor: normalize('--rx-color-accent-cyan-rgb', readCanvasPalette().cyan).replace(/^rgb\(([^)]+)\)$/, 'rgba($1, 0.15)'),
+    targetColor: normalize('--rx-color-accent-amber-rgb', readCanvasPalette().amber),
   };
 }
 
