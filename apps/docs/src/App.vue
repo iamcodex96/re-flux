@@ -77,7 +77,7 @@ watch(() => route.fullPath, async () => {
             :aria-current="isActive(item.to) ? 'page' : undefined"
             @click="mobileMenuOpen = false"
           >
-            <UiIcon :icon="item.icon" class="site-navigation__icon" />
+            <au-icon :icon="item.icon as never" decorative />
             <span>{{ item.label }}</span>
           </RouterLink>
         </nav>
@@ -95,7 +95,7 @@ watch(() => route.fullPath, async () => {
             </au-button>
           </span>
           <a class="site-github-link" href="https://github.com/iamcodex96/re-flux" target="_blank" rel="noreferrer noopener" :aria-label="copy.staticText.githubAriaLabel" :title="copy.githubSource">
-            <UiIcon icon="custom:github" />
+            <au-icon icon="custom:github" decorative />
           </a>
           <button
             class="site-menu-toggle"
@@ -105,7 +105,7 @@ watch(() => route.fullPath, async () => {
             :aria-label="mobileMenuOpen ? copy.staticText.closeNavigation : copy.staticText.openNavigation"
             @click="mobileMenuOpen = !mobileMenuOpen"
           >
-            <UiIcon :icon="mobileMenuOpen ? 'x' : 'menu'" />
+            <au-icon :icon="mobileMenuOpen ? 'x' : 'menu'" decorative />
           </button>
         </div>
       </div>

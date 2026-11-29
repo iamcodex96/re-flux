@@ -22,7 +22,7 @@
     white-space: normal;
   }
 
-  .ui-slider {
+  .rx-range {
     margin-inline: -4px;
   }
 }
@@ -34,7 +34,7 @@
   min-width: 0;
   margin-bottom: var(--rx-space-3);
 
-  > .ui-avatar {
+  > au-badge {
     flex: 0 0 auto;
     margin-top: var(--rx-space-px);
   }
@@ -79,13 +79,13 @@
   overflow: hidden;
   border-radius: var(--rx-radius-md) !important;
 
-  .ui-expansion-panel__title {
+  .rx-accordion__title {
     min-height: 42px;
     padding: var(--rx-space-2-5) var(--rx-space-3-5);
     font-size: var(--rx-font-size-ui);
   }
 
-  .ui-expansion-panel__content {
+  .rx-accordion__content {
     padding: 0 var(--rx-space-3) var(--rx-space-3);
   }
 }

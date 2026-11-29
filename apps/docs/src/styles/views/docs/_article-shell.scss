@@ -24,8 +24,7 @@
   .text-h6 { font-size: var(--rx-font-size-md) !important; line-height: var(--rx-line-height-normal); }
   .text-body-1 { font-size: var(--rx-font-size-ui-large) !important; }
   .text-caption { font-size: var(--rx-font-size-caption) !important; }
-  .ui-card-text { min-width: 0; }
-  .ui-table { font-size: var(--rx-font-size-ui); }
+  .docs-table { font-size: var(--rx-font-size-ui); }
 }
 
 .docs-anchor { scroll-margin-top: var(--rx-space-6); }
@@ -61,7 +60,7 @@
 .docs-section-heading__meta { margin-left: auto; color: var(--rx-color-text-muted); font: var(--rx-font-weight-semibold) var(--rx-font-size-small-label)/var(--rx-line-height-label) var(--rx-font-mono), monospace; letter-spacing: var(--rx-tracking-meta); text-transform: uppercase; text-align: right; }
 .docs-section-eyebrow { margin: 0 0 var(--rx-space-1); color: var(--rx-color-secondary); font: var(--rx-font-weight-bold) var(--rx-font-size-small-label)/var(--rx-line-height-label) var(--rx-font-mono), monospace; letter-spacing: var(--rx-tracking-meta); text-transform: uppercase; }
 .docs-section-intro { max-width: 78ch; margin: 0 0 var(--rx-space-4); color: var(--rx-color-text-muted); font-size: var(--rx-font-size-ui-large); line-height: var(--rx-line-height-readable); }
-.docs-section-heading > .ui-avatar { flex: 0 0 auto; margin-top: var(--rx-space-px); }
+.docs-section-heading > au-badge { flex: 0 0 auto; margin-top: var(--rx-space-px); }
 .docs-section-heading > div { min-width: 0; flex: 1 1 auto; }
 .docs-section-heading h2 { margin: 0; font-size: var(--rx-font-size-xl); line-height: var(--rx-line-height-ui); letter-spacing: var(--rx-tracking-tight); overflow-wrap: break-word; }
 .docs-section-heading p:not(.docs-section-eyebrow) { margin: var(--rx-space-1) 0 0; color: var(--rx-color-text-muted); font-size: var(--rx-font-size-ui); line-height: var(--rx-line-height-normal); }
@@ -77,4 +76,66 @@
   .docs-section-heading { gap: var(--rx-space-2); }
   .docs-section-heading h2 { font-size: var(--rx-font-size-lg); }
   .docs-section-heading__meta { max-width: 40%; font-size: var(--rx-font-size-2xs); }
+}
+
+// Docs tables (DESIGN-A06): a scroll container around a native <table>.
+.docs-table {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: var(--rx-border-width) solid var(--rx-color-border);
+  border-radius: var(--rx-radius-md);
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--rx-font-size-ui);
+
+    th,
+    td {
+      padding: var(--rx-space-control-wide) var(--rx-space-card);
+      border-bottom: var(--rx-border-width) solid var(--rx-color-border);
+      text-align: start;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+
+    th {
+      background: rgba(var(--rx-theme-on-surface), 0.035);
+      color: rgb(var(--rx-theme-on-surface));
+      font-size: var(--rx-font-size-caption);
+      font-weight: var(--rx-font-weight-display);
+    }
+
+    tr:last-child td { border-bottom: 0; }
+  }
+
+  &--compact &__table th,
+  &--compact &__table td { padding: var(--rx-space-2) var(--rx-space-control); }
+
+  @media (max-width: breakpoints.$rx-breakpoint-mobile-max) {
+    &__table { min-width: 460px; }
+  }
+}
+
+// Method cards on the Animation page: one column, three from the compact header breakpoint (the old UiCol spans 12/4).
+.docs-method-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--rx-space-3);
+
+  &__item { min-width: 0; }
+  &__item > au-card { display: block; height: 100%; }
+
+  @media (min-width: breakpoints.$rx-breakpoint-header-compact) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.docs-prompt-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--rx-radius-pill);
+  background: rgba(var(--rx-theme-secondary), 0.12);
+  color: rgb(var(--rx-theme-secondary));
 }

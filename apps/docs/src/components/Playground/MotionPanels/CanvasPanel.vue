@@ -57,23 +57,23 @@ onBeforeUnmount(stopCanvasDemo);
 </script>
 
 <template>
-  <UiCard variant="outlined" class="motion-playground-card">
-  <UiCardTitle class="pa-4">
+  <div class="motion-playground-card"><au-card variant="outlined" padding="none">
+  <div class="rx-card__title p-4">
     <div class="text-overline text-secondary">{{ copy.staticText.text08RENDERINGADAPTER }}</div>
-    <h2 class="text-h6 ma-0">{{ copy.staticText.canvas2DAdapter }}</h2>
+    <h2 class="text-h6 m-0">{{ copy.staticText.canvas2DAdapter }}</h2>
     <p class="text-body-2 text-medium-emphasis mt-2 mb-0">{{ copy.staticText.theSameHeadlessTweenValueStreamDrivesc5ffb6 }}</p>
-  </UiCardTitle>
-  <UiDivider />
-  <UiCardText class="pa-4 pa-md-5">
+  </div>
+  <hr class="rx-divider" />
+  <div class="rx-card__body p-4 p-md-5">
     <canvas ref="canvasElement" class="canvas-adapter-stage mb-4" width="640" height="160" role="img" :aria-label="copy.staticText.canvasAnimationPreview.replace('{position}', canvasPosition.toFixed(1))"></canvas>
-    <div class="d-flex flex-wrap align-center ga-2 mb-4">
-      <UiButton color="primary" prepend-icon="play" :disabled="canvasStatus === 'running'" @click="startCanvasDemo">{{ copy.staticText.startCanvasAnimation }}</UiButton>
-      <UiButton variant="outlined" color="primary" prepend-icon="square" :disabled="canvasStatus === 'idle'" @click="stopCanvasDemo">{{ copy.staticText.stopAndClear }}</UiButton>
-      <UiChip :color="canvasStatus === 'running' ? 'success' : 'default'" variant="tonal">{{ canvasStatusLabel }}</UiChip>
+    <div class="d-flex flex-wrap align-center gap-2 mb-4">
+      <au-button variant="primary" v-bind="canvasStatus === 'running' ? { disabled: true } : {}" @click="startCanvasDemo"><au-icon icon="play" decorative /> {{ copy.staticText.startCanvasAnimation }}</au-button>
+      <au-button variant="outline" v-bind="canvasStatus === 'idle' ? { disabled: true } : {}" @click="stopCanvasDemo"><au-icon icon="square" decorative /> {{ copy.staticText.stopAndClear }}</au-button>
+      <au-badge variant="soft" :color="canvasStatus === 'running' ? 'success' : 'neutral'" pill>{{ canvasStatusLabel }}</au-badge>
     </div>
-    <UiAlert density="compact" variant="tonal" type="info" class="mb-4">{{ copy.staticText.theAdapterClearsTheBitmapBeforeEach8ae4be }}</UiAlert>
+    <div class="mb-4"><au-alert variant="info">{{ copy.staticText.theAdapterClearsTheBitmapBeforeEach8ae4be }}</au-alert></div>
     <pre class="motion-code"><code>{{ canvasAdapterCode }}</code></pre>
-  </UiCardText>
-</UiCard>
+  </div>
+</au-card></div>
 
 </template>

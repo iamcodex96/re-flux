@@ -54,6 +54,29 @@ for (const file of files) {
   );
 }
 
+// DESIGN-A06: the in-house `Ui*` primitives are gone. No template may use one, the file and its registration must not
+// return, and no stylesheet may carry a `.ui-*` selector.
+for (const file of files) {
+  const path = relative(root, file);
+  const text = await readFile(file, 'utf8');
+  if (!file.endsWith('.scss')) assert(!/<\/?Ui[A-Z]/.test(text), `${path}: a Ui* primitive is used again.`);
+  if (file.endsWith('.scss')) assert(!/\.ui-[a-z]/.test(text), `${path}: a .ui-* selector remains.`);
+}
+// Utilities are generated selectively from Aurora's Sass (styles/base/_utilities.scss); the whole stylesheet is too big.
+for (const file of files) {
+  assert(
+    !/@re-code\/aurora\/utilities/.test(await readFile(file, 'utf8')),
+    `${relative(root, file)}: import Aurora utilities through the Sass generator, never utilities.css.`,
+  );
+}
+assert(!(await exists(resolve(sourceRoot, 'components/ui/UiPrimitives.ts'))), 'UiPrimitives.ts must stay deleted.');
+assert(!(await exists(resolve(sourceRoot, 'ui-components.d.ts'))), 'ui-components.d.ts must stay deleted.');
+assert(
+  !(await exists(resolve(sourceRoot, 'styles/components/_ui-primitives.scss'))),
+  '_ui-primitives.scss must stay deleted.',
+);
+assert(!/UiPrimitives|UiComponents/.test(main), 'main.ts must not register the Ui* primitives.');
+
 assert(!(await exists(resolve(sourceRoot, 'plugins/vuetify.ts'))), 'The old framework plugin file still exists.');
 console.log(`UI framework removal checks passed (${files.length} source files inspected).`);
 

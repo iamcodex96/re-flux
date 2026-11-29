@@ -7,8 +7,8 @@
   min-width: 0;
 }
 
-.playground-route > .ui-row,
-.playground-layout__content > .ui-row {
+.playground-route > .rx-grid,
+.playground-layout__content > .rx-grid {
   display: grid;
   grid-template-columns: minmax(18rem, 0.78fr) minmax(0, 1.35fr);
   align-items: stretch;
@@ -17,55 +17,74 @@
   margin: 0;
 }
 
-.playground-route > .ui-row > .ui-col,
-.playground-layout__content > .ui-row > .ui-col {
+.playground-route > .rx-grid > .rx-col,
+.playground-layout__content > .rx-grid > .rx-col {
   grid-column: auto;
   width: 100%;
   min-width: 0;
   padding: 0;
 }
 
-.playground-route--easings > .ui-row {
+.playground-route--easings > .rx-grid {
   grid-template-columns: minmax(0, 1.2fr) minmax(17rem, 0.8fr);
 }
 
-.playground-route--api > .ui-row {
+.playground-route--api > .rx-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.playground-route > .ui-row > .ui-col > .ui-card,
-.playground-layout__content > .ui-row > .ui-col > .ui-card,
-.playground-route > .ui-card,
-.playground-layout__content > .motion-playground-card {
+// The workbench card. A card is an `au-card` (optionally inside a wrapper `div` that carries layout classes); the
+// look is applied to its `container` part, because a class on the Aurora host is forbidden.
+$workbench-cards: (
+  '.playground-route > .rx-grid > .rx-col > au-card',
+  '.playground-route > .rx-grid > .rx-col > div > au-card',
+  '.playground-layout__content > .rx-grid > .rx-col > au-card',
+  '.playground-layout__content > .rx-grid > .rx-col > div > au-card',
+  '.playground-route > au-card',
+  '.playground-route > div > au-card',
+  '.playground-layout__content > .motion-playground-card > au-card'
+);
+
+#{$workbench-cards} {
+  display: block;
   height: 100%;
-  overflow: hidden;
-  border-color: rgba(var(--rx-theme-border-strong), 0.2) !important;
-  border-radius: var(--rx-radius-card, 1rem) !important;
-  background: linear-gradient(145deg, rgba(var(--rx-theme-surface), 0.98), rgba(var(--rx-theme-surface-variant), 0.64)) !important;
-  box-shadow: 0 1rem 3rem rgba(var(--rx-color-black-rgb), 0.1);
 }
 
-.playground-route .ui-card-title {
+.playground-route > .rx-grid > .rx-col > div,
+.playground-layout__content > .rx-grid > .rx-col > div { height: 100%; }
+
+@each $card in $workbench-cards {
+  #{$card}::part(container) {
+    height: 100%;
+    overflow: hidden;
+    border-color: rgba(var(--rx-theme-border-strong), 0.2) !important;
+    border-radius: var(--rx-radius-card, 1rem) !important;
+    background: linear-gradient(145deg, rgba(var(--rx-theme-surface), 0.98), rgba(var(--rx-theme-surface-variant), 0.64)) !important;
+    box-shadow: 0 1rem 3rem rgba(var(--rx-color-black-rgb), 0.1);
+  }
+}
+
+.playground-route .rx-card__title {
   min-height: 4.25rem;
   border-bottom: 1px solid rgba(var(--rx-theme-border-strong), 0.14);
   background: rgba(var(--rx-theme-surface-variant), 0.2);
 }
 
-.playground-route .ui-card-text {
+.playground-route .rx-card__body {
   min-width: 0;
 }
 
-.playground-layout__content .ui-card .ui-divider {
+.playground-layout__content au-card .rx-divider {
   opacity: 0.55;
 }
 
-.playground-route .ui-chip {
+.playground-route au-badge {
   font-family: var(--rx-font-mono), monospace;
   font-size: var(--rx-font-size-xs);
   font-weight: 650;
 }
 
-.playground-route .ui-button {
+.playground-route au-button {
   font-weight: 650;
   letter-spacing: -0.01em;
 }
@@ -89,38 +108,42 @@
 }
 
 @media (max-width: breakpoints.$rx-breakpoint-header-compact) {
-  .playground-route > .ui-row,
-  .playground-route--easings > .ui-row,
-  .playground-route--api > .ui-row,
-  .playground-layout__content > .ui-row {
+  .playground-route > .rx-grid,
+  .playground-route--easings > .rx-grid,
+  .playground-route--api > .rx-grid,
+  .playground-layout__content > .rx-grid {
     grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
     gap: var(--rx-space-4);
   }
 }
 
 @media (max-width: breakpoints.$rx-breakpoint-tablet-narrow) {
-  .playground-route > .ui-row,
-  .playground-route--easings > .ui-row,
-  .playground-route--api > .ui-row,
-  .playground-layout__content > .ui-row {
+  .playground-route > .rx-grid,
+  .playground-route--easings > .rx-grid,
+  .playground-route--api > .rx-grid,
+  .playground-layout__content > .rx-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--rx-space-4);
   }
 
-  .playground-route > .ui-row > .ui-col > .ui-card,
-  .playground-layout__content > .ui-row > .ui-col > .ui-card {
+  .playground-route > .rx-grid > .rx-col > au-card,
+  .playground-route > .rx-grid > .rx-col > div > au-card,
+  .playground-layout__content > .rx-grid > .rx-col > au-card,
+  .playground-layout__content > .rx-grid > .rx-col > div > au-card,
+  .playground-route > .rx-grid > .rx-col > div,
+  .playground-layout__content > .rx-grid > .rx-col > div {
     height: auto;
   }
 }
 
 @media (max-width: breakpoints.$rx-breakpoint-mobile) {
-  .playground-route > .ui-row,
-  .playground-route--easings > .ui-row,
-  .playground-route--api > .ui-row,
-  .playground-layout__content > .ui-row {
+  .playground-route > .rx-grid,
+  .playground-route--easings > .rx-grid,
+  .playground-route--api > .rx-grid,
+  .playground-layout__content > .rx-grid {
     gap: var(--rx-space-card);
   }
 
-  .playground-route .ui-card-title { min-height: 3.8rem; padding: var(--rx-space-4) !important; }
-  .playground-route .ui-card-text { padding: var(--rx-space-4) !important; }
+  .playground-route .rx-card__title { min-height: 3.8rem; padding: var(--rx-space-4) !important; }
+  .playground-route .rx-card__body { padding: var(--rx-space-4) !important; }
 }

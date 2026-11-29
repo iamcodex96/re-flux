@@ -313,12 +313,12 @@ onBeforeUnmount(() => {
               <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 10h11M10 4l6 6-6 6" /></svg>
             </RouterLink>
             <RouterLink class="home-button home-button--secondary" to="/docs">
-              <UiIcon icon="book-open" />
+              <au-icon icon="book-open" decorative />
               {{ copy.exploreApi }}
             </RouterLink>
             <button class="home-install-command" type="button" @click="copyInstallCommand">
               <code><span aria-hidden="true">›</span> {{ installCommand }}</code>
-              <UiIcon :icon="installCopied ? 'check' : 'copy'" />
+              <au-icon :icon="installCopied ? 'check' : 'copy'" decorative />
             </button>
           </div>
           <p v-if="installCopied || installCopyError" class="home-hero__copy-feedback" role="status" aria-live="polite">
@@ -476,7 +476,7 @@ onBeforeUnmount(() => {
         </div>
         <button class="home-install-command home-install-command--closing" type="button" @click="copyInstallCommand">
           <code><span aria-hidden="true">$</span> {{ installCommand }}</code>
-          <UiIcon :icon="installCopied ? 'check' : 'copy'" />
+          <au-icon :icon="installCopied ? 'check' : 'copy'" decorative />
         </button>
       </div>
     </section>

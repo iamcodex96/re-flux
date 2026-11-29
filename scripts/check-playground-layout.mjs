@@ -75,14 +75,14 @@ assert.ok(
   'Shared workbench route styles must be included globally.',
 );
 assert.ok(
-  playgroundStyles.includes('.playground-route > .ui-row'),
+  playgroundStyles.includes('.playground-route > .rx-grid'),
   'Animation and timeline routes must use the shared workbench grid.',
 );
 assert.ok(
-  playgroundStyles.includes('.playground-route--easings > .ui-row'),
+  playgroundStyles.includes('.playground-route--easings > .rx-grid'),
   'Easings route must use the shared route grid.',
 );
-assert.ok(playgroundStyles.includes('.playground-route--api > .ui-row'), 'API route must use the shared route grid.');
+assert.ok(playgroundStyles.includes('.playground-route--api > .rx-grid'), 'API route must use the shared route grid.');
 assert.equal(
   locale.app.view.playgroundLayout.staticText.moduleIndex,
   'MODULE INDEX',

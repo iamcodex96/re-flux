@@ -58,7 +58,7 @@
   transition: transform var(--rx-motion-duration-standard) ease, border-color var(--rx-motion-duration-standard) ease, background-color var(--rx-motion-duration-standard) ease, box-shadow var(--rx-motion-duration-standard) ease;
 
   svg { width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; transition: transform var(--rx-motion-duration-standard) ease; }
-  .ui-icon { font-size: var(--rx-font-size-ui-wide); }
+  au-icon { font-size: var(--rx-font-size-ui-wide); }
 
   &:hover {
     transform: translateY(-2px);
@@ -114,7 +114,7 @@
 
   code { color: inherit; font:var(--rx-font-weight-medium) 0.66rem/var(--rx-line-height-normal) var(--rx-font-mono), monospace; white-space: nowrap; }
   code > span { margin-right: var(--rx-space-1); color: var(--rx-color-secondary); }
-  .ui-icon { color: rgba(var(--rx-theme-on-background), 0.55); font-size: var(--rx-font-size-ui-large); }
+  au-icon { color: rgba(var(--rx-theme-on-background), 0.55); font-size: var(--rx-font-size-ui-large); }
 
   &:hover { border-color: rgba(var(--rx-theme-secondary), 0.52); color: var(--rx-color-white); }
   &:focus-visible { outline: var(--rx-border-width-strong) solid var(--rx-color-primary); outline-offset: var(--rx-space-fine); }

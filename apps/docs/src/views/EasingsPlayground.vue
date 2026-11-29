@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vAuModel } from '../aurora/vAuModel';
 import { computed, onBeforeUnmount, ref, shallowRef } from 'vue';
 import { Animation, Easings, resolveEasing, type EasingName } from '@lib';
 import EasingCurve from '../components/EasingCurve.vue';
@@ -47,29 +48,29 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="playground-route playground-route--easings">
-<UiRow align="start">
-      <UiCol cols="12" md="7">
-        <UiCard variant="outlined" class="h-100">
-          <UiCardTitle class="d-flex align-center justify-space-between pa-4"><div><div class="text-overline text-primary">{{ copy.staticText.easingCurve }}</div><h2 class="text-h6 ma-0">{{ selected }}</h2></div><UiChip size="small" variant="tonal">{{ copy.staticText.tEasingT }}</UiChip></UiCardTitle>
-          <UiDivider />
-          <UiCardText class="pa-4 pa-md-5">
+<div class="rx-grid" style="align-items: start">
+      <div class="rx-col" style="--rx-col-span: 12; --rx-col-md: 7">
+        <div class="h-100"><au-card variant="outlined" padding="none">
+          <div class="rx-card__title d-flex align-center justify-space-between p-4"><div><div class="text-overline text-primary">{{ copy.staticText.easingCurve }}</div><h2 class="text-h6 m-0">{{ selected }}</h2></div><au-badge variant="soft" color="neutral" size="small" pill>{{ copy.staticText.tEasingT }}</au-badge></div>
+          <hr class="rx-divider" />
+          <div class="rx-card__body p-4 p-md-5">
             <div class="curve-wrap"><EasingCurve :easing="resolveEasing(selected)" :label="copy.staticText.easingCurveLabel.replace('{name}', selected)" :progress="progress" /></div>
-            <UiTable density="compact" class="mt-5"><thead><tr><th>{{ copy.staticText.timeT }}</th><th>{{ copy.staticText.output }}</th></tr></thead><tbody><tr v-for="sample in sampleValues" :key="sample.t"><td><code>{{ sample.t.toFixed(2) }}</code></td><td><code>{{ sample.value.toFixed(3) }}</code></td></tr></tbody></UiTable>
-          </UiCardText>
-        </UiCard>
-      </UiCol>
-      <UiCol cols="12" md="5">
-        <UiCard variant="outlined">
-          <UiCardTitle class="pa-4"><div><div class="text-overline text-primary">{{ copy.staticText.interpolation }}</div><h2 class="text-h6 ma-0">{{ copy.staticText.tryAnEasing }}</h2></div></UiCardTitle>
-          <UiDivider />
-          <UiCardText class="pa-4">
-            <UiSelect v-model="selected" :items="names" :label="copy.staticText.easingFunction" hide-details class="mb-6" @update:model-value="applyEasing" />
+            <div class="docs-table docs-table--compact mt-5"><table class="docs-table__table"><thead><tr><th>{{ copy.staticText.timeT }}</th><th>{{ copy.staticText.output }}</th></tr></thead><tbody><tr v-for="sample in sampleValues" :key="sample.t"><td><code>{{ sample.t.toFixed(2) }}</code></td><td><code>{{ sample.value.toFixed(3) }}</code></td></tr></tbody></table></div>
+          </div>
+        </au-card></div>
+      </div>
+      <div class="rx-col" style="--rx-col-span: 12; --rx-col-md: 5">
+        <au-card variant="outlined" padding="none">
+          <div class="rx-card__title p-4"><div><div class="text-overline text-primary">{{ copy.staticText.interpolation }}</div><h2 class="text-h6 m-0">{{ copy.staticText.tryAnEasing }}</h2></div></div>
+          <hr class="rx-divider" />
+          <div class="rx-card__body p-4">
+            <div class="mb-6"><au-select :label="copy.staticText.easingFunction" v-au-model.change="[selected, (next: unknown) => { selected = next as typeof selected; applyEasing(); }]"><option v-for="name in names" :key="name" :value="name">{{ name }}</option></au-select></div>
             <div class="easing-stage mb-5"><span class="track-start">0</span><span class="track-end">1</span><div class="easing-track"><div class="easing-runner" :style="runnerStyle"><span>{{ copy.staticText.rx }}</span></div></div></div>
-            <UiRow dense class="mb-5"><UiCol cols="4"><UiSheet rounded="lg" color="surface-variant" class="pa-3"><div class="text-overline text-medium-emphasis">{{ copy.staticText.time }}</div><div class="text-h6">{{ progress.toFixed(2) }}</div></UiSheet></UiCol><UiCol cols="4"><UiSheet rounded="lg" color="surface-variant" class="pa-3"><div class="text-overline text-medium-emphasis">{{ copy.staticText.value }}</div><div class="text-h6">{{ eased.toFixed(3) }}</div></UiSheet></UiCol><UiCol cols="4"><UiSheet rounded="lg" color="surface-variant" class="pa-3"><div class="text-overline text-medium-emphasis">{{ copy.staticText.state }}</div><div class="text-body-2 font-weight-bold text-truncate">{{ isRunning ? copy.staticText.running : (progress >= 1 ? copy.staticText.completed : copy.staticText.idle) }}</div></UiSheet></UiCol></UiRow>
-            <div class="d-flex flex-wrap ga-2"><UiButton @click="play" color="primary" variant="flat" prepend-icon="play">{{ copy.staticText.play }}</UiButton><UiButton @click="pause" variant="tonal" prepend-icon="pause">{{ copy.staticText.pause }}</UiButton><UiButton @click="stop" variant="tonal" prepend-icon="square">{{ copy.staticText.stop }}</UiButton><UiButton @click="restart" variant="tonal" prepend-icon="rotate-ccw">{{ copy.staticText.restart }}</UiButton></div>
-          </UiCardText>
-        </UiCard>
-      </UiCol>
-    </UiRow>
+            <div class="rx-grid rx-grid--dense mb-5"><div class="rx-col" style="--rx-col-span: 4"><div class="rx-sheet p-3"><div class="text-overline text-medium-emphasis">{{ copy.staticText.time }}</div><div class="text-h6">{{ progress.toFixed(2) }}</div></div></div><div class="rx-col" style="--rx-col-span: 4"><div class="rx-sheet p-3"><div class="text-overline text-medium-emphasis">{{ copy.staticText.value }}</div><div class="text-h6">{{ eased.toFixed(3) }}</div></div></div><div class="rx-col" style="--rx-col-span: 4"><div class="rx-sheet p-3"><div class="text-overline text-medium-emphasis">{{ copy.staticText.state }}</div><div class="text-body-2 font-weight-bold text-truncate">{{ isRunning ? copy.staticText.running : (progress >= 1 ? copy.staticText.completed : copy.staticText.idle) }}</div></div></div></div>
+            <div class="d-flex flex-wrap gap-2"><au-button variant="primary" @click="play"><au-icon icon="play" decorative /> {{ copy.staticText.play }}</au-button><au-button variant="secondary" @click="pause"><au-icon icon="pause" decorative /> {{ copy.staticText.pause }}</au-button><au-button variant="secondary" @click="stop"><au-icon icon="square" decorative /> {{ copy.staticText.stop }}</au-button><au-button variant="secondary" @click="restart"><au-icon icon="rotate-ccw" decorative /> {{ copy.staticText.restart }}</au-button></div>
+          </div>
+        </au-card>
+      </div>
+    </div>
   </div>
 </template>

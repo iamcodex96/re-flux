@@ -5,7 +5,7 @@
   .visual-lab__layout {
     align-items: flex-start;
 
-    > .ui-col:first-child {
+    > .rx-col:first-child {
       align-self: auto;
     }
   }
@@ -16,7 +16,7 @@
     max-height: none;
     overflow: visible;
 
-    .ui-list-item {
+    .rx-list__item {
       min-width: 0;
     }
   }

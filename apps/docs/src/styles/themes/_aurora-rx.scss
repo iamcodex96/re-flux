@@ -23,6 +23,12 @@
   --aurora-color-focus: rgb(var(--rx-theme-primary));
   --aurora-focus-ring-color: rgb(var(--rx-theme-primary));
 
+  // Aurora's generated spacing utilities read this scale; pointing it at the docs spacing tokens keeps every
+  // padding, margin and gap exactly where the docs' own utilities put it.
+  @for $step from 0 through 10 {
+    --aurora-spacing-scale-#{$step}: var(--rx-space-#{$step});
+  }
+
   // Aurora's dark theme paints a radial glow on the page; the docs draw their own backdrops.
   --aurora-effect-canvas: none;
 

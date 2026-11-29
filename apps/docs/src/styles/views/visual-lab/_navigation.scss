@@ -11,23 +11,23 @@
   scrollbar-gutter: stable;
   border-radius: var(--rx-radius-lg);
 
-  .ui-list-item {
+  .rx-list__item {
     min-height: 58px;
     margin-bottom: var(--rx-space-1);
-
-    &__title {
-      font-size: var(--rx-font-size-ui-large);
-      font-weight: var(--rx-font-weight-ui);
-    }
-
-    &__subtitle {
-      font-size: var(--rx-font-size-label);
-      line-height: var(--rx-line-height-normal);
-      opacity: var(--rx-opacity-subdued);
-    }
   }
 
-  .ui-list {
+  .rx-list__title {
+    font-size: var(--rx-font-size-ui-large);
+    font-weight: var(--rx-font-weight-ui);
+  }
+
+  .rx-list__subtitle {
+    font-size: var(--rx-font-size-label);
+    line-height: var(--rx-line-height-normal);
+    opacity: var(--rx-opacity-subdued);
+  }
+
+  .rx-list {
     @media (max-width: breakpoints.$rx-breakpoint-header-compact) {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));

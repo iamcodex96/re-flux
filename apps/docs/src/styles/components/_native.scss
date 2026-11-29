@@ -1,0 +1,220 @@
+@use '../abstracts/breakpoints' as breakpoints;
+
+// Native layout and structure classes that replace the `Ui*` primitives (DESIGN-A06). No component renders these:
+// the templates use plain elements, and Aurora supplies the interactive parts (button, badge, alert, card, select...).
+
+.rx-container {
+  width: calc(100% - 2 * var(--rx-page-gutter));
+  max-width: var(--rx-content-width);
+  min-width: 0;
+  margin-inline: auto;
+}
+
+// 12-column grid. `--rx-col-span` is the base span; md applies from the compact header breakpoint, lg from the
+// large one (the same behaviour the old `UiCol` had).
+.rx-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--rx-space-4);
+  min-width: 0;
+
+  &--dense { gap: var(--rx-space-3); }
+}
+
+.rx-col {
+  grid-column: span var(--rx-col-span, 12);
+  min-width: 0;
+
+  @media (min-width: breakpoints.$rx-breakpoint-header-compact) {
+    grid-column: span var(--rx-col-md, var(--rx-col-span, 12));
+  }
+
+  @media (min-width: breakpoints.$rx-breakpoint-lg) {
+    grid-column: span var(--rx-col-lg, var(--rx-col-md, var(--rx-col-span, 12)));
+  }
+}
+
+// Aurora cards wrap the content; the old card title/text/actions blocks are plain elements inside.
+au-card { min-width: 0; }
+.h-100 > au-card { display: block; height: 100%; }
+
+.rx-card__body {
+  min-width: 0;
+  padding: var(--rx-space-4);
+
+  p { max-width: 100%; overflow-wrap: anywhere; }
+
+  @media (max-width: breakpoints.$rx-breakpoint-mobile-max) {
+    padding: var(--rx-space-card-gap);
+  }
+}
+
+.rx-card__title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--rx-space-3);
+  overflow-wrap: anywhere;
+  font-size: var(--rx-font-size-md);
+  font-weight: var(--rx-font-weight-ui);
+  line-height: var(--rx-line-height-label);
+
+  > * { min-width: 0; }
+}
+
+.rx-card__subtitle {
+  display: block;
+  min-width: 0;
+  padding-top: var(--rx-space-fine);
+  color: var(--rx-color-text-muted);
+  font-size: var(--rx-font-size-sm);
+  line-height: var(--rx-line-height-normal);
+  overflow-wrap: anywhere;
+}
+
+.rx-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rx-space-2);
+  padding: var(--rx-space-4);
+}
+
+.rx-sheet {
+  min-width: 0;
+  border-radius: var(--rx-radius-lg);
+  background: rgb(var(--rx-theme-surface-variant));
+  color: rgb(var(--rx-theme-on-surface));
+}
+
+.rx-divider {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  height: 1px;
+  margin-block: var(--rx-space-1);
+  border: 0;
+  background: rgba(var(--rx-border-color), 0.42);
+}
+
+.rx-accordion {
+  border: var(--rx-border-width) solid var(--rx-color-border);
+  border-radius: var(--rx-radius-md);
+  overflow: clip;
+
+  &__item {
+    background: transparent;
+
+    & + & { border-top: var(--rx-border-width) solid var(--rx-color-border); }
+  }
+
+  &__title {
+    display: flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--rx-space-control-wide) var(--rx-space-content-compact);
+    color: rgb(var(--rx-theme-on-surface));
+    font-size: var(--rx-font-size-ui-compact);
+    font-weight: var(--rx-font-weight-ui);
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker { display: none; }
+
+    &::after {
+      content: '+';
+      color: rgb(var(--rx-theme-primary));
+      font-size: var(--rx-font-size-lg);
+    }
+  }
+
+  &__item[open] > &__title::after { content: '−'; }
+
+  &__content { padding: 0 var(--rx-space-content-compact) var(--rx-space-content-compact); }
+}
+
+// Native <progress>, styled with the same bar the old primitive drew.
+.rx-progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  appearance: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--rx-radius-pill);
+  background: rgba(var(--rx-theme-on-surface), 0.12);
+  color: rgb(var(--rx-theme-primary));
+
+  &::-webkit-progress-bar { background: transparent; }
+  &::-webkit-progress-value { border-radius: inherit; background: currentColor; transition: width 80ms linear; }
+  &::-moz-progress-bar { border-radius: inherit; background: currentColor; }
+}
+
+.rx-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    display: flex;
+    width: 100%;
+    min-height: 42px;
+    align-items: center;
+    gap: var(--rx-space-control-wide);
+    padding: var(--rx-space-control) var(--rx-space-3);
+    border-radius: var(--rx-radius-md);
+    color: rgb(var(--rx-theme-on-surface));
+    text-align: start;
+  }
+
+  &__title { display: block; font-size: var(--rx-font-size-ui); font-weight: var(--rx-font-weight-ui); line-height: var(--rx-line-height-ui); }
+}
+
+// Interim segmented control (AURORA-FRM-001 is not released): a group of pressed buttons.
+.rx-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--rx-space-1);
+  align-items: center;
+  padding: var(--rx-space-fine);
+  border: var(--rx-border-width) solid var(--rx-color-border);
+  border-radius: var(--rx-radius-md);
+}
+
+// Wrapper that makes an au-button fill its row (Aurora has no block mode).
+.rx-block-button { display: block; width: 100%; }
+.rx-block-button > au-button { display: flex; width: 100%; }
+
+// Native range input (AURORA-FRM-002 is not released): the same track the old slider primitive used.
+.rx-range {
+  width: 100%;
+  min-width: 0;
+  margin-block: var(--rx-space-1);
+
+  &__input {
+    display: block;
+    width: 100%;
+    height: 1.5rem;
+    margin: 0;
+    accent-color: rgb(var(--rx-theme-primary));
+    cursor: pointer;
+
+    &:disabled { opacity: var(--rx-disabled-opacity); cursor: not-allowed; }
+  }
+}
+
+.rx-list--nav { display: flex; flex-direction: column; gap: var(--rx-space-fine); }
+
+.rx-list__link {
+  text-decoration: none;
+  transition: background-color var(--rx-motion-duration-fast) ease, color var(--rx-motion-duration-fast) ease;
+
+  &:hover { background: rgba(var(--rx-theme-on-surface), 0.055); }
+
+  &.is-active { background: rgba(var(--rx-theme-primary), 0.12); color: rgb(var(--rx-theme-primary)); font-weight: var(--rx-font-weight-bold); }
+}
+
+.rx-list__item > au-icon { flex: 0 0 auto; font-size: var(--rx-font-size-lg); }
+.rx-list__content { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: var(--rx-space-fine); }
+.rx-list__subtitle { display: block; color: var(--rx-color-text-subtle); font-size: var(--rx-font-size-label); line-height: var(--rx-line-height-label); }

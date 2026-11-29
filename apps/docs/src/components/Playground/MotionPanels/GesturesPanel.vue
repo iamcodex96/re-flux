@@ -155,6 +155,12 @@ function bindDragStream(stage: HTMLElement, handle: HTMLButtonElement): void {
   });
 }
 
+function setGestureAxis(axis: 'both' | 'x' | 'y'): void {
+  if (gestureAxis.value === axis) return;
+  gestureAxis.value = axis;
+  resetGesture();
+}
+
 function resetGesture(): void {
   const stage = gestureStage.value;
   const handle = gestureHandle.value;
@@ -251,22 +257,20 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <UiCard variant="outlined" class="motion-playground-card">
-    <UiCardTitle class="pa-4">
+  <div class="motion-playground-card"><au-card variant="outlined" padding="none">
+    <div class="rx-card__title p-4">
       <div class="text-overline text-secondary">{{ copy.staticText.text04GESTUREPHYSICS }}</div>
-      <h2 class="text-h6 ma-0">{{ copy.staticText.dragInertiaSlideFollow }}</h2>
+      <h2 class="text-h6 m-0">{{ copy.staticText.dragInertiaSlideFollow }}</h2>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-0">{{ copy.staticText.dragTheHandleWithAMouseTouch163da4 }}</p>
-    </UiCardTitle>
-    <UiDivider />
-    <UiCardText class="pa-4 pa-md-5">
-      <div class="d-flex flex-wrap align-center ga-2 mb-3">
+    </div>
+    <hr class="rx-divider" />
+    <div class="rx-card__body p-4 p-md-5">
+      <div class="d-flex flex-wrap align-center gap-2 mb-3">
         <span class="text-body-2 font-weight-medium">{{ copy.staticText.dragAxis }}</span>
-        <UiButtonToggle v-model="gestureAxis" density="compact" color="primary" mandatory variant="outlined" :aria-label="copy.staticText.dragAxisLock" @update:model-value="resetGesture">
-          <UiButton value="both" size="small">{{ copy.staticText.both }}</UiButton>
-          <UiButton value="x" size="small">{{ copy.staticText.horizontal }}</UiButton>
-          <UiButton value="y" size="small">{{ copy.staticText.vertical }}</UiButton>
-        </UiButtonToggle>
-        <UiChip size="small" variant="tonal" color="secondary">{{ copy.staticText.pointerCaptureOn }}</UiChip>
+        <div class="rx-segmented" role="group" :aria-label="copy.staticText.dragAxisLock">
+          <au-button v-for="axis in (['both', 'x', 'y'] as const)" :key="axis" size="small" :variant="gestureAxis === axis ? 'primary' : 'ghost'" :aria-pressed="String(gestureAxis === axis)" @click="setGestureAxis(axis)">{{ axis === 'both' ? copy.staticText.both : axis === 'x' ? copy.staticText.horizontal : copy.staticText.vertical }}</au-button>
+        </div>
+        <au-badge variant="soft" color="secondary" size="small" pill>{{ copy.staticText.pointerCaptureOn }}</au-badge>
       </div>
       <div ref="gestureStage" class="gesture-stage mb-4" role="group" :aria-label="copy.staticText.interactiveDragAndSpringFollowStage">
         <div class="gesture-stage__follower" :style="{ left: `${followerX}px`, top: `${followerY}px` }" aria-hidden="true"></div>
@@ -281,23 +285,23 @@ onBeforeUnmount(() => {
         >{{ copy.staticText.dragMe }}</button>
         <div class="gesture-stage__follower-label" aria-hidden="true">{{ copy.staticText.solidDRAGINERTIAOUTLINESPRINGFOLLOW }}</div>
       </div>
-      <UiRow dense class="mb-4">
-        <UiCol cols="4"><MetricTile :label="copy.staticText.gesturePhase" :value="dragPhase" /></UiCol>
-        <UiCol cols="4"><MetricTile :label="copy.staticText.speed" :value="`${dragVelocity.toFixed(0)} px/s`" /></UiCol>
-        <UiCol cols="4"><MetricTile :label="copy.staticText.follower" :value="`${Math.round(followerX)}, ${Math.round(followerY)}`" /></UiCol>
-      </UiRow>
-      <div class="d-flex flex-wrap align-center ga-2 mb-4">
-        <UiChip size="small" variant="tonal" color="primary">{{ copy.staticText.pointerdownMoveUp }}</UiChip>
-        <UiChip size="small" variant="tonal" color="secondary">{{ copy.staticText.exponentialInertia }}</UiChip>
-        <UiChip size="small" variant="tonal">{{ copy.staticText.springFollower }}</UiChip>
-        <UiButton size="small" variant="tonal" prepend-icon="undo-2" @click="resetGesture">{{ copy.staticText.resetPositions }}</UiButton>
+      <div class="rx-grid rx-grid--dense mb-4">
+        <div class="rx-col" style="--rx-col-span: 4"><MetricTile :label="copy.staticText.gesturePhase" :value="dragPhase" /></div>
+        <div class="rx-col" style="--rx-col-span: 4"><MetricTile :label="copy.staticText.speed" :value="`${dragVelocity.toFixed(0)} px/s`" /></div>
+        <div class="rx-col" style="--rx-col-span: 4"><MetricTile :label="copy.staticText.follower" :value="`${Math.round(followerX)}, ${Math.round(followerY)}`" /></div>
       </div>
-      <UiExpansionPanels variant="accordion">
-        <UiExpansionPanel :title="copy.staticText.viewTheTypeScript">
-          <UiExpansionPanelText><pre class="motion-code"><code>{{ gestureCode }}</code></pre></UiExpansionPanelText>
-        </UiExpansionPanel>
-      </UiExpansionPanels>
-    </UiCardText>
-  </UiCard>
+      <div class="d-flex flex-wrap align-center gap-2 mb-4">
+        <au-badge variant="soft" color="primary" size="small" pill>{{ copy.staticText.pointerdownMoveUp }}</au-badge>
+        <au-badge variant="soft" color="secondary" size="small" pill>{{ copy.staticText.exponentialInertia }}</au-badge>
+        <au-badge variant="soft" color="neutral" size="small" pill>{{ copy.staticText.springFollower }}</au-badge>
+        <au-button variant="secondary" size="small" @click="resetGesture"><au-icon icon="undo-2" decorative /> {{ copy.staticText.resetPositions }}</au-button>
+      </div>
+      <div class="rx-accordion">
+        <details class="rx-accordion__item"><summary class="rx-accordion__title">{{ copy.staticText.viewTheTypeScript }}</summary><div class="rx-accordion__content">
+          <div class="rx-accordion__text"><pre class="motion-code"><code>{{ gestureCode }}</code></pre></div>
+        </div></details>
+      </div>
+    </div>
+  </au-card></div>
 
 </template>
