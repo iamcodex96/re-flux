@@ -79,6 +79,8 @@ Order: **A01, then A03 and A02, then A04, then A05, then A07.** A07 (Basics) has
 
 ### Stage 2. Foundations (proposal "Phase A")
 
+**In progress on branch `feat/redesign-stage-2` (2026-11-29).** Done: `DESIGN-002` (e2e and axe harness, `npm run check:docs-e2e`), `DESIGN-001` (real telemetry, idle-gated start per Q5, scroll cue button) and most of `DESIGN-003` (site motion source, `useMotionGate`, header Pause motion switch as `au-button aria-pressed`, no raw `requestAnimationFrame` outside the benchmark environment). Open: `DESIGN-003` AC-6 and AC-7 (`MotionStage`, `PlaybackControls`) and the `VisualLabFeaturedStage` FPS move (`bindCanvas` does not pass the frame tick), `DESIGN-004`, `DESIGN-005` and `DESIGN-A06`. Decisions recorded while building: Home's remaining micro-label contrast findings are a ratchet list in `scripts/data/docs-e2e-known-violations.json` (it can only shrink; the `--font-size-micro` floor of `DESIGN-004` AC-5 is what removes them); `matchMedia` for reduced motion is also read in `motion/pageMotion.ts` because the switch lives in the entry bundle and may not import rxjs.
+
 | Item | Title | Score | Depends on (revised) |
 |---|---|---|---|
 | DESIGN-002 | Docs e2e smoke plus axe harness, with the RAF-peak and single-coordinator checks | 28 | A01 (axe must see Aurora's open shadow roots) |
