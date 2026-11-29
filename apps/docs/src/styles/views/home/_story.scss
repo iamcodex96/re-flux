@@ -310,3 +310,22 @@
 @keyframes home-story-trace {
   to { stroke-dashoffset: -260; }
 }
+
+.home-story-step__principle {
+  max-width: 52ch;
+  margin-top: var(--rx-space-4);
+  padding-top: var(--rx-space-3);
+  border-top: var(--rx-border-width) solid rgba(var(--rx-theme-border-strong), 0.14);
+
+  h4 { margin: var(--rx-space-1) 0; color: var(--rx-color-text); font-size: var(--rx-font-size-ui-large); font-weight: var(--rx-font-weight-ui); }
+  p { margin: 0; color: var(--rx-color-text); font-size: var(--rx-font-size-label); line-height: var(--rx-line-height-relaxed); }
+}
+
+.home-story-step__principle-tag {
+  color: var(--rx-color-text) !important;
+  font-family: var(--rx-font-mono), monospace;
+  font-size: var(--rx-font-size-xs) !important;
+  letter-spacing: var(--rx-tracking-meta);
+}
+
+.home-story-step__poster { display: none; margin-top: var(--rx-space-4); }

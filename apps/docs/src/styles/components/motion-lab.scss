@@ -1,0 +1,107 @@
+@use '../abstracts/breakpoints' as breakpoints;
+
+// Motion Design Lab (DESIGN-010): the Curve and Spring tabs under /playground/easings.
+.motion-lab {
+  &__grid {
+    display: grid;
+    gap: var(--rx-space-5);
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: var(--rx-space-4);
+
+    @media (min-width: breakpoints.$rx-breakpoint-header-compact) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  &__editor,
+  &__previews { display: grid; align-content: start; gap: var(--rx-space-3); min-width: 0; }
+
+  &__plot,
+  &__pad {
+    width: 100%;
+    max-width: 26rem;
+    aspect-ratio: 1;
+    border: var(--rx-border-width) solid var(--rx-color-border);
+    border-radius: var(--rx-radius-md);
+    background: var(--rx-color-canvas-inset);
+    touch-action: none;
+  }
+
+  &__unit { fill: none; stroke: var(--rx-color-border); stroke-dasharray: 2 2; stroke-width: 0.4; }
+  &__arm { stroke: var(--rx-color-text-muted); stroke-width: 0.5; }
+  &__curve { fill: none; stroke: var(--rx-color-secondary); stroke-width: 1.2; }
+  &__preset { fill: none; stroke: var(--rx-color-secondary); stroke-width: 1.2; }
+
+  &__handle,
+  &__puck {
+    fill: var(--rx-color-primary);
+    stroke: var(--rx-color-text);
+    stroke-width: 0.6;
+    cursor: grab;
+
+    &:focus-visible { outline: none; stroke-width: 1.6; stroke: var(--rx-color-secondary); }
+  }
+
+  // The bands carry text labels below the pad; colour alone never says which region is which.
+  &__band--over { fill: rgba(var(--rx-theme-secondary), 0.1); }
+  &__band--under { fill: rgba(var(--rx-theme-primary), 0.1); }
+  &__critical { fill: none; stroke: var(--rx-color-text-muted); stroke-dasharray: 2 2; stroke-width: 0.8; vector-effect: non-scaling-stroke; }
+
+  &__regions {
+    display: flex;
+    justify-content: space-between;
+    max-width: 26rem;
+    color: var(--rx-color-text-muted);
+    font-size: var(--rx-font-size-label);
+  }
+
+  &__ranges,
+  &__field { display: grid; gap: var(--rx-space-1); }
+  &__ranges { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rx-space-2) var(--rx-space-3); }
+  &__field output { font-family: var(--rx-font-mono), monospace; margin-inline-start: var(--rx-space-2); }
+
+  &__preview {
+    display: grid;
+    gap: var(--rx-space-1);
+    padding: var(--rx-space-2) var(--rx-space-3);
+    border: var(--rx-border-width) solid var(--rx-color-border);
+    border-radius: var(--rx-radius-md);
+  }
+
+  &__label { color: var(--rx-color-text-muted); font-size: var(--rx-font-size-label); }
+  &__track { position: relative; height: 1.5rem; }
+
+  &__dot {
+    position: absolute;
+    top: 50%;
+    width: 1rem;
+    height: 1rem;
+    margin: -0.5rem 0 0 -0.5rem;
+    border-radius: 50%;
+    background: var(--rx-color-primary);
+
+    &--ghost { opacity: 0.35; }
+  }
+
+  &__svg { width: 100%; height: 2.5rem; }
+  &__path-ghost { fill: none; stroke: var(--rx-color-border); stroke-width: 2; }
+  &__path { fill: none; stroke: var(--rx-color-secondary); stroke-width: 2; stroke-linecap: round; }
+  &__canvas { width: 100%; height: 2.5rem; color: var(--rx-color-primary); }
+  &__response { width: 100%; height: 5rem; color: var(--rx-color-secondary); border: var(--rx-border-width) solid var(--rx-color-border); border-radius: var(--rx-radius-md); }
+
+  &__subtitle { margin: var(--rx-space-2) 0 0; font-size: var(--rx-font-size-ui-large); font-weight: var(--rx-font-weight-ui); }
+  &__hint,
+  &__note { margin: 0; color: var(--rx-color-text-muted); font-size: var(--rx-font-size-label); }
+  &__ratio { margin: 0; font-family: var(--rx-font-mono), monospace; }
+
+  &__export {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rx-space-2);
+    min-width: 0;
+
+    code { min-width: 0; overflow-wrap: anywhere; font-size: var(--rx-font-size-label); }
+  }
+}

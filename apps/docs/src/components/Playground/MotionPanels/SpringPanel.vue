@@ -5,6 +5,10 @@ import { projectInertiaTarget, RetargetableMotion, type AnimationState } from '@
 import LabeledSlider from '../../LabeledSlider.vue';
 import MetricTile from '../../MetricTile.vue';
 import EventLog from '../../EventLog.vue';
+import CodeBlock, { type ScrubParam } from '../../CodeBlock.vue';
+import { useMotionSource } from '../../../motion/useMotionSource';
+
+useMotionSource({ primitive: 'RetargetableMotion', label: 'Spring physics playground' });
 
 
 const appStore = useAppStore();
@@ -54,11 +58,26 @@ function projectRelease(): void {
 const motionStateLabel = computed(() => ({ idle: copy.value.staticText.idle, running: copy.value.staticText.running, paused: copy.value.staticText.pausedState, completed: copy.value.staticText.completed, stopped: copy.value.staticText.stopped }[motionState.value] ?? motionState.value));
 const springCode = `import { RetargetableMotion, projectInertiaTarget } from '@re-code/flux';
 
-const motion = new RetargetableMotion({ initialValue: 36, stiffness: 260, damping: 30 });
+const motion = new RetargetableMotion({ initialValue: 36, stiffness: {{stiffness}}, damping: {{damping}} });
 motion.value$.subscribe(render);
 motion.to(250);
 motion.to(100); // Retarget without resetting velocity.
 const endpoint = projectInertiaTarget(position, velocity, 6, { min: 0, max: 300 });`;
+const springParams = computed<Record<string, ScrubParam>>(() => ({
+  stiffness: { value: stiffness.value, initial: 260, min: 60, max: 500, step: 1, label: 'stiffness' },
+  damping: { value: damping.value, initial: 30, min: 5, max: 60, step: 1, label: 'damping' },
+}));
+/** Scrubbing a number in the snippet moves the same sliders and retargets the running spring in flight. */
+function scrubSpring(name: string, value: number): void {
+  if (name === 'stiffness') stiffness.value = value;
+  else damping.value = value;
+  applySpringSettings();
+}
+function resetSpring(): void {
+  stiffness.value = 260;
+  damping.value = 30;
+  applySpringSettings();
+}
 onBeforeUnmount(() => motion.value.dispose());
 </script>
 
@@ -116,7 +135,7 @@ onBeforeUnmount(() => motion.value.dispose());
         <div class="rx-col" style="--rx-col-span: 4"><MetricTile :label="copy.staticText.velocity" :value="motionVelocity.toFixed(2)" /></div>
         <div class="rx-col" style="--rx-col-span: 4"><MetricTile :label="copy.staticText.state" :value="motionStateLabel" /></div>
       </div>
-      <pre class="motion-code"><code>{{ springCode }}</code></pre>
+      <CodeBlock :template="springCode" :params="springParams" :label="copy.staticText.springStiffness" @change="scrubSpring" @reset="resetSpring" />
     </div>
   </au-card></div>
 <EventLog class="mt-5" :eyebrow="copy.staticText.retargeting" :title="copy.staticText.motionEventLog" :entries="motionLogs" :empty-message="copy.staticText.retargetingAndSpringCompletionEventsWillAppearHere" @clear="motionLogs = []" />

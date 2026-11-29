@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute } from 'vue-router';
 import { useAppStore } from './stores/app';
+import TelemetryDockToggle from './components/TelemetryDockToggle.vue';
 import { osPrefersReducedMotion, readMotionOverride, setMotionOverride } from './motion/pageMotion';
 
 const route = useRoute();
@@ -83,6 +84,7 @@ watch(() => route.fullPath, async () => {
         </nav>
 
         <div class="site-header__actions">
+          <TelemetryDockToggle />
           <span class="site-motion-switch">
             <au-button
               variant="ghost"

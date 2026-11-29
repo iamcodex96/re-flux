@@ -106,9 +106,6 @@
   .landing-lab-preview { height: 12rem; min-height: 12rem; }
 
   .home-code-motion-wrap { width: calc(100% - var(--rx-page-gutter) * 2); }
-  .home-principles { padding-block: var(--rx-space-18); }
-  .home-principles__grid { gap: var(--rx-space-control); }
-  .home-principle-card { min-height: 12.3rem; padding: var(--rx-space-4); }
   .home-closing { min-height: 30rem; }
 }
 
@@ -139,9 +136,6 @@
   .home-story-step__code { padding: var(--rx-space-control); code { font-size: var(--rx-font-size-micro); } }
   .home-lab__inner { width: calc(100% - 2rem); }
   .home-section-heading h2 { font-size: clamp(2.25rem, 9.8vw, 3.2rem); }
-  .home-principles { width: calc(100% - 2rem); }
-  .home-principles__grid { grid-template-columns: minmax(0, 1fr); }
-  .home-principle-card { min-height: 10.5rem; }
   .home-closing__copy { width: calc(100% - 2rem); }
   .home-closing__copy h2 { font-size: clamp(2.8rem, 12vw, 4.2rem); }
   .home-closing__actions { align-items: center; flex-direction: column; gap: var(--rx-space-4); }
@@ -158,4 +152,19 @@
 
   .home-story-visual-sticky { position: relative; top: auto; }
   .home-story-step { min-height: 0; opacity: 1; }
+}
+
+// Chapter posters (DESIGN-008): the principle illustration is the inline stage wherever the stage is not pinned.
+@media (max-width: breakpoints.$rx-breakpoint-compact) {
+  .home-story-step__poster { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-story-step__poster { display: block; }
+}
+
+:root[data-rx-motion='reduce'] {
+  .home-story-visual-sticky { position: relative; top: auto; }
+  .home-story-step { min-height: 0; opacity: 1; }
+  .home-story-step__poster { display: block; }
 }

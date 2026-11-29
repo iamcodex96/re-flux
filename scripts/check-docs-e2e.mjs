@@ -283,6 +283,302 @@ async function checkPauseMotion(browser, origin) {
   return problems;
 }
 
+/** DESIGN-010: the Motion Design Lab: linear() export, keyboard-operable pad and bezier handles, static previews. */
+async function checkMotionLab(browser, origin) {
+  const problems = [];
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/#/playground/easings`, { waitUntil: 'load' });
+    await page.locator('au-tab[value="curve"][selected], au-tab[value="curve"]').first().waitFor({ state: 'visible' });
+    await page.waitForTimeout(800);
+
+    const handle = page.locator('.motion-lab__handle').first();
+    const exported = async () => (await page.locator('[data-export="bezier"]').textContent()) ?? '';
+    const x1 = async () => Number(/cubicBezier\(([-\d.]+),/.exec(await exported())?.[1]);
+    const beforeX = await x1();
+    await handle.focus();
+    await page.keyboard.press('ArrowRight');
+    const afterX = await x1();
+    if (Math.abs(afterX - beforeX - 0.01) > 0.0001)
+      problems.push(`x1 moved from ${beforeX} to ${afterX}, expected +0.01`);
+
+    await page.locator('au-tab[value="spring"]').click();
+    await page.locator('[data-export="linear"]').waitFor({ state: 'visible' });
+    const linear = (await page.locator('[data-export="linear"]').textContent()) ?? '';
+    const supported = await page.evaluate((value) => CSS.supports('transition-timing-function', value), linear);
+    if (!supported) problems.push('the exported linear() easing does not parse');
+    const stops = linear.slice('linear('.length, -1).split(', ');
+    if (stops.length > 40 || stops.at(-1) !== '1')
+      problems.push(`linear() has ${stops.length} stops ending at ${stops.at(-1)}`);
+
+    const ratioBefore = await page.locator('[data-spring-ratio]').textContent();
+    const puckBefore = await page.locator('.motion-lab__puck').getAttribute('cx');
+    await page.locator('input[type="range"][min="60"]').focus();
+    for (let index = 0; index < 20; index += 1) await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(150);
+    const ratioAfter = await page.locator('[data-spring-ratio]').textContent();
+    const puckAfter = await page.locator('.motion-lab__puck').getAttribute('cx');
+    if (ratioBefore === ratioAfter) problems.push('the damping ratio text did not update with the stiffness range');
+    if (puckBefore === puckAfter) problems.push('the puck did not move with the stiffness range');
+  } finally {
+    await context.close();
+  }
+
+  const quiet = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  const quietPage = await quiet.newPage();
+  await quietPage.addInitScript({ content: RAF_COUNTER });
+  try {
+    await quietPage.goto(`${origin}/#/playground/easings`, { waitUntil: 'load' });
+    await quietPage.waitForTimeout(1500);
+    const before = await quietPage.evaluate(() => window.__rafState.total);
+    await quietPage.locator('au-tab-panel:visible au-button').first().click();
+    await quietPage.waitForTimeout(700);
+    const frames = await quietPage.evaluate((total) => window.__rafState.total - total, before);
+    if (frames > 1) problems.push(`${frames} frames were requested by the lab previews under reduced motion`);
+    const ghost = await quietPage.locator('.motion-lab__dot--ghost').count();
+    const note = await quietPage.locator('.motion-lab__note').count();
+    if (ghost < 1 || note < 1) problems.push('reduced motion should show the static start and end poses with a note');
+  } finally {
+    await quiet.close();
+  }
+  return problems;
+}
+
+/** DESIGN-009: the spring snippet's numbers are spinbuttons that retarget the live spring, and Copy keeps the values. */
+async function checkScrubbableCode(browser, origin) {
+  const problems = [];
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    reducedMotion: 'no-preference',
+    permissions: ['clipboard-read', 'clipboard-write'],
+  });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/#/`, { waitUntil: 'load' });
+    await page.waitForTimeout(500);
+    await page.evaluate(() => window.scrollTo(0, 1));
+    const stiffness = page.getByRole('spinbutton', { name: 'stiffness' }).first();
+    await stiffness.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1500);
+    const before = Number(await stiffness.getAttribute('aria-valuenow'));
+    await stiffness.focus();
+    const leftBefore = await page.evaluate(() =>
+      Number.parseFloat(document.querySelector('[data-motion-target]').style.left),
+    );
+    for (let index = 0; index < 10; index += 1) await page.keyboard.press('Shift+ArrowUp');
+    const after = Number(await stiffness.getAttribute('aria-valuenow'));
+    if (after - before !== 100) problems.push(`stiffness moved by ${after - before}, expected 100`);
+    const leftAfter = await page.evaluate(() =>
+      Number.parseFloat(document.querySelector('[data-motion-target]').style.left),
+    );
+    if (Math.abs(leftAfter - leftBefore) > 40)
+      problems.push(`the preview jumped from ${leftBefore}% to ${leftAfter}% on a retarget`);
+    const target = await page.locator('.landing-code-motion__stage-label--left b').textContent();
+    if (!/^\d\.\d\d$/.test(target?.trim() ?? '')) problems.push(`the target readout reads "${target}"`);
+
+    await page.locator('.landing-code-motion__code .copy-button au-button').click();
+    await page.waitForTimeout(300);
+    const clipboard = await page.evaluate(() => navigator.clipboard.readText());
+    if (!clipboard.includes(`stiffness: ${after}`))
+      problems.push('the copied snippet does not contain the scrubbed stiffness');
+    if (clipboard.includes('{{')) problems.push('the copied snippet still contains template placeholders');
+  } finally {
+    await context.close();
+  }
+  return problems;
+}
+
+/** DESIGN-006: the Telemetry Dock lists live sources, closes on Escape, reads Idle when paused, and fits at 320px. */
+async function checkTelemetryDock(browser, origin) {
+  const problems = [];
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' });
+  const page = await context.newPage();
+  await page.addInitScript({ content: RAF_COUNTER });
+  try {
+    await page.goto(`${origin}/#/visuals`, { waitUntil: 'load' });
+    await page.waitForTimeout(1500);
+    const toggle = page.locator('[data-telemetry-toggle]');
+    await toggle.click();
+    await page.locator('[data-telemetry-sources]').waitFor({ state: 'visible' });
+    const primitives = await page.locator('[data-telemetry-sources] code').allTextContents();
+    if (!primitives.includes('RetargetableMotion'))
+      problems.push(`dock sources do not include RetargetableMotion (${JSON.stringify(primitives)})`);
+
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    const visible = await page.locator('[data-telemetry-sources]').isVisible();
+    if (visible) problems.push('Escape did not close the dock');
+    const focused = await page.evaluate(() => document.activeElement?.closest('.telemetry-dock-toggle') !== null);
+    if (!focused) problems.push('focus did not return to the dock toggle');
+
+    await toggle.click();
+    await page.locator('[data-telemetry-sources]').waitFor({ state: 'visible' });
+    await page.getByRole('button', { name: 'Pause motion' }).click();
+    await page.waitForTimeout(1200);
+    const clock = (await page.locator('[data-telemetry-clock]').textContent())?.trim();
+    if (clock !== 'Idle') problems.push(`the dock clock reads "${clock}" with every scene paused, expected Idle`);
+    const mark = await page.evaluate(() => window.__rafState.total);
+    await page.waitForTimeout(1000);
+    const frames = await page.evaluate((total) => window.__rafState.total - total, mark);
+    if (frames > 1) problems.push(`${frames} frames were requested in a second with the dock open and motion paused`);
+  } finally {
+    await context.close();
+  }
+
+  const narrow = await browser.newContext({ viewport: { width: 320, height: 700 }, reducedMotion: 'no-preference' });
+  const narrowPage = await narrow.newPage();
+  try {
+    await narrowPage.goto(`${origin}/#/visuals`, { waitUntil: 'load' });
+    await narrowPage.waitForTimeout(1000);
+    await narrowPage.locator('[data-telemetry-toggle]').click();
+    await narrowPage.locator('[data-telemetry-sources]').waitFor({ state: 'visible' });
+    const overflow = await narrowPage.evaluate(() => document.documentElement.scrollWidth - 320);
+    if (overflow > 0) problems.push(`the open dock overflows the page by ${overflow}px at 320px`);
+  } finally {
+    await narrow.close();
+  }
+  return problems;
+}
+
+/** DESIGN-008: the page is the timeline: rail progress follows scroll, chapters are reachable without hashes, posters replace pinning. */
+async function checkHomeStory(browser, origin) {
+  const problems = [];
+  const runwaySelector = '.home-story-runway';
+  const open = async (viewport, reducedMotion) => {
+    const context = await browser.newContext({ viewport, reducedMotion });
+    const page = await context.newPage();
+    await page.goto(`${origin}/#/`, { waitUntil: 'load' });
+    await page.locator(runwaySelector).waitFor({ state: 'attached' });
+    return { context, page };
+  };
+
+  let session = await open({ width: 1280, height: 800 }, 'no-preference');
+  try {
+    const { page } = session;
+    const sections = await page.evaluate(() => document.querySelectorAll('.home-page > section').length);
+    if (sections > 5) problems.push(`Home renders ${sections} top-level sections, at most 5 expected`);
+    await page.evaluate(() => {
+      const runway = document.querySelector('.home-story-runway');
+      const top = runway.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo(0, top - 1);
+      window.scrollTo(0, top + (runway.offsetHeight - window.innerHeight) * 0.5);
+    });
+    await page.waitForTimeout(1200);
+    const value = await page.locator('.chapter-rail__progress').evaluate((element) => element.value);
+    if (value < 45 || value > 55) problems.push(`rail progress is ${value}% at 50% of the runway`);
+    const current = await page
+      .locator('.chapter-rail au-button[aria-current="step"]')
+      .evaluateAll((nodes) =>
+        nodes.map((node) =>
+          node.closest('li')?.previousElementSibling ? [...node.closest('ol').children].indexOf(node.closest('li')) : 0,
+        ),
+      );
+    if (!current.some((index) => index === 1 || index === 2))
+      problems.push(`chapter 02 or 03 should be current at 50%, got ${JSON.stringify(current)}`);
+    const hashBefore = await page.evaluate(() => location.hash);
+    await page.locator('.chapter-rail li:nth-child(4) au-button').click();
+    await page.waitForTimeout(1800);
+    const hashAfter = await page.evaluate(() => location.hash);
+    if (hashAfter !== hashBefore)
+      problems.push(`activating a chapter changed the hash (${hashBefore} to ${hashAfter})`);
+    const inView = await page.evaluate(() => {
+      const heading = document.querySelectorAll('.home-story-step h3')[3];
+      const box = heading.getBoundingClientRect();
+      return box.top >= 0 && box.bottom <= window.innerHeight;
+    });
+    if (!inView) problems.push("chapter 04's heading is not in the viewport after activating it");
+  } finally {
+    await session.context.close();
+  }
+
+  session = await open({ width: 1280, height: 800 }, 'reduce');
+  try {
+    const { page } = session;
+    const sticky = await page.evaluate(
+      () =>
+        [...document.querySelectorAll('.home-story-runway *')].filter(
+          (node) => getComputedStyle(node).position === 'sticky',
+        ).length,
+    );
+    if (sticky > 0) problems.push(`${sticky} runway element(s) are sticky under reduced motion`);
+    const posters = await page.evaluate(
+      () =>
+        [...document.querySelectorAll('.home-story-step__poster')].filter(
+          (node) => getComputedStyle(node).display !== 'none',
+        ).length,
+    );
+    if (posters !== 4) problems.push(`expected 4 visible chapter posters under reduced motion, found ${posters}`);
+  } finally {
+    await session.context.close();
+  }
+
+  session = await open({ width: 375, height: 800 }, 'no-preference');
+  try {
+    const { page } = session;
+    const posters = await page.evaluate(
+      () =>
+        [...document.querySelectorAll('.home-story-step__poster')].filter(
+          (node) => getComputedStyle(node).display !== 'none',
+        ).length,
+    );
+    if (posters !== 4) problems.push(`expected 4 inline chapter stages at 375px, found ${posters}`);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if (overflow > 0) problems.push(`Home overflows horizontally by ${overflow}px at 375px`);
+  } finally {
+    await session.context.close();
+  }
+  return problems;
+}
+
+/** DESIGN-007: the workbench starts in the first viewport, the switcher steps without wrapping, and the disclosure is keyboard reachable. */
+async function checkPlaygroundSwitcher(browser, origin) {
+  const problems = [];
+  const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/#/playground/spring`, { waitUntil: 'load' });
+    await page.locator('.playground-workspace').waitFor({ state: 'visible' });
+    const top = await page.evaluate(() => document.querySelector('.playground-workspace').getBoundingClientRect().top);
+    const height = await page.evaluate(() => window.innerHeight);
+    if (!(top < height))
+      problems.push(`the workbench starts at ${Math.round(top)}px, below the first viewport (${height}px)`);
+
+    await page.getByRole('link', { name: /^Next module/ }).click();
+    await page.waitForFunction(() => location.hash === '#/playground/frames');
+    await page.goto(`${origin}/#/playground/api`, { waitUntil: 'load' });
+    await page.locator('.playground-switcher').waitFor({ state: 'visible' });
+    await page.waitForFunction(
+      () => document.querySelector('.playground-switcher__position strong')?.textContent === '12',
+    );
+    const nextLinks = await page.getByRole('link', { name: /^Next module/ }).count();
+    const nextDisabled = await page.locator('.playground-switcher__step.is-disabled').count();
+    if (nextLinks !== 0 || nextDisabled !== 1) problems.push('"next" must be disabled on the last module (no wrap)');
+
+    const summary = page.locator('.playground-switcher__menu > summary');
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    const open = await page.locator('.playground-switcher__menu').evaluate((element) => element.open);
+    if (!open) problems.push('the module disclosure did not open from the keyboard');
+    const links = page.locator('.playground-switcher__panel a.playground-module-link');
+    if ((await links.count()) !== 12)
+      problems.push(`expected 12 module links in the disclosure, found ${await links.count()}`);
+    const current = await page.locator('.playground-switcher__panel a[aria-current="page"]').count();
+    if (current !== 1) problems.push(`expected one aria-current link in the disclosure, found ${current}`);
+    const reachable = await page.evaluate(() => {
+      const panel = document.querySelector('.playground-switcher__panel');
+      return [...panel.querySelectorAll('a')].every((a) => a.tabIndex >= 0);
+    });
+    if (!reachable) problems.push('a module link in the disclosure is not focusable');
+    await page.keyboard.press('Escape');
+    const closed = await page.locator('.playground-switcher__menu').evaluate((element) => !element.open);
+    if (!closed) problems.push('Escape did not close the module disclosure');
+  } finally {
+    await context.close();
+  }
+  return problems;
+}
+
 /** DESIGN-005: the quality governor lowers detail under CPU throttling, announces it, and "Still image" sticks. */
 async function checkQuality(browser, origin) {
   const problems = [];
@@ -369,6 +665,78 @@ try {
       if (readFileSync(path.join(distDirectory, href[1]), 'utf8').includes('object unsubscribed')) {
         failures.push(`rxjs entered the entry bundle (${href[1]}) through the motion switch`);
       }
+    }
+  }
+  if (!selfTest && !updateKnown) {
+    const labProblems = await checkMotionLab(browser, server.origin);
+    process.stdout.write(`${labProblems.length === 0 ? '✓' : '✗'} motion design lab\n`);
+    for (const problem of labProblems) {
+      process.stdout.write(`    ${problem}\n`);
+      failures.push(`motion lab: ${problem}`);
+    }
+    const labChunks = readdirSync(path.join(distDirectory, 'assets')).filter((file) =>
+      /^EasingsPlayground-.*\.js$/.test(file),
+    );
+    if (labChunks.length !== 1) failures.push(`expected one EasingsPlayground chunk, found ${labChunks.length}`);
+    for (const chunk of labChunks) {
+      const size = gzipSync(readFileSync(path.join(distDirectory, 'assets', chunk))).length;
+      process.stdout.write(`motion lab chunk ${chunk}: ${size} B gzip\n`);
+      if (size > 10240) failures.push(`the lab route chunk is ${size} B gzip, over the 10 KB budget`);
+    }
+  }
+  if (!selfTest && !updateKnown) {
+    const scrubProblems = await checkScrubbableCode(browser, server.origin);
+    process.stdout.write(`${scrubProblems.length === 0 ? '✓' : '✗'} scrubbable code blocks\n`);
+    for (const problem of scrubProblems) {
+      process.stdout.write(`    ${problem}\n`);
+      failures.push(`scrubbable code: ${problem}`);
+    }
+  }
+  if (!selfTest && !updateKnown) {
+    const codeChunks = readdirSync(path.join(distDirectory, 'assets')).filter((file) =>
+      /^CodeBlock-.*\.js$/.test(file),
+    );
+    if (codeChunks.length !== 1) failures.push(`expected one CodeBlock chunk, found ${codeChunks.length}`);
+    for (const chunk of codeChunks) {
+      const size = gzipSync(readFileSync(path.join(distDirectory, 'assets', chunk))).length;
+      process.stdout.write(`code block chunk ${chunk}: ${size} B gzip\n`);
+      if (size > 5120) failures.push(`the CodeBlock chunk is ${size} B gzip, over the 5 KB budget`);
+    }
+  }
+  if (!selfTest && !updateKnown) {
+    const dockProblems = await checkTelemetryDock(browser, server.origin);
+    process.stdout.write(`${dockProblems.length === 0 ? '✓' : '✗'} telemetry dock\n`);
+    for (const problem of dockProblems) {
+      process.stdout.write(`    ${problem}\n`);
+      failures.push(`telemetry dock: ${problem}`);
+    }
+    const assets = readdirSync(path.join(distDirectory, 'assets'));
+    const dockChunks = assets.filter((file) => /^TelemetryDock-.*\.js$/.test(file));
+    if (dockChunks.length !== 1) failures.push(`expected one TelemetryDock chunk, found ${dockChunks.length}`);
+    for (const chunk of dockChunks) {
+      const size = gzipSync(readFileSync(path.join(distDirectory, 'assets', chunk))).length;
+      process.stdout.write(`telemetry dock chunk ${chunk}: ${size} B gzip\n`);
+      if (size > 8192) failures.push(`the dock chunk is ${size} B gzip, over the 8 KB budget`);
+      if (readFileSync(path.join(distDirectory, 'index.html'), 'utf8').includes(chunk))
+        failures.push('the dock chunk is referenced from index.html');
+    }
+  }
+  if (!selfTest && !updateKnown) {
+    const storyProblems = await checkHomeStory(browser, server.origin);
+    process.stdout.write(`${storyProblems.length === 0 ? '✓' : '✗'} home story timeline, chapter rail and posters\n`);
+    for (const problem of storyProblems) {
+      process.stdout.write(`    ${problem}\n`);
+      failures.push(`home story: ${problem}`);
+    }
+  }
+  if (!selfTest && !updateKnown) {
+    const switcherProblems = await checkPlaygroundSwitcher(browser, server.origin);
+    process.stdout.write(
+      `${switcherProblems.length === 0 ? '✓' : '✗'} playground module switcher and workbench-first layout\n`,
+    );
+    for (const problem of switcherProblems) {
+      process.stdout.write(`    ${problem}\n`);
+      failures.push(`playground switcher: ${problem}`);
     }
   }
   if (!selfTest && !updateKnown) {

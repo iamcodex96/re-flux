@@ -7,6 +7,9 @@ import type { TimelineOffset } from '@lib';
 import MetricTile from '../components/MetricTile.vue';
 import EventLog from '../components/EventLog.vue';
 import { useAppStore } from '../stores/app';
+import { useMotionSource } from '../motion/useMotionSource';
+
+useMotionSource({ primitive: 'Timeline', label: 'Timeline playground' });
 
 const appStore = useAppStore();
 const copy = computed(() => appStore.app.view.timelinePlayground);

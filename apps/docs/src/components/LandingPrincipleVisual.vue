@@ -14,7 +14,9 @@ const props = withDefaults(defineProps<{
   kind: LandingPrincipleVisualKind;
   title: string;
   motionEnabled?: boolean;
-}>(), { motionEnabled: true });
+  /** Play one pass instead of looping (the chapter posters on narrow screens). */
+  once?: boolean;
+}>(), { motionEnabled: true, once: false });
 
 const root = ref<HTMLElement | null>(null);
 const progress = ref(0);
@@ -38,8 +40,8 @@ function initializeTween(): void {
     to: 1,
     duration: 2100,
     easing: 'easeInOutCubic',
-    repeat: Infinity,
-    yoyo: true,
+    repeat: props.once ? 0 : Infinity,
+    yoyo: !props.once,
   });
   valueSubscription = tween.value$.subscribe((value) => { progress.value = value; });
 }

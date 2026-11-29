@@ -11,6 +11,9 @@ import { bindCanvas, resizeCanvas } from '@lib/canvas';
 import QualityChip from '../QualityChip.vue';
 import { useQuality } from '../../motion/useQuality';
 import type { VisualLabStageConfig, VisualLabTelemetry } from './visualLabTypes';
+import { useMotionSource } from '../../motion/useMotionSource';
+
+useMotionSource({ primitive: 'RetargetableMotion', label: 'Pointer spring (featured stage)' });
 
 
 const appStore = useAppStore();

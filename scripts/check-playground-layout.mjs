@@ -7,6 +7,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFile(resolve(root, path), 'utf8');
 
 const layout = await read('apps/docs/src/components/Playground/PlaygroundLayout.vue');
+const moduleList = await read('apps/docs/src/components/Playground/PlaygroundModuleList.vue');
 const shellStyles = await read('apps/docs/src/styles/components/playground-layout.scss');
 const playgroundStyles = await read('apps/docs/src/styles/views/playgrounds/_layout.scss');
 const playgroundIndex = await read('apps/docs/src/styles/views/_playgrounds.scss');
@@ -15,15 +16,15 @@ const locale = JSON.parse(await read('apps/docs/src/locales/en.json'));
 assert.ok(layout.includes('playground-hero'), 'Playground needs a prominent, localized page hero.');
 assert.ok(
   layout.includes('playground-directory'),
-  'Playground needs an integrated module directory above the workbench.',
+  'Playground needs an integrated module directory (below the workbench since DESIGN-007).',
 );
 assert.ok(
-  layout.includes('playground-module-link'),
+  moduleList.includes('playground-module-link'),
   'Playground module links must use the redesigned tab-card treatment.',
 );
 assert.ok(layout.includes('playground-workspace'), 'Playground needs a clear workbench boundary.');
 assert.ok(
-  layout.includes(':aria-current="route.name === item.name ? \'page\' : undefined"'),
+  moduleList.includes(':aria-current="currentName === item.name ? \'page\' : undefined"'),
   'RouterLink aria-current must use undefined when inactive so Vue Router props pass vue-tsc.',
 );
 assert.ok(layout.includes('activePage.description'), 'The current module description must remain visible.');
@@ -100,6 +101,27 @@ for (const [file, className] of [
   assert.ok(
     !source.includes('<UiContainer'),
     `${file}: nested page container causes duplicated gutters and vertical spacing.`,
+  );
+}
+
+// DESIGN-007: workbench first, compact switcher, module index below the workbench.
+const layoutSource = await read('apps/docs/src/components/Playground/PlaygroundLayout.vue');
+assert.ok(
+  layoutSource.includes('class="playground-switcher"'),
+  'The playground layout needs the compact module switcher.',
+);
+assert.ok(
+  layoutSource.includes('<details ref="switcherMenu" class="playground-switcher__menu">'),
+  'The "All modules" control must be a native disclosure.',
+);
+assert.ok(
+  layoutSource.indexOf('class="playground-workspace"') < layoutSource.indexOf('class="playground-directory"'),
+  'The module index must come after the workbench.',
+);
+for (const key of ['moduleSwitcher', 'previousModule', 'nextModule', 'allModules']) {
+  assert.ok(
+    typeof locale.app.view.playgroundLayout.staticText[key] === 'string',
+    `Missing localized switcher copy: ${key}`,
   );
 }
 

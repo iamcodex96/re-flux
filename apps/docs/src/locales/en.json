@@ -2236,6 +2236,8 @@
           "outputRender": "OUTPUT: render()",
           "springTarget": "SPRING TARGET",
           "springTargetPosition": "Spring target position",
+          "storyChapters": "Story chapters",
+          "storyProgress": "Story progress",
           "scrollProgress": "@ref:app.view.common.labels.scrollProgressUpper",
           "inspect": "Inspect",
           "makeYourInterfaces": "Make your interfaces",
@@ -2504,6 +2506,39 @@
           "calibrationDescription": "({medianInterval} median interval; {samples} calibration samples). This estimates callback cadence, not the display's physical refresh mode.",
           "intervalThreshold": "@ref:app.view.common.texts.intervalsThreshold"
         }
+      },
+      "motionLab": {
+        "label": "Motion design lab",
+        "play": "@ref:app.view.common.actions.play",
+        "curveTab": "Curve",
+        "springTab": "Spring",
+        "preset": "@ref:app.view.common.terms.easing",
+        "custom": "Custom bezier",
+        "handleOne": "Control point 1",
+        "handleTwo": "Control point 2",
+        "handleValue": "x {x}, y {y}",
+        "previewDom": "@ref:app.view.common.terms.dom",
+        "previewSvg": "SVG path",
+        "previewCanvas": "@ref:app.view.common.terms.canvas2D",
+        "staticPoses": "Reduced motion is on: the previews show the start and end poses.",
+        "exportTitle": "Copy as code",
+        "copyBezier": "cubicBezier(...)",
+        "cssBezier": "CSS cubic-bezier()",
+        "stiffness": "Stiffness",
+        "damping": "Damping",
+        "padLabel": "Stiffness and damping pad",
+        "padHint": "Arrow keys move the puck; the two range inputs are the accessible controls.",
+        "ratio": "Damping ratio",
+        "underdamped": "underdamped",
+        "critical": "critically damped",
+        "overdamped": "overdamped",
+        "ratioText": "ζ {ratio} · {region}",
+        "pluck": "Pluck",
+        "plotLabel": "Spring response over time",
+        "springOptions": "Spring options",
+        "cssLinear": "CSS linear()",
+        "linearSupport": "This browser does not support linear(); use the cubicBezier export instead.",
+        "duration": "Settles in {ms} ms"
       },
       "easingsPlayground": {
         "staticText": {
@@ -2813,6 +2848,10 @@
           "interactiveWorkspace": "WORKSPACE READY",
           "exploreModules": "Explore modules",
           "moduleSelectionHint": "Choose a module to configure motion, inspect its live output and explore the underlying API.",
+          "moduleSwitcher": "Module switcher",
+          "previousModule": "Previous module",
+          "nextModule": "Next module",
+          "allModules": "All modules",
           "workbench": "@ref:app.view.common.labels.liveWorkbench"
         },
         "pages": {
@@ -2954,6 +2993,24 @@
           "oneMotionModelMultipleRenderers": "one motion model · multiple renderers",
           "animatedTechnicalIllustrationAriaLabel": "{title}: animated technical illustration driven by a re;Flux value stream"
         }
+      },
+      "codeBlock": {
+        "copy": "Copy",
+        "copied": "@ref:app.view.common.actions.copied",
+        "copyFailed": "Copy failed",
+        "reset": "Reset values"
+      },
+      "telemetryDock": {
+        "toggle": "Telemetry",
+        "title": "Telemetry dock",
+        "clock": "Frame clock",
+        "running": "@ref:app.view.common.states.running",
+        "idle": "@ref:app.view.common.states.idle",
+        "rate": "Frame rate",
+        "noFrames": "No frames while the clock is idle.",
+        "summary": "Frame work: average {avg} ms, max {max} ms over the last {count} frames.",
+        "sources": "Live sources",
+        "noSources": "No motion primitive is mounted on this page."
       },
       "qualityChip": {
         "tierLabel": "Quality {tier}/3",

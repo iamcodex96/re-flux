@@ -229,6 +229,12 @@
   // Motion. Animation-specific durations (e.g. a wave cycle) may remain local.
   // Visualization palette (DESIGN-004): the colours that SVG and canvas scenes draw with. SVG attributes take
   // `var(--rx-viz-*)`; canvas code reads them through `readCanvasPalette()`. No hex literal belongs in .vue or .ts.
+  // Syntax colours for generated code (DESIGN-009).
+  --rx-syntax-keyword: var(--rx-viz-violet-soft);
+  --rx-syntax-string: var(--rx-viz-cyan);
+  --rx-syntax-number: var(--rx-viz-fuchsia-soft);
+  --rx-syntax-comment: var(--rx-color-text-muted);
+  --rx-syntax-punctuation: var(--rx-color-text-muted);
   --rx-viz-cyan: #67e8f9;
   --rx-viz-violet: #a78bfa;
   --rx-viz-violet-soft: #c4b5fd;
