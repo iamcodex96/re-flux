@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { debounce } from '@re-code/basics/function/debounce';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useAppStore } from '../../stores/app';
 
 type ApiCategory = 'core' | 'values' | 'composition' | 'physics' | 'streams' | 'gestures' | 'timing' | 'lifecycle' | 'scheduler' | 'utilities' | 'steering';
@@ -10,6 +11,13 @@ const appStore = useAppStore();
 const copy = computed(() => appStore.app.view.docs);
 const text = computed(() => copy.value.apiReference);
 const query = ref('');
+/** The query the table filters by: it follows the input once typing pauses, so the count is announced once. */
+const appliedQuery = ref('');
+const QUERY_DEBOUNCE_MS = 150;
+const applyQuery = debounce((value: string) => {
+  appliedQuery.value = value;
+}, QUERY_DEBOUNCE_MS);
+watch(query, (value) => applyQuery(value));
 const category = ref<ApiCategoryFilter>('all');
 const categories = computed(() => text.value.categories as ApiCategoryOption[]);
 const entries = computed(() => text.value.entries as ApiEntry[]);
@@ -19,7 +27,7 @@ function getCategoryLabel(categoryKey: ApiEntry['category']): string {
 }
 
 const filteredEntries = computed(() => entries.value.filter((entry) => (category.value === 'all' || entry.category === category.value)
-  && `${entry.name} ${entry.signature} ${entry.description} ${getCategoryLabel(entry.category)}`.toLowerCase().includes(query.value.trim().toLowerCase())));
+  && `${entry.name} ${entry.signature} ${entry.description} ${getCategoryLabel(entry.category)}`.toLowerCase().includes(appliedQuery.value.trim().toLowerCase())));
 const copiedName = ref('');
 let copyFeedbackTimeout: number | undefined;
 
@@ -34,7 +42,10 @@ async function copyImport(entry: ApiEntry): Promise<void> {
   }
 }
 
-onBeforeUnmount(() => window.clearTimeout(copyFeedbackTimeout));
+onBeforeUnmount(() => {
+  window.clearTimeout(copyFeedbackTimeout);
+  applyQuery.cancel();
+});
 </script>
 
 <template>
@@ -69,7 +80,7 @@ onBeforeUnmount(() => window.clearTimeout(copyFeedbackTimeout));
           </tbody>
         </table>
       </div>
-      <p class="docs-api-reference__footer">{{ filteredEntries.length }} {{ text.entriesLabel }} · {{ text.adapterNote }} <RouterLink to="/docs/rendering">{{ text.renderingAdaptersLink }}</RouterLink></p>
+      <p class="docs-api-reference__footer"><span role="status">{{ filteredEntries.length }} {{ text.entriesLabel }}</span> · {{ text.adapterNote }} <RouterLink to="/docs/rendering">{{ text.renderingAdaptersLink }}</RouterLink></p>
     </section>
   </div>
 </template>

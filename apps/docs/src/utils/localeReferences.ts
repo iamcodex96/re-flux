@@ -1,3 +1,5 @@
+import { get } from '@re-code/basics/object/get';
+
 export const LOCALE_REFERENCE_PREFIX = '@ref:';
 
 type LocaleRecord = Record<string, unknown>;
@@ -6,16 +8,13 @@ type LocaleRecord = Record<string, unknown>;
 export function resolveLocaleReferences<T>(locale: T): T {
   const root = locale as unknown as LocaleRecord;
 
-  function getPath(path: string): unknown {
-    let value: unknown = root;
-    for (const segment of path.split('.')) {
-      if (!value || typeof value !== 'object' || !(segment in value)) {
-        throw new Error(`Unknown locale reference: ${LOCALE_REFERENCE_PREFIX}${path}`);
-      }
-      value = (value as LocaleRecord)[segment];
-    }
+  const MISSING = Symbol('missing locale reference');
+
+  const lookup = (path: string): unknown => {
+    const value = get(root, path, MISSING);
+    if (value === MISSING) throw new Error(`Unknown locale reference: ${LOCALE_REFERENCE_PREFIX}${path}`);
     return value;
-  }
+  };
 
   function resolve(value: unknown, activeReferences: string[] = []): unknown {
     if (typeof value === 'string' && value.startsWith(LOCALE_REFERENCE_PREFIX)) {
@@ -23,7 +22,7 @@ export function resolveLocaleReferences<T>(locale: T): T {
       if (activeReferences.includes(path)) {
         throw new Error(`Circular locale reference: ${[...activeReferences, path].join(' -> ')}`);
       }
-      const target = getPath(path);
+      const target = lookup(path);
       if (typeof target !== 'string') {
         throw new Error(`Locale reference must resolve to text: ${LOCALE_REFERENCE_PREFIX}${path}`);
       }
