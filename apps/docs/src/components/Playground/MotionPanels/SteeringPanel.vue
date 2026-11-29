@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import type { Subscription } from 'rxjs';
 import { useAppStore } from '../../../stores/app';
+import { nextFrame } from '../../../motion/nextFrame';
 import LabeledSlider from '../../LabeledSlider.vue';
 import {
   createSteeringSwarm,
@@ -30,7 +32,7 @@ let simulation: SteeringSwarmSimulation | null = null;
 let context: CanvasRenderingContext2D | null = null;
 let width = 960;
 let height = 320;
-let frameId: number | null = null;
+let frameId: Subscription | null = null;
 let previousTimestamp = 0;
 let resizeObserver: ResizeObserver | null = null;
 let pointerActive = false;
@@ -120,20 +122,20 @@ function tick(timestamp: number): void {
   });
   frameCount.value += 1;
   drawCurrentFrame();
-  frameId = requestAnimationFrame(tick);
+  frameId = nextFrame(tick);
 }
 
 function startSimulation(): void {
   if (running.value) return;
   running.value = true;
   previousTimestamp = 0;
-  frameId = requestAnimationFrame(tick);
+  frameId = nextFrame(tick);
 }
 
 function pauseSimulation(): void {
   running.value = false;
   previousTimestamp = 0;
-  if (frameId !== null) cancelAnimationFrame(frameId);
+  frameId?.unsubscribe();
   frameId = null;
 }
 
@@ -179,12 +181,12 @@ function onCanvasKeydown(event: KeyboardEvent): void {
 
 function onVisibilityChange(): void {
   if (document.visibilityState === 'hidden') {
-    if (frameId !== null) cancelAnimationFrame(frameId);
+    frameId?.unsubscribe();
     frameId = null;
     previousTimestamp = 0;
     return;
   }
-  if (running.value && frameId === null) frameId = requestAnimationFrame(tick);
+  if (running.value && frameId === null) frameId = nextFrame(tick);
 }
 
 watch([mode, agentCount], () => {
