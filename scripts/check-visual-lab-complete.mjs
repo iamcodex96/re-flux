@@ -57,7 +57,7 @@ for (const [category, expected] of Object.entries({ physics: 6, shader: 3, svg: 
 }
 
 for (const contract of [
-  /activeFilter\s*=\s*filter\.id/,
+  /selectFilter\(filter\.id\)/,
   /visibleExperiments\.length/,
   /@input="updateConfig\(/,
   /function applyPreset\(/,

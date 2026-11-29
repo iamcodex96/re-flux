@@ -488,6 +488,74 @@ async function checkTelemetryDock(browser, origin) {
   return problems;
 }
 
+/** DESIGN-014: View Transitions are feature-detected and skipped for reduced motion; the brand ring morphs; focus is unchanged. */
+async function checkRouteTransitions(browser, origin) {
+  const problems = [];
+  const SPY = `window.__vt = 0; const original = document.startViewTransition; if (original) document.startViewTransition = function (...args) { window.__vt += 1; return original.apply(this, args); };`;
+  const NO_VT = 'delete Document.prototype.startViewTransition; document.startViewTransition = undefined;';
+  const cases = [
+    { name: 'reduced motion', reducedMotion: 'reduce', script: SPY },
+    { name: 'motion', reducedMotion: 'no-preference', script: SPY },
+    { name: 'no View Transitions', reducedMotion: 'no-preference', script: NO_VT },
+  ];
+  for (const testCase of cases) {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      reducedMotion: testCase.reducedMotion,
+    });
+    const page = await context.newPage();
+    await page.addInitScript({ content: testCase.script });
+    try {
+      await page.goto(`${origin}/#/`, { waitUntil: 'load' });
+      await page.waitForTimeout(2600);
+      const before = await page.locator('[data-brand-morph]').getAttribute('d');
+      await page.locator('.site-navigation__link', { hasText: 'Documentation' }).click();
+      await page.waitForFunction(() => location.hash.startsWith('#/docs'), null, { timeout: 8000 });
+      await page.waitForTimeout(1000);
+      const calls = await page.evaluate(() => window.__vt ?? 0);
+      const focused = await page.evaluate(() => document.activeElement?.id);
+      const after = await page.locator('[data-brand-morph]').getAttribute('d');
+      if (focused !== 'main-content')
+        problems.push(`${testCase.name}: focus is on "${focused}", expected #main-content`);
+      if (testCase.name === 'reduced motion' && calls !== 0)
+        problems.push(`reduced motion called startViewTransition ${calls} time(s)`);
+      if (testCase.name === 'reduced motion' && after !== before)
+        problems.push('reduced motion morphed the brand mark');
+      if (testCase.name === 'motion' && calls < 1)
+        problems.push('startViewTransition was not called with motion allowed');
+      if (testCase.name !== 'reduced motion' && after === before)
+        problems.push(`${testCase.name}: the brand mark did not morph`);
+    } finally {
+      await context.close();
+    }
+  }
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/#/visuals`, { waitUntil: 'load' });
+    await page.waitForTimeout(1500);
+    const visible = () => page.locator('.lab-modules__grid > *:visible').count();
+    const all = await visible();
+    await page.locator('.lab-explorer__filter').nth(1).click();
+    await page.waitForTimeout(700);
+    const filtered = await visible();
+    if (!(filtered > 0 && filtered < all)) problems.push(`the Visual Lab filter shows ${filtered} of ${all} cards`);
+    await page.locator('.lab-explorer__filter').first().click();
+    await page.waitForTimeout(700);
+    if ((await visible()) !== all) problems.push('the "All" filter did not restore every card');
+    const leftover = await page.evaluate(
+      () =>
+        [...document.querySelectorAll('.lab-modules__grid > *')].filter(
+          (card) => card.style.transform && card.style.transform !== 'none',
+        ).length,
+    );
+    if (leftover > 0) problems.push(`${leftover} card(s) kept an inline transform after the FLIP`);
+  } finally {
+    await context.close();
+  }
+  return problems;
+}
+
 /** DESIGN-013: the command palette opens from the keyboard anywhere, ranks the API first, and runs actions. */
 async function checkCommandPalette(browser, origin) {
   const problems = [];
@@ -860,6 +928,28 @@ try {
       if (size > 8192) failures.push(`the dock chunk is ${size} B gzip, over the 8 KB budget`);
       if (readFileSync(path.join(distDirectory, 'index.html'), 'utf8').includes(chunk))
         failures.push('the dock chunk is referenced from index.html');
+    }
+  }
+  if (!selfTest && !updateKnown) {
+    const transitionProblems = await checkRouteTransitions(browser, server.origin);
+    process.stdout.write(
+      `${transitionProblems.length === 0 ? '✓' : '✗'} route transitions, brand morph and filter FLIP\n`,
+    );
+    for (const problem of transitionProblems) {
+      process.stdout.write(`    ${problem}\n`);
+      failures.push(`route transitions: ${problem}`);
+    }
+    const transitionChunks = readdirSync(path.join(distDirectory, 'assets')).filter((file) =>
+      /^routeTransitions-.*\.js$/.test(file),
+    );
+    if (transitionChunks.length !== 1)
+      failures.push(`expected one routeTransitions chunk, found ${transitionChunks.length}`);
+    for (const chunk of transitionChunks) {
+      const size = gzipSync(readFileSync(path.join(distDirectory, 'assets', chunk))).length;
+      process.stdout.write(`route transitions chunk ${chunk}: ${size} B gzip\n`);
+      if (size > 3072) failures.push(`the route transitions chunk is ${size} B gzip, over the 3 KB budget`);
+      if (readFileSync(path.join(distDirectory, 'index.html'), 'utf8').includes(chunk))
+        failures.push(`${chunk} is referenced from index.html`);
     }
   }
   if (!selfTest && !updateKnown) {

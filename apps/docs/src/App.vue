@@ -91,7 +91,7 @@ watch(() => route.fullPath, async () => {
     <header class="site-header" :class="{ 'site-header--menu-open': mobileMenuOpen }">
       <div class="site-header__inner">
         <RouterLink to="/" class="site-brand" :aria-label="copy.homeAriaLabel">
-          <span class="site-brand__mark" aria-hidden="true"><span>{{ copy.re }}</span></span>
+          <span class="site-brand__mark" aria-hidden="true"><svg class="site-brand__morph" viewBox="0 0 32 32" focusable="false"><path data-brand-morph d="M16 3 C23 3 29 9 29 16 C29 23 23 29 16 29 C9 29 3 23 3 16 C3 9 9 3 16 3 Z" /></svg><span>{{ copy.re }}</span></span>
           <span class="site-brand__word">{{ copy.reFlux }}<span class="site-brand__period">.</span></span>
         </RouterLink>
 

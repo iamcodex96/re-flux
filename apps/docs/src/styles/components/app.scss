@@ -161,6 +161,18 @@
     }
   }
 
+  &__morph {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--rx-color-secondary);
+    stroke-width: 1;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
   &__word {
     font-size: 0.98rem;
     font-weight: var(--rx-font-weight-extrabold);
@@ -408,4 +420,18 @@
   flex: 0 0 auto;
   // The ghost button label on the sunken header is lifted to the text floor (inherited by the au-button inside).
   --aurora-button-ghost-color: rgba(var(--rx-theme-on-background), var(--rx-text-floor-opacity));
+}
+
+/* DESIGN-014: the header stays put while the page cross-fades; skipped entirely under reduced motion. */
+.site-header { view-transition-name: site-header; }
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: 180ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none; }
 }

@@ -2,7 +2,9 @@
 import { useAppStore } from '../stores/app';
 import { computed, onBeforeUnmount, reactive, ref } from 'vue';
 import { RouterLink } from 'vue-router';
+import { flip, type DOMAnimation } from '@lib/dom';
 import { getSiteMotion } from '../motion/siteMotion';
+import { readMotionOverride } from '../motion/pageMotion';
 import VisualExperimentCard from '../components/VisualLab/VisualExperimentCard.vue';
 import VisualLabFeaturedStage from '../components/VisualLab/VisualLabFeaturedStage.vue';
 import type { VisualExperimentCategory, VisualExperimentKind, VisualLabStageConfig, VisualLabTelemetry } from '../components/VisualLab/visualLabTypes';
@@ -149,6 +151,32 @@ const visibleExperiments = computed(() => {
   if (!filter || filter.category === null) return experiments;
   return experiments.filter((experiment) => experiment.category === filter.category);
 });
+
+const grid = ref<HTMLElement | null>(null);
+let filterFlip: DOMAnimation | null = null;
+
+function categoryOf(filterId: string): VisualExperimentCategory | null {
+  return filters.find((item) => item.id === filterId)?.category ?? null;
+}
+
+/** DESIGN-014: cards that stay glide to their new place (FLIP); the rest are hidden in the same synchronous step. */
+function selectFilter(id: string): void {
+  const category = categoryOf(id);
+  const cards = grid.value ? [...grid.value.children] as HTMLElement[] : [];
+  const keeps = (card: HTMLElement): boolean => category === null || card.dataset.category === category;
+  if (!cards.length || reducedMotion.value || readMotionOverride(document.documentElement) === 'paused') {
+    activeFilter.value = id;
+    return;
+  }
+  filterFlip?.dispose();
+  filterFlip = flip(
+    cards.filter((card) => card.style.display !== 'none' && keeps(card)),
+    () => { for (const card of cards) card.style.display = keeps(card) ? '' : 'none'; },
+    { duration: 360, easing: 'easeOutCubic', onComplete: () => filterFlip?.dispose() },
+  );
+  filterFlip.play();
+  activeFilter.value = id;
+}
 
 const presets = [
   { id: 'zero-g', label: copy.value.staticText.zeroGFloat, config: { timeScale: 0.8, gravity: 0, springElasticity: 0.82, airDrag: 0.012 } },
@@ -323,6 +351,7 @@ onBeforeUnmount(() => {
   if (copyStatusTimer !== null) clearTimeout(copyStatusTimer);
   if (downloadStatusTimer !== null) clearTimeout(downloadStatusTimer);
   preferenceSubscription.unsubscribe();
+  filterFlip?.dispose();
 });
 </script>
 
@@ -375,7 +404,7 @@ onBeforeUnmount(() => {
           class="lab-explorer__filter"
           :class="{ 'is-active': activeFilter === filter.id }"
           :aria-pressed="activeFilter === filter.id"
-          @click="activeFilter = filter.id"
+          @click="selectFilter(filter.id)"
         >
           <span v-if="filter.id === 'all'" class="lab-explorer__filter-dot" aria-hidden="true" />
           {{ filter.label }}
@@ -394,10 +423,12 @@ onBeforeUnmount(() => {
         <p>{{ copy.staticText.exploreFocusedMotionStudiesAcrossPhysicsWebglSvgAndCanvasEachPreviewOnlyAnimatesWhileItIsBeingInspected }}</p>
       </div>
 
-      <div v-if="visibleExperiments.length" class="lab-modules__grid">
+      <div ref="grid" class="lab-modules__grid">
         <VisualExperimentCard
-          v-for="experiment in visibleExperiments"
+          v-for="experiment in experiments"
           :key="experiment.code"
+          v-show="visibleExperiments.includes(experiment)"
+          :data-category="experiment.category"
           :code="experiment.code"
           :title="experiment.title"
           :eyebrow="experiment.eyebrow"
@@ -409,7 +440,7 @@ onBeforeUnmount(() => {
           :preferences="preferences"
         />
       </div>
-      <p v-else class="lab-modules__empty">{{ copy.staticText.noExperimentsMatchThisCategoryYet }}</p>
+      <p v-if="!visibleExperiments.length" class="lab-modules__empty">{{ copy.staticText.noExperimentsMatchThisCategoryYet }}</p>
     </section>
 
     <section class="lab-sandbox" aria-labelledby="lab-sandbox-title">

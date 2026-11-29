@@ -32,7 +32,7 @@ requireMatch(
   /<VisualExperimentCard\b[\s\S]*?:preferences="preferences"/,
   'Every catalog card must receive the shared motion preferences controller.',
 );
-requireMatch(overview, /@click="activeFilter = filter\.id"/, 'Experiment category filters must be interactive.');
+requireMatch(overview, /@click="selectFilter\(filter\.id\)"/, 'Experiment category filters must be interactive.');
 requireMatch(overview, /@input="updateConfig\(/, 'The sandbox sliders must update the featured stage configuration.');
 
 for (const [pattern, message] of [
