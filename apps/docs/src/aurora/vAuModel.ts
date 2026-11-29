@@ -23,6 +23,8 @@ export type AuModelBinding<T = unknown> = readonly [current: T, update: (next: T
 type AuModelHost = HTMLElement & Record<string, unknown>;
 
 interface AuModelState {
+  /** The model value the element should show; written once an element that is not defined yet is upgraded. */
+  latest: unknown;
   property: string;
   eventName: string;
   update: (next: unknown) => void;
@@ -30,6 +32,21 @@ interface AuModelState {
 }
 
 const states = new WeakMap<HTMLElement, AuModelState>();
+
+/**
+ * Writes the model to the element's property. A custom element that is not defined yet must not get an own
+ * property (it would shadow the accessor of the class that defines it later), so the write waits for the definition.
+ */
+function write(element: HTMLElement, state: AuModelState): void {
+  const name = element.localName;
+  if (typeof customElements !== 'undefined' && typeof name === 'string' && name.includes('-') && !customElements.get(name)) {
+    void customElements.whenDefined(name).then(() => {
+      if (states.get(element) === state) (element as AuModelHost)[state.property] = state.latest;
+    });
+    return;
+  }
+  (element as AuModelHost)[state.property] = state.latest;
+}
 
 function parse(binding: DirectiveBinding<AuModelBinding>): Pick<AuModelState, 'property' | 'eventName' | 'update'> & {
   current: unknown;
@@ -47,8 +64,9 @@ export const vAuModel: ObjectDirective<HTMLElement, AuModelBinding> = {
     const listener = () => {
       states.get(element)?.update(host[property]);
     };
-    states.set(element, { property, eventName, update, listener });
-    host[property] = current;
+    const state: AuModelState = { latest: current, property, eventName, update, listener };
+    states.set(element, state);
+    write(element, state);
     element.addEventListener(eventName, listener);
   },
   updated(element, binding) {
@@ -56,8 +74,8 @@ export const vAuModel: ObjectDirective<HTMLElement, AuModelBinding> = {
     if (!state) return;
     const { update, current } = parse(binding);
     state.update = update;
-    const host = element as AuModelHost;
-    if (host[state.property] !== current) host[state.property] = current;
+    state.latest = current;
+    write(element, state);
   },
   beforeUnmount(element) {
     const state = states.get(element);

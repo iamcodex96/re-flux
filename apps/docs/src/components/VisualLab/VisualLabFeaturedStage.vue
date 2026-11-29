@@ -8,6 +8,8 @@ import { combineSteering, flee, seek, separate, stepSteeringAgent, type Steering
 import { distanceBetween, vectorFromAngle } from '@lib/utils';
 import { createBubbleChamberLayer, drawBubbleChamberDrift, drawBubbleChamberMotion, type BubbleChamberPalette } from './bubbleChamberBackground';
 import { bindCanvas, resizeCanvas } from '@lib/canvas';
+import QualityChip from '../QualityChip.vue';
+import { useQuality } from '../../motion/useQuality';
 import type { VisualLabStageConfig, VisualLabTelemetry } from './visualLabTypes';
 
 
@@ -41,7 +43,16 @@ const canvas = ref<HTMLCanvasElement | null>(null);
 const isVisible = ref(false);
 const isPointerActive = ref(false);
 const canvasUnavailable = ref(false);
-const prefersReducedMotion = ref(props.preferences.snapshot.reducedMotion);
+const quality = useQuality(props.preferences);
+/** What each quality tier draws: trail length of a glyph, drifting bubbles, and the highest pixel ratio of the canvas. */
+const TIER_DETAIL = {
+  3: { trail: 8, drift: 42, pixelRatio: 2 },
+  2: { trail: 5, drift: 26, pixelRatio: 1.5 },
+  1: { trail: 2, drift: 12, pixelRatio: 1 },
+  0: { trail: 0, drift: 0, pixelRatio: 1 },
+} as const;
+const detail = (): (typeof TIER_DETAIL)[keyof typeof TIER_DETAIL] => TIER_DETAIL[quality.tier.value];
+const prefersReducedMotion = ref(props.preferences.snapshot.reducedMotion || quality.tier.value === 0);
 
 const pointerSubject = new BehaviorSubject<PointerPosition | null>(null);
 const configSubject = new BehaviorSubject<VisualLabStageConfig>({ ...props.config });
@@ -235,7 +246,7 @@ function applyGlyphSteering(
 
   if (Math.hypot(agent.vx, agent.vy) > 5 || frame.pointer) {
     agent.trail.push({ x: agent.x, y: agent.y });
-    if (agent.trail.length > 8) agent.trail.shift();
+    while (agent.trail.length > detail().trail) agent.trail.shift();
   } else if (agent.trail.length > 0) {
     agent.trail.shift();
   }
@@ -252,7 +263,7 @@ function drawKineticTypography(context: CanvasRenderingContext2D, frame: StageFr
   if (backgroundLayer) context.drawImage(backgroundLayer, 0, 0, width, height);
   const scenePhase = frame.phase * frame.config.timeScale;
   drawBubbleChamberMotion(context, width, height, scenePhase, backgroundSeed, palette);
-  drawBubbleChamberDrift(context, width, height, scenePhase, backgroundSeed, palette);
+  drawBubbleChamberDrift(context, width, height, scenePhase, backgroundSeed, palette, detail().drift);
 
   // Every agent reads the same per-frame snapshot, so steering is independent of iteration order.
   const steeringBodies: SteeringAgent[] = glyphAgents.map((agent) => ({
@@ -359,13 +370,17 @@ function emitTelemetry(state: VisualLabTelemetry['state'], now = performance.now
 function resize(): void {
   if (!canvas.value) return;
   try {
-    const result = resizeCanvas(canvas.value);
+    const result = resizeCanvas(canvas.value, {
+      pixelRatio: Math.min(Math.max(1, window.devicePixelRatio || 1), detail().pixelRatio),
+    });
     canvasContext = result.context;
     sizeSubject.next({ width: result.width, height: result.height });
   } catch (error) {
     console.warn('Visual Lab featured canvas could not resize.', error);
   }
 }
+
+watch(quality.tier, () => resize());
 
 function syncPlayback(): void {
   if (!phaseTween) return;
@@ -483,7 +498,7 @@ onMounted(() => {
     duration: 3200,
     easing: 'linear',
     repeat: Infinity,
-    motion: { preferences: props.preferences, pauseWhenHidden: true, reducedMotion: 'finish' },
+    motion: { preferences: quality.preferences, pauseWhenHidden: true, reducedMotion: 'finish' },
   });
   void phaseTween.catch(() => undefined);
   renderSubscription = bindCanvas(canvasContext!, combineLatest([phaseTween.value$, pointerSubject, configSubject, sizeSubject]).pipe(
@@ -531,7 +546,7 @@ onMounted(() => {
     isVisible.value = true;
   }
 
-  const preferencesSubscription = props.preferences.state$.subscribe((state) => {
+  const preferencesSubscription = quality.preferences.state$.subscribe((state) => {
     const changed = prefersReducedMotion.value !== state.reducedMotion;
     prefersReducedMotion.value = state.reducedMotion;
     if (!changed) return;
@@ -590,6 +605,14 @@ onBeforeUnmount(() => {
     <canvas v-if="!canvasUnavailable" ref="canvas" class="lab-feature-stage__canvas" aria-hidden="true" />
     <div v-else class="lab-feature-stage__fallback" role="status">{{ copy.staticText.canvas2DIsUnavailableInThisBrowserTheRestOfVisualLabRemainsAvailable }}</div>
     <div class="lab-feature-stage__vignette" aria-hidden="true" />
+    <div v-if="!canvasUnavailable" class="lab-feature-stage__quality">
+      <QualityChip
+        :tier="quality.tier.value"
+        :reason="quality.reason.value"
+        :override="quality.override.value"
+        @select="quality.setOverride"
+      />
+    </div>
     <div v-if="!canvasUnavailable" class="lab-feature-stage__hint">
       {{ prefersReducedMotion ? copy.staticText.reducedMotion : isPointerActive ? copy.staticText.pointerSpringActive : isVisible ? copy.staticText.movePointerOrUseArrowKeys : copy.staticText.stagePausedOffscreen }}
     </div>

@@ -323,10 +323,12 @@ export function drawBubbleChamberDrift(
   phase: number,
   seed = 1124,
   theme: BubbleChamberPalette = defaultPalette(),
+  /** How many drifting bubbles to draw; lower quality tiers draw fewer. */
+  count = 42,
 ): void {
   const random = seededRandom(seed ^ 0x6d2b79f5);
   const colors = getPalette(theme);
-  for (let index = 0; index < 42; index += 1) {
+  for (let index = 0; index < count; index += 1) {
     const orbitSeed = index * 2.399963229728653 + between(random, -0.45, 0.45);
     const horizontalOrbit = 0.12 + (index % 7) * 0.055 + random() * 0.018;
     const verticalOrbit = 0.12 + (index % 5) * 0.06 + random() * 0.014;

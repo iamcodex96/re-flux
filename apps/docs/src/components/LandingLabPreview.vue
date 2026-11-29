@@ -4,6 +4,7 @@ import { useAppStore } from '../stores/app';
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { Tween } from '@lib';
 import { getSiteMotion } from '../motion/siteMotion';
+import { useQuality } from '../motion/useQuality';
 import { bindCanvas, resizeCanvas } from '@lib/canvas';
 import { draggable, type DraggableHandle } from '@lib/dom';
 import { bindSvgPathMorph } from '@lib/svg';
@@ -31,7 +32,10 @@ const uniqueId = useId().replaceAll(':', '');
 
 const shapeStart = 'M 140 37 L 206 139 L 91 151 Z';
 const shapeEnd = 'M 135 51 C 174 24 220 56 202 91 C 225 121 184 163 149 147 C 116 168 74 135 94 101 C 79 71 106 43 135 51 Z';
-const preferences = getSiteMotion();
+const quality = useQuality(getSiteMotion());
+const preferences = quality.preferences;
+/** Particle count per quality tier (DESIGN-005). */
+const PARTICLES_BY_TIER = { 3: 34, 2: 20, 1: 12, 0: 12 } as const;
 const cleanups: Array<() => void> = [];
 const visible = ref(false);
 let motionInitialized = false;
@@ -90,7 +94,7 @@ function renderParticles(phase: number): void {
   if (!canvasContext) return;
   canvasContext.clearRect(0, 0, canvasSize.width, canvasSize.height);
   drawParticleConstellation(canvasContext, phase, canvasSize, {
-    count: 34,
+    count: PARTICLES_BY_TIER[quality.tier.value],
     connectionDistance: 42,
     speed: 0.38,
     nodeColor: readCanvasPalette().cyan,

@@ -14,7 +14,7 @@
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
@@ -39,6 +39,7 @@ const ROUTES = [
 const IDLE_ROUTE = '/docs/introduction';
 const IDLE_WINDOW_MS = 1000;
 const SETTLE_MS = 1500;
+const PEAK_WINDOW_MS = 1500;
 
 const SERIOUS = new Set(['serious', 'critical']);
 
@@ -143,6 +144,12 @@ async function checkRoute(browser, origin, [route, label], reducedMotion) {
     await page.goto(`${origin}/#${route}`, { waitUntil: 'load' });
     await page.locator('h1').first().waitFor({ state: 'visible', timeout: 15_000 });
     await page.waitForTimeout(SETTLE_MS);
+    // Aurora's runtime (Stencil) schedules its own render writes while elements upgrade, so the peak is measured
+    // after load has settled: from here on, scenes must share one clock.
+    await page.evaluate(() => {
+      window.__rafState.peak = window.__rafState.outstanding;
+    });
+    await page.waitForTimeout(PEAK_WINDOW_MS);
     const raf = await page.evaluate(() => ({ ...window.__rafState, now: performance.now() }));
     if (raf.peak > 1) problems.push(`RAF peak ${raf.peak} outstanding callbacks (one shared clock allows 1)`);
     if (reducedMotion && route === IDLE_ROUTE) {
@@ -276,6 +283,48 @@ async function checkPauseMotion(browser, origin) {
   return problems;
 }
 
+/** DESIGN-005: the quality governor lowers detail under CPU throttling, announces it, and "Still image" sticks. */
+async function checkQuality(browser, origin) {
+  const problems = [];
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' });
+  const page = await context.newPage();
+  const chip = () => page.locator('[data-quality-chip]').first();
+  const tierOf = async () => {
+    const match = /(\d)\/3/.exec(await chip().innerText());
+    return match ? Number(match[1]) : 0;
+  };
+  try {
+    await page.goto(`${origin}/#/visuals`, { waitUntil: 'load' });
+    await chip().waitFor({ state: 'visible', timeout: 15_000 });
+    await page.waitForTimeout(3000);
+    const before = await tierOf();
+    const session = await context.newCDPSession(page);
+    await session.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+    await page.waitForTimeout(9000);
+    const after = await tierOf();
+    await session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    if (before > 1 && !(after < before))
+      problems.push(`tier did not drop under 6x CPU throttling (before ${before}, after ${after})`);
+    const status = await page.locator('.quality-chip__status').first().innerText();
+    if (before > 1 && after < before && !/quality reduced/i.test(status))
+      problems.push(`no polite message after the drop, status is "${status}"`);
+
+    await chip().click();
+    await page.getByRole('radio', { name: 'Still image' }).click();
+    await page.waitForTimeout(800);
+    if (!/static/i.test(await chip().innerText())) problems.push('chip should read static after choosing Still image');
+    if ((await page.locator('.lab-feature-stage.is-static').count()) === 0)
+      problems.push('the featured stage should show its static state');
+    await page.reload({ waitUntil: 'load' });
+    await chip().waitFor({ state: 'visible', timeout: 15_000 });
+    await page.waitForTimeout(1500);
+    if (!/static/i.test(await chip().innerText())) problems.push('Still image should persist across a reload');
+  } finally {
+    await context.close();
+  }
+  return problems;
+}
+
 runSingleFluxCheck();
 const built = providedDist ? null : await buildDocsApp();
 const distDirectory = providedDist ?? built.directory;
@@ -320,6 +369,31 @@ try {
       if (readFileSync(path.join(distDirectory, href[1]), 'utf8').includes('object unsubscribed')) {
         failures.push(`rxjs entered the entry bundle (${href[1]}) through the motion switch`);
       }
+    }
+  }
+  if (!selfTest && !updateKnown) {
+    const qualityProblems = await checkQuality(browser, server.origin);
+    process.stdout.write(
+      `${qualityProblems.length === 0 ? '✓' : '✗'} quality governor drops under throttling and Still image persists\n`,
+    );
+    for (const problem of qualityProblems) {
+      process.stdout.write(`    ${problem}\n`);
+      failures.push(`quality: ${problem}`);
+    }
+    const dist = readdirSync(path.join(distDirectory, 'assets')).filter(
+      (file) => /governor/i.test(file) && file.endsWith('.js'),
+    );
+    if (dist.length !== 1) failures.push(`expected exactly one governor chunk, found ${dist.length}`);
+    else {
+      const size = gzipSync(readFileSync(path.join(distDirectory, 'assets', dist[0]))).length;
+      process.stdout.write(`governor chunk ${dist[0]}: ${size} B gzip\n`);
+      if (size > 1500) failures.push(`the governor chunk is ${size} B gzip, over the 1500 B budget`);
+    }
+    for (const href of readFileSync(path.join(distDirectory, 'index.html'), 'utf8').matchAll(
+      /(?:src|href)="\/([^"]+\.js)"/g,
+    )) {
+      if (readFileSync(path.join(distDirectory, href[1]), 'utf8').includes('"locked"'))
+        failures.push(`the governor leaked into the entry (${href[1]})`);
     }
   }
   if (updateKnown) {
