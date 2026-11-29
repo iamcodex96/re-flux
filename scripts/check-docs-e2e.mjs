@@ -283,6 +283,54 @@ async function checkPauseMotion(browser, origin) {
   return problems;
 }
 
+/** DESIGN-007: the workbench starts in the first viewport, the switcher steps without wrapping, and the disclosure is keyboard reachable. */
+async function checkPlaygroundSwitcher(browser, origin) {
+  const problems = [];
+  const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/#/playground/spring`, { waitUntil: 'load' });
+    await page.locator('.playground-workspace').waitFor({ state: 'visible' });
+    const top = await page.evaluate(() => document.querySelector('.playground-workspace').getBoundingClientRect().top);
+    const height = await page.evaluate(() => window.innerHeight);
+    if (!(top < height))
+      problems.push(`the workbench starts at ${Math.round(top)}px, below the first viewport (${height}px)`);
+
+    await page.getByRole('link', { name: /^Next module/ }).click();
+    await page.waitForFunction(() => location.hash === '#/playground/frames');
+    await page.goto(`${origin}/#/playground/api`, { waitUntil: 'load' });
+    await page.locator('.playground-switcher').waitFor({ state: 'visible' });
+    await page.waitForFunction(
+      () => document.querySelector('.playground-switcher__position strong')?.textContent === '12',
+    );
+    const nextLinks = await page.getByRole('link', { name: /^Next module/ }).count();
+    const nextDisabled = await page.locator('.playground-switcher__step.is-disabled').count();
+    if (nextLinks !== 0 || nextDisabled !== 1) problems.push('"next" must be disabled on the last module (no wrap)');
+
+    const summary = page.locator('.playground-switcher__menu > summary');
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    const open = await page.locator('.playground-switcher__menu').evaluate((element) => element.open);
+    if (!open) problems.push('the module disclosure did not open from the keyboard');
+    const links = page.locator('.playground-switcher__panel a.playground-module-link');
+    if ((await links.count()) !== 12)
+      problems.push(`expected 12 module links in the disclosure, found ${await links.count()}`);
+    const current = await page.locator('.playground-switcher__panel a[aria-current="page"]').count();
+    if (current !== 1) problems.push(`expected one aria-current link in the disclosure, found ${current}`);
+    const reachable = await page.evaluate(() => {
+      const panel = document.querySelector('.playground-switcher__panel');
+      return [...panel.querySelectorAll('a')].every((a) => a.tabIndex >= 0);
+    });
+    if (!reachable) problems.push('a module link in the disclosure is not focusable');
+    await page.keyboard.press('Escape');
+    const closed = await page.locator('.playground-switcher__menu').evaluate((element) => !element.open);
+    if (!closed) problems.push('Escape did not close the module disclosure');
+  } finally {
+    await context.close();
+  }
+  return problems;
+}
+
 /** DESIGN-005: the quality governor lowers detail under CPU throttling, announces it, and "Still image" sticks. */
 async function checkQuality(browser, origin) {
   const problems = [];
@@ -369,6 +417,16 @@ try {
       if (readFileSync(path.join(distDirectory, href[1]), 'utf8').includes('object unsubscribed')) {
         failures.push(`rxjs entered the entry bundle (${href[1]}) through the motion switch`);
       }
+    }
+  }
+  if (!selfTest && !updateKnown) {
+    const switcherProblems = await checkPlaygroundSwitcher(browser, server.origin);
+    process.stdout.write(
+      `${switcherProblems.length === 0 ? '✓' : '✗'} playground module switcher and workbench-first layout\n`,
+    );
+    for (const problem of switcherProblems) {
+      process.stdout.write(`    ${problem}\n`);
+      failures.push(`playground switcher: ${problem}`);
     }
   }
   if (!selfTest && !updateKnown) {

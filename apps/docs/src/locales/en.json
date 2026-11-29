@@ -2813,6 +2813,10 @@
           "interactiveWorkspace": "WORKSPACE READY",
           "exploreModules": "Explore modules",
           "moduleSelectionHint": "Choose a module to configure motion, inspect its live output and explore the underlying API.",
+          "moduleSwitcher": "Module switcher",
+          "previousModule": "Previous module",
+          "nextModule": "Next module",
+          "allModules": "All modules",
           "workbench": "@ref:app.view.common.labels.liveWorkbench"
         },
         "pages": {

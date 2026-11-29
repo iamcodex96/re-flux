@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { registerContentParts } from '../../aurora/register-content';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute } from 'vue-router';
 import { useAppStore } from '../../stores/app';
+import PlaygroundModuleList from './PlaygroundModuleList.vue';
 
 void registerContentParts();
 
@@ -55,6 +56,25 @@ const activeModuleIndex = computed(() => {
   const index = playgroundItems.value.findIndex((item) => item.name === route.name);
   return String(index < 0 ? 1 : index + 1).padStart(2, '0');
 });
+const activeIndexNumber = computed(() => playgroundItems.value.findIndex((item) => item.name === route.name));
+const previousItem = computed(() => (activeIndexNumber.value > 0 ? playgroundItems.value[activeIndexNumber.value - 1] : undefined));
+const nextItem = computed(() =>
+  activeIndexNumber.value >= 0 && activeIndexNumber.value < moduleCount.value - 1
+    ? playgroundItems.value[activeIndexNumber.value + 1]
+    : undefined,
+);
+const switcherMenu = ref<HTMLDetailsElement | null>(null);
+
+// The disclosure closes after a navigation and on Escape, and gives focus back to its summary.
+watch(() => route.name, () => {
+  if (switcherMenu.value) switcherMenu.value.open = false;
+});
+function closeSwitcher(): void {
+  const menu = switcherMenu.value;
+  if (!menu?.open) return;
+  menu.open = false;
+  menu.querySelector('summary')?.focus();
+}
 const activePage = computed(() => {
   const pageKey = route.meta.playgroundPage;
   return typeof pageKey === 'string' && Object.prototype.hasOwnProperty.call(copy.value.pages, pageKey)
@@ -77,63 +97,36 @@ const activePage = computed(() => {
         </h1>
         <p class="playground-hero__description">{{ activePage.description }}</p>
       </div>
-      <aside class="playground-hero__telemetry" :aria-label="copy.staticText.activeModule">
-        <div class="playground-hero__telemetry-label">{{ copy.staticText.activeModule }}</div>
-        <div class="playground-hero__index-line">
-          <strong>{{ activeModuleIndex }}</strong>
-          <span aria-hidden="true">/</span>
-          <span>{{ String(moduleCount).padStart(2, '0') }}</span>
-        </div>
-        <div class="playground-hero__telemetry-footer">
-          <span class="playground-hero__telemetry-dot" aria-hidden="true" />
-          {{ copy.staticText.interactiveWorkspace }}
-        </div>
-      </aside>
-    </header>
-
-    <section class="playground-directory" :aria-label="copy.staticText.playgroundNavigation">
-      <div class="playground-directory__heading">
-        <div>
-          <span class="playground-directory__eyebrow">{{ copy.staticText.moduleIndex }}</span>
-          <h2>{{ copy.staticText.exploreModules }}</h2>
-        </div>
-        <p>{{ copy.staticText.moduleSelectionHint }}</p>
-      </div>
-
-      <div class="playground-directory__groups">
-        <section
-          v-for="(group, groupIndex) in playgroundGroups"
-          :key="group.key"
-          class="playground-module-group"
-          :class="`playground-module-group--${group.key}`"
+      <nav class="playground-switcher" :aria-label="copy.staticText.moduleSwitcher" @keydown.esc="closeSwitcher">
+        <RouterLink
+          v-if="previousItem"
+          class="playground-switcher__step"
+          :to="{ name: previousItem.name }"
+          :aria-label="`${copy.staticText.previousModule}: ${previousItem.title}`"
         >
-          <div class="playground-module-group__heading">
-            <span class="playground-module-group__number">{{ String(groupIndex + 1).padStart(2, '0') }}</span>
-            <h3>{{ group.title }}</h3>
-            <span class="playground-module-group__count">{{ String(group.items.length).padStart(2, '0') }}</span>
+          <span aria-hidden="true">‹</span>
+        </RouterLink>
+        <span v-else class="playground-switcher__step is-disabled" aria-hidden="true">‹</span>
+        <span class="playground-switcher__position">
+          <strong>{{ activeModuleIndex }}</strong><span aria-hidden="true"> / </span><span>{{ String(moduleCount).padStart(2, '0') }}</span>
+        </span>
+        <RouterLink
+          v-if="nextItem"
+          class="playground-switcher__step"
+          :to="{ name: nextItem.name }"
+          :aria-label="`${copy.staticText.nextModule}: ${nextItem.title}`"
+        >
+          <span aria-hidden="true">›</span>
+        </RouterLink>
+        <span v-else class="playground-switcher__step is-disabled" aria-hidden="true">›</span>
+        <details ref="switcherMenu" class="playground-switcher__menu">
+          <summary>{{ copy.staticText.allModules }}</summary>
+          <div class="playground-switcher__panel">
+            <PlaygroundModuleList :groups="playgroundGroups" :current-name="route.name" compact />
           </div>
-          <nav class="playground-module-group__items" :aria-label="group.title">
-            <RouterLink
-              v-for="item in group.items"
-              :key="item.name"
-              :to="{ name: item.name }"
-              class="playground-module-link"
-              :class="{ 'is-active': route.name === item.name }"
-              :aria-current="route.name === item.name ? 'page' : undefined"
-            >
-              <span class="playground-module-link__icon" aria-hidden="true">
-                <au-icon :icon="item.icon as never" decorative style="font-size: 18px" />
-              </span>
-              <span class="playground-module-link__copy">
-                <span class="playground-module-link__title">{{ item.title }}</span>
-                <span class="playground-module-link__subtitle">{{ item.subtitle }}</span>
-              </span>
-              <span class="playground-module-link__arrow" aria-hidden="true">↗</span>
-            </RouterLink>
-          </nav>
-        </section>
-      </div>
-    </section>
+        </details>
+      </nav>
+    </header>
 
     <section class="playground-workspace" :aria-label="copy.staticText.workbench">
       <div class="playground-workspace__heading">
@@ -151,7 +144,17 @@ const activePage = computed(() => {
         <RouterView />
       </main>
     </section>
+    <section class="playground-directory" :aria-label="copy.staticText.playgroundNavigation">
+      <div class="playground-directory__heading">
+        <div>
+          <span class="playground-directory__eyebrow">{{ copy.staticText.moduleIndex }}</span>
+          <h2>{{ copy.staticText.exploreModules }}</h2>
+        </div>
+        <p>{{ copy.staticText.moduleSelectionHint }}</p>
+      </div>
+      <PlaygroundModuleList :groups="playgroundGroups" :current-name="route.name" />
+    </section>
   </div>
 </template>
 
-<style scoped lang="scss" src="../../styles/components/playground-layout.scss"></style>
+<style lang="scss" src="../../styles/components/playground-layout.scss"></style>

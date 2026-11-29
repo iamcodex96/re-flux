@@ -94,6 +94,8 @@ DESIGN-A06 is the largest item (34 primitives, about 410 tags). It migrates one 
 
 ### Stage 3. Signature experiences (proposal "Phase B")
 
+**In progress on branch `feat/redesign-stage-3` (2026-11-29).** `DESIGN-007` is done: the Playground header holds a compact module switcher (previous and next as `RouterLink`s, no wrap, plus a native `<details>` "All modules" disclosure that closes on Escape and on navigation), the workbench starts inside the first 1366x768 viewport, and the full module index sits below the workbench through a shared `PlaygroundModuleList` component. There is no separate `/playground` landing route (it redirects to Animation), so the index below the workbench is the only full index. Not done: `flip()` on the switcher (a polish item, left for DESIGN-014). New e2e scenario covers AC 1 to 3; `check-playground-layout.mjs` is updated. Next in order: DESIGN-008.
+
 | Item | Title | Score | Depends on (revised) |
 |---|---|---|---|
 | DESIGN-007 | Playground IA: workbench first, compact module switcher | 24 | DESIGN-002, A06 |
