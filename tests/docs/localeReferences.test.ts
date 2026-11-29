@@ -19,16 +19,26 @@ describe('Given the docs locale references', () => {
   });
 
   it('throws the same message for an unknown reference', () => {
-    expect(() => resolveLocaleReferences({ a: '@ref:missing.path' })).toThrow('Unknown locale reference: @ref:missing.path');
-    expect(() => resolveLocaleReferences({ a: { b: 1 }, c: '@ref:a.b.c' })).toThrow('Unknown locale reference: @ref:a.b.c');
+    expect(() => resolveLocaleReferences({ a: '@ref:missing.path' })).toThrow(
+      'Unknown locale reference: @ref:missing.path',
+    );
+    expect(() => resolveLocaleReferences({ a: { b: 1 }, c: '@ref:a.b.c' })).toThrow(
+      'Unknown locale reference: @ref:a.b.c',
+    );
   });
 
   it('throws the same message for a circular reference', () => {
-    expect(() => resolveLocaleReferences({ a: '@ref:b', b: '@ref:a' })).toThrow('Circular locale reference: b -> a -> b');
+    expect(() => resolveLocaleReferences({ a: '@ref:b', b: '@ref:a' })).toThrow(
+      'Circular locale reference: b -> a -> b',
+    );
   });
 
   it('throws when a reference does not resolve to text', () => {
-    expect(() => resolveLocaleReferences({ a: { b: 1 }, c: '@ref:a.b' })).toThrow('Locale reference must resolve to text: @ref:a.b');
-    expect(() => resolveLocaleReferences({ a: { b: 1 }, c: '@ref:a' })).toThrow('Locale reference must resolve to text: @ref:a');
+    expect(() => resolveLocaleReferences({ a: { b: 1 }, c: '@ref:a.b' })).toThrow(
+      'Locale reference must resolve to text: @ref:a.b',
+    );
+    expect(() => resolveLocaleReferences({ a: { b: 1 }, c: '@ref:a' })).toThrow(
+      'Locale reference must resolve to text: @ref:a',
+    );
   });
 });

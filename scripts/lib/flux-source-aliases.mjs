@@ -15,7 +15,7 @@ const root = fileURLToPath(new URL('../..', import.meta.url));
  */
 export function fluxSourceAliases(exportsMap) {
   return Object.entries(exportsMap).map(([subpath, target]) => {
-    const distFile = typeof target === 'string' ? target : target.import ?? target.default;
+    const distFile = typeof target === 'string' ? target : (target.import ?? target.default);
     const sourceFile = distFile.replace(/^\.\/dist\//, 'src/').replace(/\.js$/, '.ts');
     const specifier = subpath === '.' ? '@re-code/flux' : `@re-code/flux/${subpath.slice(2)}`;
     const escaped = specifier.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');

@@ -28,7 +28,10 @@ for (const file of walk(gluePath)) {
 for (const file of files) {
   const source = readFileSync(file, 'utf8');
   const relative = path.relative(root, file);
-  assert.ok(!/aurora\/loader/.test(source), `${relative}: import per-component subpaths, never @re-code/aurora/loader.`);
+  assert.ok(
+    !/aurora\/loader/.test(source),
+    `${relative}: import per-component subpaths, never @re-code/aurora/loader.`,
+  );
   assert.ok(!/aurora\/utilities\.css/.test(source), `${relative}: do not import @re-code/aurora/utilities.css.`);
   assert.ok(
     !/<au-[a-z-]+[^>]*[ :]class=/.test(source),
@@ -37,7 +40,10 @@ for (const file of files) {
 }
 
 const shell = readFileSync(path.join(gluePath, 'register-shell.ts'), 'utf8');
-assert.ok(!/^\s*import\s[^(]*from\s+['"]@re-code\/aurora/m.test(shell), 'register-shell.ts must use dynamic import() only.');
+assert.ok(
+  !/^\s*import\s[^(]*from\s+['"]@re-code\/aurora/m.test(shell),
+  'register-shell.ts must use dynamic import() only.',
+);
 assert.ok(/import\('@re-code\/aurora\//.test(shell), 'register-shell.ts must import Aurora entry points dynamically.');
 
 const main = readFileSync(path.join(docsSrc, 'main.ts'), 'utf8');
@@ -47,7 +53,11 @@ assert.ok(
 );
 
 const docsPackage = JSON.parse(readFileSync(path.join(root, 'apps/docs/package.json'), 'utf8'));
-assert.match(docsPackage.dependencies['@re-code/aurora'], /^\d+\.\d+\.\d+(-[\w.]+)?$/, '@re-code/aurora must be an exact version.');
+assert.match(
+  docsPackage.dependencies['@re-code/aurora'],
+  /^\d+\.\d+\.\d+(-[\w.]+)?$/,
+  '@re-code/aurora must be an exact version.',
+);
 for (const [name, spec] of Object.entries({ ...docsPackage.dependencies, ...docsPackage.devDependencies })) {
   assert.ok(!/^(file|link|git\+|github):/.test(spec), `${name}: no file:, link:, git or github specifiers.`);
 }

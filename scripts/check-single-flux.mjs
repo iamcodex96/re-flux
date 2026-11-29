@@ -44,7 +44,9 @@ function problems(aliases, exportKeys, config) {
   }
   if (!config.resolve?.dedupe?.includes('rxjs')) found.push('resolve.dedupe must include rxjs.');
   if (!config.optimizeDeps?.exclude?.includes('@re-code/aurora')) {
-    found.push('optimizeDeps.exclude must include @re-code/aurora, or its Flux imports are pre-bundled with a second copy.');
+    found.push(
+      'optimizeDeps.exclude must include @re-code/aurora, or its Flux imports are pre-bundled with a second copy.',
+    );
   }
   return found;
 }
@@ -53,7 +55,9 @@ const aliases = loaded.config.resolve?.alias ?? [];
 const exportKeys = Object.keys(packageJson.exports);
 const real = problems(aliases, exportKeys, loaded.config);
 assert.deepEqual(real, [], `One-Flux check failed:\n${real.join('\n')}`);
-console.log(`✓ single Flux: ${exportKeys.length} @re-code/flux subpaths resolve to src/, rxjs is deduped, Aurora is not pre-bundled`);
+console.log(
+  `✓ single Flux: ${exportKeys.length} @re-code/flux subpaths resolve to src/, rxjs is deduped, Aurora is not pre-bundled`,
+);
 
 if (process.argv.includes('--self-test')) {
   const fluxDom = aliases.filter((entry) => !(entry.find instanceof RegExp && entry.find.test('@re-code/flux/dom')));
@@ -62,7 +66,9 @@ if (process.argv.includes('--self-test')) {
     'Removing the dom alias must be reported.',
   );
   assert.ok(
-    problems(aliases, [...exportKeys, './not-aliased'], loaded.config).some((message) => message.includes('not-aliased')),
+    problems(aliases, [...exportKeys, './not-aliased'], loaded.config).some((message) =>
+      message.includes('not-aliased'),
+    ),
     'An export key without an alias must be reported.',
   );
   assert.ok(

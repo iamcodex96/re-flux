@@ -18,7 +18,8 @@ function bind(
 
 const asElement = (control: FakeControl) => control as unknown as HTMLElement;
 // Vue calls the hooks with more arguments; the directive reads only these two.
-const hook = (name: 'mounted' | 'updated' | 'beforeUnmount') => vAuModel[name] as unknown as (...args: unknown[]) => void;
+const hook = (name: 'mounted' | 'updated' | 'beforeUnmount') =>
+  vAuModel[name] as unknown as (...args: unknown[]) => void;
 
 describe('Given vAuModel on an au-input', () => {
   it('writes the model to the value property and reads it back on input', () => {
