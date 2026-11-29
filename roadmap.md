@@ -213,6 +213,16 @@ Priority = (Impact + Risk) × (6 − Effort). Work in phase order and respect `D
 | 3. Signature experiences | DESIGN-006 to 010 | A06 and the foundations above |
 | 4. Big bets and showcase | DESIGN-011 to 015, A09, A10 | Stage 3 and the Aurora overlay components |
 
+**Engineering items filed in Stage 0 (2026-11-29).** Prerequisites of the redesign; `ENG-ICONS` is `DESIGN-A05`.
+
+| ID | Item | Category | I | R | E | Score | Depends on |
+|---|---|---|---|---|---|---|---|
+| [ENG-FONTS](roadmap/ENG-FONTS-self-host-fonts.md) | Self-host the docs fonts and drop the Google Fonts links | Assets / Performance | 3 | 2 | 2 | 20 | DESIGN-A04 |
+| [ENG-LOCALE](roadmap/ENG-LOCALE-split-locale-per-route.md) | Split `en.json` per route instead of importing it eagerly | Docs / Performance | 3 | 3 | 3 | 18 | none (DESIGN-013 and the command palette index wait for it) |
+| [ENG-META](roadmap/ENG-META-per-route-title-and-description.md) | Per-route `<title>` and description | Docs / SEO and accessibility | 2 | 2 | 2 | 16 | none |
+| [ENG-HISTORY](roadmap/ENG-HISTORY-history-mode-and-prerender.md) | History-mode routing and prerendered docs pages | Docs / Delivery | 3 | 4 | 4 | 14 | ENG-META, DESIGN-A03 |
+| [ENG-BUDGET](roadmap/ENG-BUDGET-entry-size-budget.md) | A script that measures the entry and first-load budget | Tooling / Performance | 3 | 2 | 2 | 20 | none |
+
 ## 5. Sequencing notes
 
 1. **Phase 0 first.** Without BENCH-006/007/008 no PERF item can be accepted under the performance gate; without UNIT-008 and UNIT-009 the thresholds and easing refactors have no net.

@@ -1571,8 +1571,8 @@ The shared gates in §5.2 apply to every item. The **entry-budget gate is replac
 - [ ] **Docs gate** (`roadmap/README.md`): `npm run check:docs` and `npm run build --workspace=re-flux-docs` pass. Contract scripts whose literals change are updated in the same PR, and each such script is named in the PR. The likely ones are `check-home-experience.mjs`, `check-visual-lab*.mjs`, `check-playground-layout.mjs` and `check-ui-framework.mjs`.
 - [ ] `npm run check:scss-tokens` passes.
 - [ ] **Entry budget:**
-  - Measure with `gzip -c apps/docs/dist/assets/index-*.js | wc -c` and `gzip -c apps/docs/dist/assets/index-*.css | wc -c` after the build.
-  - Each figure must not exceed the pre-item value by more than **512 bytes**. The current baseline is 98 908 B JS and 81 157 B CSS from the 2026-11-22 dist; re-baseline when ENG-ICONS, ENG-FONTS or ENG-LOCALE land.
+  - Measure after the build with `cd apps/docs/dist && for f in $(grep -o 'assets/[^"]*\.js' index.html); do gzip -c "$f"; done | wc -c` (every script and modulepreload in `index.html`) and `gzip -c assets/index-*.css | wc -c`. The old command (`index-*.js` only) no longer measures the entry: Vite now splits it into `index-*.js`, `app-*.js` and a small `useApi-*.js`.
+  - Each figure must not exceed the pre-item value by more than **512 bytes**. The current baseline (re-measured 2026-11-29 on the `0.5.0` build, Stage 0) is **99 298 B JS** (21 669 + 77 136 + 493) and **81 398 B CSS**; the 2026-11-22 baseline was 98 908 B and 81 157 B. Re-baseline when ENG-ICONS, ENG-FONTS or ENG-LOCALE land.
   - Any new route or lazy chunk states its gzip ceiling in the item and is measured the same way.
 - [ ] Reduced motion: the DESIGN-002 smoke suite passes with `reducedMotion: 'reduce'` emulated, and no new scene schedules frames while reduced. Check this with the harness's RAF counter: no `requestAnimationFrame` call during the last 1 s on that route, measured on the **production build**.
 - [ ] axe (DESIGN-002): **0 serious or critical violations** on the routes the item touches.
