@@ -488,6 +488,74 @@ async function checkTelemetryDock(browser, origin) {
   return problems;
 }
 
+/** DESIGN-013: the command palette opens from the keyboard anywhere, ranks the API first, and runs actions. */
+async function checkCommandPalette(browser, origin) {
+  const problems = [];
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/#/docs/introduction`, { waitUntil: 'load' });
+    await page.waitForTimeout(800);
+    await page.locator('#main-content').focus();
+    await page.keyboard.press('Control+k');
+    const combobox = page.getByRole('combobox');
+    await combobox.waitFor({ state: 'visible', timeout: 8000 });
+    await page.waitForTimeout(300);
+    if (!(await combobox.evaluate((node) => node === document.activeElement)))
+      problems.push('the combobox is not focused on open');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    if (await combobox.isVisible()) problems.push('Escape did not close the palette');
+    const restored = await page.evaluate(() => document.activeElement?.id);
+    if (restored !== 'main-content') problems.push(`focus returned to "${restored}", expected #main-content`);
+
+    await page.keyboard.press('Meta+k');
+    await combobox.waitFor({ state: 'visible' });
+    await combobox.fill('retarget');
+    await page.waitForTimeout(200);
+    const first = (await page.getByRole('option').first().locator('.command-palette__title').textContent())?.trim();
+    if (first !== 'RetargetableMotion')
+      problems.push(`the first result for "retarget" is "${first}", expected RetargetableMotion`);
+    const status = (
+      await page
+        .locator('[role="status"]')
+        .filter({ hasText: /result/ })
+        .first()
+        .textContent()
+    )?.trim();
+    if (!/^\d+ results?$/.test(status ?? '')) problems.push(`the count region reads "${status}"`);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => location.hash.startsWith('#/docs/api-reference'), null, { timeout: 8000 });
+    await page.waitForTimeout(600);
+    const filtered = await page.locator('.docs-api-reference input').first().inputValue();
+    if (filtered !== 'RetargetableMotion') problems.push(`the API reference was preselected with "${filtered}"`);
+    if (page.url().includes('RetargetableMotion')) problems.push('the preselected entry leaked into the URL');
+
+    await page.keyboard.press('Control+k');
+    await combobox.waitFor({ state: 'visible' });
+    await combobox.fill('pause all');
+    await page.waitForTimeout(200);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(500);
+    const pressed = await page.locator('.site-motion-switch au-button').getAttribute('aria-pressed');
+    if (pressed !== 'true') problems.push(`the header switch is aria-pressed="${pressed}" after "Pause all motion"`);
+
+    const filter = page.locator('.docs-api-reference input').first();
+    await filter.focus();
+    await page.keyboard.press('/');
+    await page.waitForTimeout(400);
+    if (await combobox.isVisible()) problems.push('"/" opened the palette while a text input was focused');
+    await page.locator('#main-content').focus();
+    await page.keyboard.press('/');
+    await combobox
+      .waitFor({ state: 'visible', timeout: 4000 })
+      .catch(() => problems.push('"/" did not open the palette outside inputs'));
+  } finally {
+    await context.close();
+  }
+  return problems;
+}
+
 /** DESIGN-008: the page is the timeline: rail progress follows scroll, chapters are reachable without hashes, posters replace pinning. */
 async function checkHomeStory(browser, origin) {
   const problems = [];
@@ -792,6 +860,26 @@ try {
       if (size > 8192) failures.push(`the dock chunk is ${size} B gzip, over the 8 KB budget`);
       if (readFileSync(path.join(distDirectory, 'index.html'), 'utf8').includes(chunk))
         failures.push('the dock chunk is referenced from index.html');
+    }
+  }
+  if (!selfTest && !updateKnown) {
+    const paletteProblems = await checkCommandPalette(browser, server.origin);
+    process.stdout.write(`${paletteProblems.length === 0 ? '✓' : '✗'} command palette\n`);
+    for (const problem of paletteProblems) {
+      process.stdout.write(`    ${problem}\n`);
+      failures.push(`command palette: ${problem}`);
+    }
+    const paletteAssets = readdirSync(path.join(distDirectory, 'assets'));
+    const uiChunks = paletteAssets.filter((file) => /^CommandPalette-.*\.js$/.test(file));
+    const indexChunks = paletteAssets.filter((file) => /^search-index-.*\.js$/.test(file));
+    if (uiChunks.length !== 1) failures.push(`expected one CommandPalette chunk, found ${uiChunks.length}`);
+    if (indexChunks.length !== 1) failures.push(`expected one search-index chunk, found ${indexChunks.length}`);
+    const html = readFileSync(path.join(distDirectory, 'index.html'), 'utf8');
+    for (const [chunk, limit] of [...uiChunks.map((c) => [c, 6144]), ...indexChunks.map((c) => [c, 15360])]) {
+      const size = gzipSync(readFileSync(path.join(distDirectory, 'assets', chunk))).length;
+      process.stdout.write(`palette chunk ${chunk}: ${size} B gzip\n`);
+      if (size > limit) failures.push(`the palette chunk ${chunk} is ${size} B gzip, over ${limit} B`);
+      if (html.includes(chunk)) failures.push(`${chunk} is referenced from index.html`);
     }
   }
   if (!selfTest && !updateKnown) {

@@ -3458,6 +3458,23 @@
           "viewTheTypeScript": "@ref:app.view.common.actions.viewTypeScript",
           "percentAriaValueText": "{percent} percent"
         }
+      },
+      "commandPalette": {
+        "label": "Command palette",
+        "inputLabel": "Command palette search",
+        "placeholder": "Search the API, pages and actions",
+        "resultCount": "{count} results",
+        "oneResult": "1 result",
+        "noResults": "No results",
+        "listLabel": "Results",
+        "kindPage": "Page",
+        "kindApi": "API",
+        "kindAction": "Action",
+        "pauseAllMotion": "Pause all motion",
+        "resumeMotion": "Resume motion",
+        "pauseAllMotionHint": "Stops every scene on the site until you resume",
+        "resumeMotionHint": "Lets the scenes run again",
+        "osReducedMotionHint": "Your system already asks for reduced motion"
       }
     }
   }

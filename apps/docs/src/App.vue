@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute } from 'vue-router';
 import { useAppStore } from './stores/app';
 import TelemetryDockToggle from './components/TelemetryDockToggle.vue';
-import { osPrefersReducedMotion, readMotionOverride, setMotionOverride } from './motion/pageMotion';
+import { MOTION_EVENT, osPrefersReducedMotion, readMotionOverride, setMotionOverride } from './motion/pageMotion';
+import { isPaletteShortcut } from './utils/paletteSearch';
+
+/** DESIGN-013: the palette (UI, index and `au-dialog`) loads on the first Ctrl/Meta+K or `/`. */
+const CommandPalette = defineAsyncComponent(() => import('./components/CommandPalette.vue'));
 
 const route = useRoute();
 const appStore = useAppStore();
@@ -33,6 +37,29 @@ function isActive(to: string): boolean {
   if (to === '/benchmarks') return route.name === 'benchmarks';
   return route.path === to;
 }
+
+const paletteArmed = ref(false);
+const paletteToken = ref(0);
+
+function onGlobalKeydown(event: KeyboardEvent): void {
+  if (!isPaletteShortcut(event)) return;
+  event.preventDefault();
+  paletteArmed.value = true;
+  paletteToken.value += 1;
+}
+
+function syncMotionSwitch(): void {
+  motionPaused.value = readMotionOverride(document.documentElement) === 'paused';
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onGlobalKeydown);
+  window.addEventListener(MOTION_EVENT, syncMotionSwitch);
+});
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onGlobalKeydown);
+  window.removeEventListener(MOTION_EVENT, syncMotionSwitch);
+});
 
 function toggleMotion(): void {
   if (osReducedMotion.value) return;
@@ -112,6 +139,8 @@ watch(() => route.fullPath, async () => {
         </div>
       </div>
     </header>
+
+    <CommandPalette v-if="paletteArmed" :token="paletteToken" />
 
     <main id="main-content" class="site-main" :class="{ 'docs-main': isDocsRoute }" tabindex="-1">
       <RouterView />

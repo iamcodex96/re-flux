@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc --noEmit -p tsconfig.app.json && vite build && node ../../scripts/check-built-route-fallback.mjs",
+    "build": "node ../../scripts/build-search-index.mjs && vue-tsc --noEmit -p tsconfig.app.json && vite build && node ../../scripts/check-built-route-fallback.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

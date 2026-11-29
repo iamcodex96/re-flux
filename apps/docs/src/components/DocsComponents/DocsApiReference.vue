@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { debounce } from '@re-code/basics/function/debounce';
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import { useAppStore } from '../../stores/app';
 
 type ApiCategory = 'core' | 'values' | 'composition' | 'physics' | 'streams' | 'gestures' | 'timing' | 'lifecycle' | 'scheduler' | 'utilities' | 'steering';
@@ -29,6 +30,23 @@ function getCategoryLabel(categoryKey: ApiEntry['category']): string {
 const filteredEntries = computed(() => entries.value.filter((entry) => (category.value === 'all' || entry.category === category.value)
   && `${entry.name} ${entry.signature} ${entry.description} ${getCategoryLabel(entry.category)}`.toLowerCase().includes(appliedQuery.value.trim().toLowerCase())));
 const copiedName = ref('');
+const router = useRouter();
+let removeAfterEach: (() => void) | undefined;
+
+/** DESIGN-013: the command palette hands over an entry through router state, never a hash. */
+function applyPreselectedEntry(): void {
+  const name: unknown = (window.history.state as { apiEntry?: unknown } | null)?.apiEntry;
+  if (typeof name !== 'string' || !name) return;
+  category.value = 'all';
+  query.value = name;
+  appliedQuery.value = name;
+  void nextTick(() => document.getElementById('api-operators')?.scrollIntoView({ block: 'start' }));
+}
+
+onMounted(() => {
+  applyPreselectedEntry();
+  removeAfterEach = router.afterEach(applyPreselectedEntry);
+});
 let copyFeedbackTimeout: number | undefined;
 
 async function copyImport(entry: ApiEntry): Promise<void> {
@@ -43,6 +61,7 @@ async function copyImport(entry: ApiEntry): Promise<void> {
 }
 
 onBeforeUnmount(() => {
+  removeAfterEach?.();
   window.clearTimeout(copyFeedbackTimeout);
   applyQuery.cancel();
 });
