@@ -567,7 +567,7 @@
     &:focus-visible + .ui-switch__track { outline: var(--rx-border-width-strong) solid rgb(var(--rx-theme-primary)); outline-offset: var(--rx-space-fine); }
     &:checked + .ui-switch__track { background: rgb(var(--rx-theme-primary)); }
     &:checked + .ui-switch__track .ui-switch__thumb { transform: translateX(1rem); background: rgb(var(--rx-theme-on-primary)); }
-    &:disabled + .ui-switch__track { opacity: 0.5; }
+    &:disabled + .ui-switch__track { opacity: var(--rx-disabled-opacity); }
   }
 
   &__track {
@@ -605,7 +605,7 @@
     accent-color: rgb(var(--rx-theme-primary));
     cursor: pointer;
 
-    &:disabled { opacity: 0.5; cursor: not-allowed; }
+    &:disabled { opacity: var(--rx-disabled-opacity); cursor: not-allowed; }
   }
 }
 

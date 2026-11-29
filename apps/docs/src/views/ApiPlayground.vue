@@ -210,87 +210,87 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="playground-route playground-route--api api-playground">
-<UiRow align="stretch">
-      <UiCol cols="12" lg="5">
-        <UiCard variant="outlined" rounded="lg" class="h-100">
+<div class="rx-grid" style="align-items: stretch">
+      <div class="rx-col" style="--rx-col-span: 12; --rx-col-lg: 5">
+        <div class="h-100"><au-card variant="outlined" padding="none">
           <div class="api-example-header">
             <div class="api-example-eyebrow text-primary">{{ copy.staticText.text01HeadlessValues }}</div>
             <h2 class="api-example-title">{{ copy.staticText.typedKeyframes }}</h2>
             <p class="api-example-description">{{ copy.staticText.offsetsAreNormalizedTo01EachKeyframeCanOverrideTheEasingUsedByItsOutgoingSegment }}</p>
           </div>
-          <UiDivider />
-          <UiCardText class="pa-4 pa-md-5">
+          <hr class="rx-divider" />
+          <div class="rx-card__body pa-4 pa-md-5">
             <div class="api-keyframe-stage mb-4">
               <div class="api-keyframe-grid" />
               <div class="api-keyframe-track" />
               <div class="api-keyframe-object" :style="{ left: sequenceLeft }">{{ Math.round(sequenceValue) }}</div>
               <div class="api-keyframe-markers"><span>0</span><span>140</span><span>70</span><span>180</span></div>
             </div>
-            <UiRow dense class="mb-3">
-              <UiCol cols="4"><UiSheet color="surface-variant" rounded="lg" class="pa-3"><div class="text-caption text-medium-emphasis">{{ copy.staticText.value }}</div><div class="text-body-1 font-weight-bold">{{ sequenceValue.toFixed(1) }}</div></UiSheet></UiCol>
-              <UiCol cols="4"><UiSheet color="surface-variant" rounded="lg" class="pa-3"><div class="text-caption text-medium-emphasis">{{ copy.staticText.progress }}</div><div class="text-body-1 font-weight-bold">{{ Math.round(sequenceProgress * 100) }}%</div></UiSheet></UiCol>
-              <UiCol cols="4"><UiSheet color="surface-variant" rounded="lg" class="pa-3"><div class="text-caption text-medium-emphasis">{{ copy.staticText.state }}</div><div class="text-body-1 font-weight-bold">{{ sequenceStateLabel }}</div></UiSheet></UiCol>
-            </UiRow>
+            <div class="rx-grid rx-grid--dense mb-3">
+              <div class="rx-col" style="--rx-col-span: 4"><div class="rx-sheet pa-3"><div class="text-caption text-medium-emphasis">{{ copy.staticText.value }}</div><div class="text-body-1 font-weight-bold">{{ sequenceValue.toFixed(1) }}</div></div></div>
+              <div class="rx-col" style="--rx-col-span: 4"><div class="rx-sheet pa-3"><div class="text-caption text-medium-emphasis">{{ copy.staticText.progress }}</div><div class="text-body-1 font-weight-bold">{{ Math.round(sequenceProgress * 100) }}%</div></div></div>
+              <div class="rx-col" style="--rx-col-span: 4"><div class="rx-sheet pa-3"><div class="text-caption text-medium-emphasis">{{ copy.staticText.state }}</div><div class="text-body-1 font-weight-bold">{{ sequenceStateLabel }}</div></div></div>
+            </div>
             <LabeledSlider :model-value="sequenceProgress" :label="copy.staticText.seekKeyframeSequence" :min="0" :max="1" :step="0.01" class="mb-3" @update:model-value="seekSequence" />
             <div class="d-flex flex-wrap ga-2">
-              <UiButton color="primary" prepend-icon="play" @click="playSequence">{{ copy.staticText.play }}</UiButton>
-              <UiButton color="primary" variant="outlined" prepend-icon="rotate-ccw" @click="restartSequence">{{ copy.staticText.restart }}</UiButton>
-              <UiButton variant="outlined" prepend-icon="square" @click="stopSequence">{{ copy.staticText.stop }}</UiButton>
+              <au-button variant="primary" @click="playSequence"><au-icon icon="play" decorative /> {{ copy.staticText.play }}</au-button>
+              <au-button variant="outline" @click="restartSequence"><au-icon icon="rotate-ccw" decorative /> {{ copy.staticText.restart }}</au-button>
+              <au-button variant="outline" @click="stopSequence"><au-icon icon="square" decorative /> {{ copy.staticText.stop }}</au-button>
             </div>
-            <UiExpansionPanels variant="accordion" class="mt-5">
-              <UiExpansionPanel :title="copy.staticText.viewTheTypescript">
-                <UiExpansionPanelText><pre class="api-code"><code>{{ sequenceCode }}</code></pre></UiExpansionPanelText>
-              </UiExpansionPanel>
-            </UiExpansionPanels>
-          </UiCardText>
-        </UiCard>
-      </UiCol>
+            <div class="rx-accordion mt-5">
+              <details class="rx-accordion__item"><summary class="rx-accordion__title">{{ copy.staticText.viewTheTypescript }}</summary><div class="rx-accordion__content">
+                <div class="rx-accordion__text"><pre class="api-code"><code>{{ sequenceCode }}</code></pre></div>
+              </div></details>
+            </div>
+          </div>
+        </au-card></div>
+      </div>
 
-      <UiCol cols="12" lg="7">
-        <UiCard variant="outlined" rounded="lg" class="h-100">
+      <div class="rx-col" style="--rx-col-span: 12; --rx-col-lg: 7">
+        <div class="h-100"><au-card variant="outlined" padding="none">
           <div class="api-example-header">
             <div class="api-example-eyebrow text-secondary">{{ copy.staticText.text02DomTargets }}</div>
             <h2 class="api-example-title">{{ copy.staticText.selectorsArraysAndStagger }}</h2>
             <p class="api-example-description">{{ copy.staticText.passASelectorAnElementOrAnIterableSuchAsANodelistEveryTargetAndPropertySharesOneTimeline }}</p>
           </div>
-          <UiDivider />
-          <UiCardText class="pa-4 pa-md-5">
+          <hr class="rx-divider" />
+          <div class="rx-card__body pa-4 pa-md-5">
             <div class="api-demo-stage mb-4" :aria-label="copy.staticText.fiveElementsAnimatedByOneSelector">
               <div v-for="index in demoCount" :key="index" class="api-demo-item" :data-index="index">{{ String(index).padStart(2, '0') }}</div>
             </div>
             <div class="d-flex flex-wrap align-center ga-2 mb-4">
-              <UiChip size="small" variant="tonal" color="primary">{{ copy.staticText.selectorApiDemoItem }}</UiChip>
-              <UiChip size="small" variant="tonal" color="secondary">{{ copy.staticText.propertySpecificTiming }}</UiChip>
-              <UiChip size="small" variant="tonal" :color="domState === 'playing' ? 'success' : 'default'" role="status" aria-live="polite">{{ domStateLabel }}</UiChip>
+              <au-badge variant="soft" color="primary" size="small" pill>{{ copy.staticText.selectorApiDemoItem }}</au-badge>
+              <au-badge variant="soft" color="secondary" size="small" pill>{{ copy.staticText.propertySpecificTiming }}</au-badge>
+              <au-badge variant="soft" :color="domState === 'playing' ? 'success' : 'neutral'" size="small" pill role="status" aria-live="polite">{{ domStateLabel }}</au-badge>
             </div>
-            <UiRow dense class="mb-2">
-              <UiCol cols="6"><LabeledSlider v-model="domDuration" :label="copy.staticText.durationMs" :min="200" :max="1400" :step="50" /></UiCol>
-              <UiCol cols="6"><LabeledSlider v-model="domStagger" :label="copy.staticText.staggerMs" :min="0" :max="180" :step="5" /></UiCol>
-            </UiRow>
+            <div class="rx-grid rx-grid--dense mb-2">
+              <div class="rx-col" style="--rx-col-span: 6"><LabeledSlider v-model="domDuration" :label="copy.staticText.durationMs" :min="200" :max="1400" :step="50" /></div>
+              <div class="rx-col" style="--rx-col-span: 6"><LabeledSlider v-model="domStagger" :label="copy.staticText.staggerMs" :min="0" :max="180" :step="5" /></div>
+            </div>
             <div class="d-flex flex-wrap ga-2 mb-4">
-              <UiButton color="primary" prepend-icon="play" @click="playDOMAnimation">{{ copy.staticText.play }}</UiButton>
-              <UiButton variant="outlined" prepend-icon="rotate-ccw" @click="resetDOMAnimation">{{ copy.staticText.applyAndReset }}</UiButton>
-              <UiButton variant="outlined" prepend-icon="brush-cleaning" @click="disposeDOMAnimation">{{ copy.staticText.dispose }}</UiButton>
+              <au-button variant="primary" @click="playDOMAnimation"><au-icon icon="play" decorative /> {{ copy.staticText.play }}</au-button>
+              <au-button variant="outline" @click="resetDOMAnimation"><au-icon icon="rotate-ccw" decorative /> {{ copy.staticText.applyAndReset }}</au-button>
+              <au-button variant="outline" @click="disposeDOMAnimation"><au-icon icon="brush-cleaning" decorative /> {{ copy.staticText.dispose }}</au-button>
             </div>
             <p class="text-body-2 text-medium-emphasis mb-3">{{ copy.staticText.eachPropertyCanDefineItsOwnValuesOrExplicitKeyframesDurationDelayEasingRepeatAndYoyoBehaviorGlobalTimingOptionsAreFallbacksAStaggerDelayIsAddedToEachPropertySDelayCall }} <code>dispose()</code> {{ copy.staticText.toRestoreInlineStylesAndReleaseBindings }}</p>
-            <UiExpansionPanels variant="accordion">
-              <UiExpansionPanel :title="copy.staticText.viewTheTypescript">
-                <UiExpansionPanelText><pre class="api-code"><code>{{ domCode }}</code></pre></UiExpansionPanelText>
-              </UiExpansionPanel>
-            </UiExpansionPanels>
-          </UiCardText>
-        </UiCard>
-      </UiCol>
-    </UiRow>
+            <div class="rx-accordion">
+              <details class="rx-accordion__item"><summary class="rx-accordion__title">{{ copy.staticText.viewTheTypescript }}</summary><div class="rx-accordion__content">
+                <div class="rx-accordion__text"><pre class="api-code"><code>{{ domCode }}</code></pre></div>
+              </div></details>
+            </div>
+          </div>
+        </au-card></div>
+      </div>
+    </div>
 
-    <UiCard variant="outlined" rounded="lg" class="mt-6 composition-helper-card">
+    <div class="mt-6 composition-helper-card"><au-card variant="outlined" padding="none">
       <div class="api-example-header">
         <div class="api-example-eyebrow text-secondary">{{ copy.staticText.text03CompositionHelpers }}</div>
         <h2 class="api-example-title">{{ copy.staticText.sequenceParallelAndStaggeredTimelines }}</h2>
         <p class="api-example-description">{{ copy.staticText.composeHeadlessAnimatableitemsWithoutWritingManualOffsetsSwitchModesToCompareEachTimingModel }}</p>
       </div>
-      <UiDivider />
-      <UiCardText class="pa-4 pa-md-5">
+      <hr class="rx-divider" />
+      <div class="rx-card__body pa-4 pa-md-5">
         <div class="composition-helper-stage mb-4" role="img" :aria-label="copy.staticText.threeAnimatedTracksShowingTheSelectedTimelineComposition">
           <div v-for="(progress, index) in compositionProgress" :key="index" class="composition-helper-track">
             <span class="composition-helper-track__label">{{ ['A', 'B', 'C'][index] }}</span>
@@ -302,19 +302,19 @@ onBeforeUnmount(() => {
         </div>
         <p class="text-caption text-medium-emphasis mb-3">{{ copy.staticText.compositionDurationSummary.replace('{duration}', String(compositionDuration)) }}</p>
         <div class="d-flex flex-wrap ga-2 mb-4" role="group" :aria-label="copy.staticText.chooseTimelineComposition">
-          <UiButton :variant="compositionMode === 'sequence' ? 'flat' : 'outlined'" color="primary" @click="playComposition('sequence')">{{ copy.staticText.sequence }}</UiButton>
-          <UiButton :variant="compositionMode === 'parallel' ? 'flat' : 'outlined'" color="primary" @click="playComposition('parallel')">{{ copy.staticText.parallel }}</UiButton>
-          <UiButton :variant="compositionMode === 'staggered' ? 'flat' : 'outlined'" color="primary" @click="playComposition('staggered')">{{ copy.staticText.staggeredFromCenter }}</UiButton>
+          <au-button :variant="compositionMode === 'sequence' ? 'primary' : 'outline'" @click="playComposition('sequence')">{{ copy.staticText.sequence }}</au-button>
+          <au-button :variant="compositionMode === 'parallel' ? 'primary' : 'outline'" @click="playComposition('parallel')">{{ copy.staticText.parallel }}</au-button>
+          <au-button :variant="compositionMode === 'staggered' ? 'primary' : 'outline'" @click="playComposition('staggered')">{{ copy.staticText.staggeredFromCenter }}</au-button>
         </div>
-        <UiExpansionPanels variant="accordion">
-          <UiExpansionPanel :title="copy.staticText.viewTheTypescript"><UiExpansionPanelText><pre class="api-code"><code>{{ compositionCode }}</code></pre></UiExpansionPanelText></UiExpansionPanel>
-        </UiExpansionPanels>
-      </UiCardText>
-    </UiCard>
+        <div class="rx-accordion">
+          <details class="rx-accordion__item"><summary class="rx-accordion__title">{{ copy.staticText.viewTheTypescript }}</summary><div class="rx-accordion__content"><div class="rx-accordion__text"><pre class="api-code"><code>{{ compositionCode }}</code></pre></div></div></details>
+        </div>
+      </div>
+    </au-card></div>
 
-    <UiAlert type="info" variant="tonal" density="comfortable" class="mt-6">
+    <div class="mt-6"><au-alert variant="info">
       <strong>{{ copy.staticText.headlessByDesign }}</strong> {{ copy.staticText.import }} <code>keyframes</code> {{ copy.staticText.from }} <code>@re-code/flux</code> {{ copy.staticText.forGenericValuesImport }} <code>animate</code> {{ copy.staticText.from }} <code>@re-code/flux/dom</code> {{ copy.staticText.onlyWhenYouWantSelectorResolutionAndCssPropertyBinding }}
-    </UiAlert>
+    </au-alert></div>
   </div>
 </template>
 

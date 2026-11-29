@@ -60,7 +60,7 @@
 .docs-section-heading__meta { margin-left: auto; color: var(--rx-color-text-muted); font: var(--rx-font-weight-semibold) var(--rx-font-size-small-label)/var(--rx-line-height-label) var(--rx-font-mono), monospace; letter-spacing: var(--rx-tracking-meta); text-transform: uppercase; text-align: right; }
 .docs-section-eyebrow { margin: 0 0 var(--rx-space-1); color: var(--rx-color-secondary); font: var(--rx-font-weight-bold) var(--rx-font-size-small-label)/var(--rx-line-height-label) var(--rx-font-mono), monospace; letter-spacing: var(--rx-tracking-meta); text-transform: uppercase; }
 .docs-section-intro { max-width: 78ch; margin: 0 0 var(--rx-space-4); color: var(--rx-color-text-muted); font-size: var(--rx-font-size-ui-large); line-height: var(--rx-line-height-readable); }
-.docs-section-heading > .ui-avatar { flex: 0 0 auto; margin-top: var(--rx-space-px); }
+.docs-section-heading > au-badge { flex: 0 0 auto; margin-top: var(--rx-space-px); }
 .docs-section-heading > div { min-width: 0; flex: 1 1 auto; }
 .docs-section-heading h2 { margin: 0; font-size: var(--rx-font-size-xl); line-height: var(--rx-line-height-ui); letter-spacing: var(--rx-tracking-tight); overflow-wrap: break-word; }
 .docs-section-heading p:not(.docs-section-eyebrow) { margin: var(--rx-space-1) 0 0; color: var(--rx-color-text-muted); font-size: var(--rx-font-size-ui); line-height: var(--rx-line-height-normal); }

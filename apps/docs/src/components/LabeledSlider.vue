@@ -20,7 +20,9 @@ const emit = defineEmits<{
   'update:modelValue': [value: number];
 }>();
 
-const labelId = `slider-label-${useId()}`;
+const uid = useId();
+const labelId = `slider-label-${uid}`;
+const inputId = `slider-input-${uid}`;
 
 function updateValue(value: number | number[]): void {
   const normalized = Array.isArray(value) ? value[0] : value;
@@ -33,20 +35,24 @@ function updateValue(value: number | number[]): void {
 <template>
   <div class="labeled-slider" v-bind="$attrs">
     <div class="labeled-slider__heading">
-      <UiLabel :id="labelId" class="labeled-slider__label">{{ props.label }}</UiLabel>
-      <UiChip v-if="props.valueText !== undefined" size="x-small" color="primary" variant="tonal">
+      <label :id="labelId" :for="inputId" class="labeled-slider__label">{{ props.label }}</label>
+      <au-badge v-if="props.valueText !== undefined" variant="soft" color="primary" size="small" pill>
         {{ props.valueText }}
-      </UiChip>
+      </au-badge>
     </div>
-    <UiSlider
-      :model-value="props.modelValue"
-      :min="props.min"
-      :max="props.max"
-      :step="props.step"
-      :disabled="props.disabled"
-      :aria-labelledby="labelId"
-      hide-details
-      @update:model-value="updateValue"
-    />
+    <div class="rx-range">
+      <input
+        :id="inputId"
+        class="rx-range__input"
+        type="range"
+        :value="props.modelValue"
+        :min="props.min"
+        :max="props.max"
+        :step="props.step"
+        :disabled="props.disabled"
+        :aria-labelledby="labelId"
+        @input="updateValue(Number(($event.target as HTMLInputElement).value))"
+      />
+    </div>
   </div>
 </template>

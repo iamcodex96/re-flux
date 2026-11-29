@@ -125,40 +125,40 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <UiRow>
-  <UiCol cols="12" lg="6">
-    <UiCard variant="outlined" class="motion-playground-card h-100">
-      <UiCardTitle class="pa-4">
+  <div class="rx-grid">
+  <div class="rx-col" style="--rx-col-span: 12; --rx-col-lg: 6">
+    <div class="motion-playground-card h-100"><au-card variant="outlined" padding="none">
+      <div class="rx-card__title pa-4">
         <div class="text-overline text-secondary">{{ copy.staticText.text05DECLARATIVERETARGETING }}</div>
         <h2 class="text-h6 ma-0">{{ copy.staticText.retargetFromAnObservable }}</h2>
         <p class="text-body-2 text-medium-emphasis mt-2 mb-0">{{ copy.staticText.eachTargetEntersOneRxJSStreamThedf2d23 }}</p>
-      </UiCardTitle>
-      <UiDivider />
-      <UiCardText class="pa-4 pa-md-5">
+      </div>
+      <hr class="rx-divider" />
+      <div class="rx-card__body pa-4 pa-md-5">
         <div class="stream-adapter-stage mb-4" :aria-label="copy.staticText.domStyleAdapterPreview">
           <div ref="adapterPreview" class="stream-adapter-preview">{{ copy.staticText.re }}</div>
         </div>
         <div class="d-flex flex-wrap ga-2 mb-4">
-          <UiButton v-for="target in [8, 28, 52, 76, 96]" :key="target" variant="tonal" color="primary" @click="sendStreamValue(target)">{{ copy.staticText.to }} {{ target }}</UiButton>
+          <au-button variant="secondary" v-for="target in [8, 28, 52, 76, 96]" :key="target" @click="sendStreamValue(target)">{{ copy.staticText.to }} {{ target }}</au-button>
         </div>
-        <UiRow dense class="mb-4">
-          <UiCol cols="6"><MetricTile :label="copy.staticText.motionValue" :value="retargetedValue.toFixed(2)" /></UiCol>
-          <UiCol cols="6"><MetricTile :label="copy.staticText.velocity" :value="`${retargetedVelocity.toFixed(1)} units/s`" /></UiCol>
-        </UiRow>
+        <div class="rx-grid rx-grid--dense mb-4">
+          <div class="rx-col" style="--rx-col-span: 6"><MetricTile :label="copy.staticText.motionValue" :value="retargetedValue.toFixed(2)" /></div>
+          <div class="rx-col" style="--rx-col-span: 6"><MetricTile :label="copy.staticText.velocity" :value="`${retargetedVelocity.toFixed(1)} units/s`" /></div>
+        </div>
         <p class="text-caption text-medium-emphasis mb-2">{{ copy.staticText.thePreviewIsAnimatedBy }} <code>bindStyle()</code> {{ copy.staticText.from }} <code>@re-code/flux/dom</code>{{ copy.staticText.notByVueSInlineStyleBinding }}</p>
         <pre class="motion-code"><code>{{ retargetStreamCode }}</code></pre>
-      </UiCardText>
-    </UiCard>
-  </UiCol>
-  <UiCol cols="12" lg="6">
-    <UiCard variant="outlined" class="motion-playground-card h-100">
-      <UiCardTitle class="pa-4">
+      </div>
+    </au-card></div>
+  </div>
+  <div class="rx-col" style="--rx-col-span: 12; --rx-col-lg: 6">
+    <div class="motion-playground-card h-100"><au-card variant="outlined" padding="none">
+      <div class="rx-card__title pa-4">
         <div class="text-overline text-primary">{{ copy.staticText.text06REALTIMESTREAMS }}</div>
         <h2 class="text-h6 ma-0">{{ copy.staticText.smoothIrregularSamples }}</h2>
         <p class="text-body-2 text-medium-emphasis mt-2 mb-0">{{ copy.staticText.sendValuesAtIrregularTimesTheGraphec47eb }}</p>
-      </UiCardTitle>
-      <UiDivider />
-      <UiCardText class="pa-4 pa-md-5">
+      </div>
+      <hr class="rx-divider" />
+      <div class="rx-card__body pa-4 pa-md-5">
         <div class="stream-chart mb-3">
           <svg viewBox="0 0 320 120" preserveAspectRatio="none" role="img" :aria-label="copy.staticText.smoothedStreamHistoryAriaLabel.replace('{raw}', String(streamRawValue)).replace('{smoothed}', streamSmoothValue.toFixed(1))">
             <line v-for="y in [12, 36, 60, 84, 108]" :key="y" x1="0" :y1="y" x2="320" :y2="y" class="stream-chart__grid" />
@@ -168,19 +168,19 @@ onBeforeUnmount(() => {
         </div>
         <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-4">
           <div class="text-caption text-medium-emphasis">{{ copy.staticText.dashedLatestInputSolidFrameSmoothedValue }}</div>
-          <UiChip size="small" :color="streamIsStale ? 'warning' : 'success'" variant="tonal">{{ streamIsStale ? copy.staticText.inputStale : copy.staticText.receivingHolding }}</UiChip>
+          <au-badge variant="soft" :color="streamIsStale ? 'warning' : 'success'" size="small" pill>{{ streamIsStale ? copy.staticText.inputStale : copy.staticText.receivingHolding }}</au-badge>
         </div>
         <div class="d-flex flex-wrap ga-2 mb-4">
-          <UiButton v-for="value in [12, 88, 35, 96, 52, 18]" :key="value" variant="tonal" color="secondary" @click="sendStreamValue(value)">{{ copy.staticText.send }} {{ value }}</UiButton>
+          <au-button variant="secondary" v-for="value in [12, 88, 35, 96, 52, 18]" :key="value" @click="sendStreamValue(value)">{{ copy.staticText.send }} {{ value }}</au-button>
         </div>
-        <UiRow dense class="mb-4">
-          <UiCol cols="6"><MetricTile :label="copy.staticText.latestInput" :value="streamRawValue.toFixed(1)" /></UiCol>
-          <UiCol cols="6"><MetricTile :label="copy.staticText.smoothedOutput" :value="streamSmoothValue.toFixed(1)" /></UiCol>
-        </UiRow>
+        <div class="rx-grid rx-grid--dense mb-4">
+          <div class="rx-col" style="--rx-col-span: 6"><MetricTile :label="copy.staticText.latestInput" :value="streamRawValue.toFixed(1)" /></div>
+          <div class="rx-col" style="--rx-col-span: 6"><MetricTile :label="copy.staticText.smoothedOutput" :value="streamSmoothValue.toFixed(1)" /></div>
+        </div>
         <pre class="motion-code"><code>{{ smoothStreamCode }}</code></pre>
-      </UiCardText>
-    </UiCard>
-  </UiCol>
-</UiRow>
+      </div>
+    </au-card></div>
+  </div>
+</div>
 
 </template>

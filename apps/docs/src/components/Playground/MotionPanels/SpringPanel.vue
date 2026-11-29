@@ -63,14 +63,14 @@ onBeforeUnmount(() => motion.value.dispose());
 </script>
 
 <template>
-  <UiCard variant="outlined" class="motion-playground-card">
-    <UiCardTitle class="pa-4">
+  <div class="motion-playground-card"><au-card variant="outlined" padding="none">
+    <div class="rx-card__title pa-4">
       <div class="text-overline text-secondary">{{ copy.staticText.text02RETARGETING }}</div>
       <h2 class="text-h6 ma-0">{{ copy.staticText.springMotion }}</h2>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-0">{{ copy.staticText.changeTheTargetWhileMovingPositionAnd2ea5b8 }}</p>
-    </UiCardTitle>
-    <UiDivider />
-    <UiCardText class="pa-4 pa-md-5">
+    </div>
+    <hr class="rx-divider" />
+    <div class="rx-card__body pa-4 pa-md-5">
       <div class="spring-stage mb-4">
         <div class="spring-stage__rail">
           <div class="spring-stage__target" :class="{ 'spring-stage__target--end': motionTarget > 220 }" :style="{ left: `${Math.min(100, Math.max(0, motionTarget / 300 * 100))}%` }"><span>{{ copy.staticText.target }}</span></div>
@@ -81,44 +81,44 @@ onBeforeUnmount(() => motion.value.dispose());
 
       <div class="text-body-2 font-weight-medium mb-2">{{ copy.staticText.retargetDuringMotion }}</div>
       <div class="d-flex flex-wrap ga-2 mb-5">
-        <UiButton v-for="target in [30, 90, 170, 250]" :key="target" :variant="motionTarget === target ? 'flat' : 'tonal'" :color="motionTarget === target ? 'primary' : 'default'" @click="retarget(target)">{{ copy.staticText.to }} {{ target }}</UiButton>
+        <au-button :variant="motionTarget === target ? 'primary' : 'secondary'" v-for="target in [30, 90, 170, 250]" :key="target" @click="retarget(target)">{{ copy.staticText.to }} {{ target }}</au-button>
       </div>
-      <UiCard variant="tonal" color="secondary" class="mb-5">
-        <UiCardText class="pa-4">
+      <div class="mb-5"><au-card variant="surface" padding="none">
+        <div class="rx-card__body pa-4">
           <div class="text-subtitle-2 font-weight-bold mb-1">{{ copy.staticText.inertiaProjection }}</div>
           <p class="text-caption text-medium-emphasis mb-3">{{ copy.staticText.estimateAnEndpointFromReleaseVelocityUnitse1b43d }}</p>
-          <div class="d-flex justify-end text-body-2 mb-1"><UiChip size="x-small" variant="tonal">{{ releaseVelocity }} {{ copy.staticText.uS }}</UiChip></div>
+          <div class="d-flex justify-end text-body-2 mb-1"><au-badge variant="soft" color="neutral" size="small" pill>{{ releaseVelocity }} {{ copy.staticText.uS }}</au-badge></div>
           <LabeledSlider :label="copy.staticText.releaseVelocityUnitsPerSecond" v-model="releaseVelocity" :min="-1200" :max="1200" :step="40" class="mb-3" />
-          <div class="d-flex justify-end text-body-2 mb-1"><UiChip size="x-small" variant="tonal">{{ inertiaFriction }}</UiChip></div>
+          <div class="d-flex justify-end text-body-2 mb-1"><au-badge variant="soft" color="neutral" size="small" pill>{{ inertiaFriction }}</au-badge></div>
           <LabeledSlider :label="copy.staticText.inertiaFriction" v-model="inertiaFriction" :min="2" :max="12" :step="1" class="mb-3" />
           <div class="d-flex flex-wrap align-center ga-3">
-            <UiButton color="secondary" variant="flat" prepend-icon="arrow-big-right" @click="projectRelease">{{ copy.staticText.projectRetarget }}</UiButton>
-            <UiChip v-if="projectedTarget !== null" role="status" aria-live="polite" variant="outlined">{{ copy.staticText.projectedEndpoint }} {{ projectedTarget.toFixed(1) }}</UiChip>
+            <au-button variant="secondary" @click="projectRelease"><au-icon icon="arrow-big-right" decorative /> {{ copy.staticText.projectRetarget }}</au-button>
+            <au-badge variant="outline" color="neutral" pill v-if="projectedTarget !== null" role="status" aria-live="polite">{{ copy.staticText.projectedEndpoint }} {{ projectedTarget.toFixed(1) }}</au-badge>
           </div>
-        </UiCardText>
-      </UiCard>
+        </div>
+      </au-card></div>
       <div class="mb-4">
-        <div class="d-flex justify-end text-body-2 mb-1"><UiChip size="x-small" variant="tonal">{{ stiffness }}</UiChip></div>
+        <div class="d-flex justify-end text-body-2 mb-1"><au-badge variant="soft" color="neutral" size="small" pill>{{ stiffness }}</au-badge></div>
         <LabeledSlider :label="copy.staticText.springStiffness" v-model="stiffness" :min="60" :max="500" :step="10" />
       </div>
       <div class="mb-4">
-        <div class="d-flex justify-end text-body-2 mb-1"><UiChip size="x-small" variant="tonal">{{ damping }}</UiChip></div>
+        <div class="d-flex justify-end text-body-2 mb-1"><au-badge variant="soft" color="neutral" size="small" pill>{{ damping }}</au-badge></div>
         <LabeledSlider :label="copy.staticText.springDamping" v-model="damping" :min="5" :max="60" :step="1" />
       </div>
       <div class="d-flex flex-wrap ga-2 mb-5">
-        <UiButton color="secondary" variant="tonal" prepend-icon="sliders-vertical" @click="applySpringSettings">{{ copy.staticText.applyPhysics }}</UiButton>
-        <UiButton variant="tonal" prepend-icon="pause" @click="motion.pause()">{{ copy.staticText.pause }}</UiButton>
-        <UiButton variant="tonal" prepend-icon="play" @click="motion.resume()">{{ copy.staticText.resume }}</UiButton>
-        <UiButton variant="tonal" prepend-icon="square" @click="motion.stop()">{{ copy.staticText.stop }}</UiButton>
+        <au-button variant="secondary" @click="applySpringSettings"><au-icon icon="sliders-vertical" decorative /> {{ copy.staticText.applyPhysics }}</au-button>
+        <au-button variant="secondary" @click="motion.pause()"><au-icon icon="pause" decorative /> {{ copy.staticText.pause }}</au-button>
+        <au-button variant="secondary" @click="motion.resume()"><au-icon icon="play" decorative /> {{ copy.staticText.resume }}</au-button>
+        <au-button variant="secondary" @click="motion.stop()"><au-icon icon="square" decorative /> {{ copy.staticText.stop }}</au-button>
       </div>
-      <UiRow dense class="mb-4">
-        <UiCol cols="4"><MetricTile :label="copy.staticText.position" :value="motionValue.toFixed(2)" /></UiCol>
-        <UiCol cols="4"><MetricTile :label="copy.staticText.velocity" :value="motionVelocity.toFixed(2)" /></UiCol>
-        <UiCol cols="4"><MetricTile :label="copy.staticText.state" :value="motionStateLabel" /></UiCol>
-      </UiRow>
+      <div class="rx-grid rx-grid--dense mb-4">
+        <div class="rx-col" style="--rx-col-span: 4"><MetricTile :label="copy.staticText.position" :value="motionValue.toFixed(2)" /></div>
+        <div class="rx-col" style="--rx-col-span: 4"><MetricTile :label="copy.staticText.velocity" :value="motionVelocity.toFixed(2)" /></div>
+        <div class="rx-col" style="--rx-col-span: 4"><MetricTile :label="copy.staticText.state" :value="motionStateLabel" /></div>
+      </div>
       <pre class="motion-code"><code>{{ springCode }}</code></pre>
-    </UiCardText>
-  </UiCard>
+    </div>
+  </au-card></div>
 <EventLog class="mt-5" :eyebrow="copy.staticText.retargeting" :title="copy.staticText.motionEventLog" :entries="motionLogs" :empty-message="copy.staticText.retargetingAndSpringCompletionEventsWillAppearHere" @clear="motionLogs = []" />
 
 </template>

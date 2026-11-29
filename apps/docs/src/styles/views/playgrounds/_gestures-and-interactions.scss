@@ -58,7 +58,7 @@
   overflow: hidden;
   border-radius: var(--rx-radius-md) !important;
 
-  > .ui-card-title {
+  .rx-card__title {
     display: block;
     max-width: 100%;
     padding: var(--rx-space-4);

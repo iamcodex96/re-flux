@@ -32,7 +32,7 @@
 }
 
 @media (max-width: breakpoints.$rx-breakpoint-mobile) {
-  .motion-playground-card > .ui-card-title {
+  .motion-playground-card .rx-card__title {
     padding: var(--rx-space-3-5);
   }
 

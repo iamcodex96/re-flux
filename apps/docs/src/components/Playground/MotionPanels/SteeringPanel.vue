@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vAuModel } from '../../../aurora/vAuModel';
 import { readCanvasPalette } from '../../../motion/palette';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { Subscription } from 'rxjs';
@@ -220,17 +221,17 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <UiCard variant="outlined" class="motion-playground-card steering-playground-card">
-    <UiCardTitle class="pa-4">
+  <div class="motion-playground-card steering-playground-card"><au-card variant="outlined" padding="none">
+    <div class="rx-card__title pa-4">
       <div class="text-overline text-primary">{{ copy.staticText.natureOfCodeInspiredMotion }}</div>
       <h2 class="text-h6 ma-0">{{ copy.staticText.steeringAndFlowFields }}</h2>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-0">{{ copy.staticText.inspectAutonomousAgentsCombiningFlowSteeringAndSeparation }}</p>
-    </UiCardTitle>
-    <UiDivider />
-    <UiCardText class="pa-4 pa-md-5">
+    </div>
+    <hr class="rx-divider" />
+    <div class="rx-card__body pa-4 pa-md-5">
       <div class="d-flex flex-wrap align-end ga-3 mb-4 steering-playground-controls">
         <div class="steering-playground-controls__mode">
-          <UiSelect v-model="mode" :items="modeOptions" :label="copy.staticText.behaviorMode" hide-details />
+          <au-select :label="copy.staticText.behaviorMode" v-au-model.change="[mode, (next: unknown) => (mode = next as typeof mode)]"><option v-for="option in modeOptions" :key="option.value" :value="option.value">{{ option.title }}</option></au-select>
         </div>
         <div class="steering-playground-controls__slider">
           <LabeledSlider v-model="agentCount" :label="copy.staticText.agentCount" :min="12" :max="90" :step="6" :value-text="String(agentCount)" />
@@ -256,14 +257,14 @@ onBeforeUnmount(() => {
       />
       <p class="text-body-2 text-medium-emphasis mb-4">{{ mode === 'flow' ? copy.staticText.flowFieldInstructions : copy.staticText.targetInstructions }}</p>
       <div class="d-flex flex-wrap align-center ga-2 mb-4">
-        <UiButton color="primary" variant="flat" prepend-icon="play" :disabled="running" @click="startSimulation">{{ copy.staticText.startSimulation }}</UiButton>
-        <UiButton variant="tonal" prepend-icon="pause" :disabled="!running" @click="pauseSimulation">{{ copy.staticText.pauseSimulation }}</UiButton>
-        <UiButton variant="outlined" prepend-icon="refresh-cw" @click="resetSimulation">{{ copy.staticText.resetSimulation }}</UiButton>
-        <UiChip :color="running ? 'success' : 'default'" variant="tonal" role="status" aria-live="polite">{{ statusText }}</UiChip>
-        <UiChip variant="outlined">{{ simulation?.agents.length ?? agentCount }} {{ copy.staticText.agents }}</UiChip>
-        <UiChip variant="outlined">{{ frameCount }} {{ copy.staticText.frames }}</UiChip>
+        <au-button variant="primary" v-bind="running ? { disabled: true } : {}" @click="startSimulation"><au-icon icon="play" decorative /> {{ copy.staticText.startSimulation }}</au-button>
+        <au-button variant="secondary" v-bind="!running ? { disabled: true } : {}" @click="pauseSimulation"><au-icon icon="pause" decorative /> {{ copy.staticText.pauseSimulation }}</au-button>
+        <au-button variant="outline" @click="resetSimulation"><au-icon icon="refresh-cw" decorative /> {{ copy.staticText.resetSimulation }}</au-button>
+        <au-badge variant="soft" :color="running ? 'success' : 'neutral'" pill role="status" aria-live="polite">{{ statusText }}</au-badge>
+        <au-badge variant="outline" color="neutral" pill>{{ simulation?.agents.length ?? agentCount }} {{ copy.staticText.agents }}</au-badge>
+        <au-badge variant="outline" color="neutral" pill>{{ frameCount }} {{ copy.staticText.frames }}</au-badge>
       </div>
       <pre class="motion-code"><code>{{ playgroundCode }}</code></pre>
-    </UiCardText>
-  </UiCard>
+    </div>
+  </au-card></div>
 </template>

@@ -38,28 +38,28 @@ onBeforeUnmount(() => phaseSubscriptions.splice(0).forEach((subscription) => sub
 </script>
 
 <template>
-  <UiCard variant="outlined" class="motion-playground-card">
-    <UiCardTitle class="pa-4">
+  <div class="motion-playground-card"><au-card variant="outlined" padding="none">
+    <div class="rx-card__title pa-4">
       <div class="text-overline text-primary">{{ copy.staticText.text03FRAMECOORDINATION }}</div>
       <h2 class="text-h6 ma-0">{{ copy.staticText.readFirstWriteAfter }}</h2>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-0">{{ copy.staticText.theCoordinatorGroupsLayoutReadsBeforeFramea8f69c }}</p>
-    </UiCardTitle>
-    <UiDivider />
-    <UiCardText class="pa-4 pa-md-5">
+    </div>
+    <hr class="rx-divider" />
+    <div class="rx-card__body pa-4 pa-md-5">
       <div ref="frameStage" class="frame-demo-stage mb-4" role="img" :aria-label="copy.staticText.framePhaseExample.replace('{width}', String(measuredWidth))">
         <div class="frame-demo-stage__marker"></div>
         <span>{{ copy.staticText.measuredWidth }} {{ measuredWidth }} {{ copy.staticText.px }}</span>
       </div>
       <div class="d-flex flex-wrap align-center ga-3 mb-4">
-        <UiButton color="primary" prepend-icon="refresh-cw" @click="runFrameCycle">{{ copy.staticText.runOneCoordinatedFrame }}</UiButton>
-        <UiChip v-if="phaseLog.length" role="status" aria-live="polite" color="secondary" variant="tonal">{{ phaseLog.length }} {{ copy.staticText.phaseCallbacks }}</UiChip>
+        <au-button variant="primary" @click="runFrameCycle"><au-icon icon="refresh-cw" decorative /> {{ copy.staticText.runOneCoordinatedFrame }}</au-button>
+        <au-badge variant="soft" color="secondary" pill v-if="phaseLog.length" role="status" aria-live="polite">{{ phaseLog.length }} {{ copy.staticText.phaseCallbacks }}</au-badge>
       </div>
-      <UiList v-if="phaseLog.length" density="compact" class="bg-transparent">
-        <UiListItem v-for="(entry, index) in phaseLog" :key="`${entry}-${index}`" :prepend-icon="index === 0 ? 'arrow-down-right' : 'arrow-up-right'"><UiListItemTitle class="text-body-2 font-monospace">{{ entry }}</UiListItemTitle></UiListItem>
-      </UiList>
-      <UiAlert v-else type="info" variant="text" density="compact" class="mb-4">{{ copy.staticText.runTheExampleToInspectTheReadWriteOrder }}</UiAlert>
+      <ul class="rx-list bg-transparent" v-if="phaseLog.length">
+        <li class="rx-list__item" v-for="(entry, index) in phaseLog" :key="`${entry}-${index}`"><au-icon :icon="index === 0 ? 'arrow-down-right' : 'arrow-up-right'" decorative /><span class="rx-list__title text-body-2 font-monospace">{{ entry }}</span></li>
+      </ul>
+      <div class="mb-4" v-else><au-alert variant="info">{{ copy.staticText.runTheExampleToInspectTheReadWriteOrder }}</au-alert></div>
       <pre class="motion-code"><code>{{ frameCode }}</code></pre>
-    </UiCardText>
-  </UiCard>
+    </div>
+  </au-card></div>
 
 </template>

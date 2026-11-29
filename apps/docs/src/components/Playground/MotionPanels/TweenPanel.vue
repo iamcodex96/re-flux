@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vAuModel } from '../../../aurora/vAuModel';
 import { useAppStore } from '../../../stores/app';
 import { ref, shallowRef, watchEffect, onBeforeUnmount , computed} from 'vue';
 import { Tween, type AnimationState } from '@lib';
@@ -55,20 +56,20 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <UiCard variant="outlined" class="motion-playground-card">
-    <UiCardTitle class="pa-4">
+  <div class="motion-playground-card"><au-card variant="outlined" padding="none">
+    <div class="rx-card__title pa-4">
       <div class="text-overline text-primary">{{ copy.staticText.text01VALUESTREAM }}</div>
       <h2 class="text-h6 ma-0">{{ copy.staticText.tweenNumber }}</h2>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-0">{{ copy.staticText.aTypedValueAnimationCanFeedAec8ffb }}</p>
-    </UiCardTitle>
-    <UiDivider />
-    <UiCardText class="pa-4 pa-md-5">
-      <UiRow dense>
-        <UiCol cols="4"><UiTextField v-model.number="tweenFrom" type="number" :label="copy.staticText.from" density="compact" /></UiCol>
-        <UiCol cols="4"><UiTextField v-model.number="tweenTo" type="number" :label="copy.staticText.to" density="compact" /></UiCol>
-        <UiCol cols="4"><UiTextField v-model.number="tweenDuration" type="number" :label="copy.staticText.durationMs" density="compact" /></UiCol>
-      </UiRow>
-      <UiButton class="mt-4 mb-5" color="secondary" variant="tonal" prepend-icon="check" @click="applyTweenOptions">{{ copy.staticText.applyValues }}</UiButton>
+    </div>
+    <hr class="rx-divider" />
+    <div class="rx-card__body pa-4 pa-md-5">
+      <div class="rx-grid rx-grid--dense">
+        <div class="rx-col" style="--rx-col-span: 4"><au-input type="number" :label="copy.staticText.from" v-au-model="[tweenFrom, (next: unknown) => (tweenFrom = Number(next))]" /></div>
+        <div class="rx-col" style="--rx-col-span: 4"><au-input type="number" :label="copy.staticText.to" v-au-model="[tweenTo, (next: unknown) => (tweenTo = Number(next))]" /></div>
+        <div class="rx-col" style="--rx-col-span: 4"><au-input type="number" :label="copy.staticText.durationMs" v-au-model="[tweenDuration, (next: unknown) => (tweenDuration = Number(next))]" /></div>
+      </div>
+      <div class="mt-4 mb-5"><au-button variant="secondary" @click="applyTweenOptions"><au-icon icon="check" decorative /> {{ copy.staticText.applyValues }}</au-button></div>
 
       <div class="value-stage mb-5">
         <div class="value-stage__track">
@@ -77,25 +78,25 @@ onBeforeUnmount(() => {
         <div class="value-stage__axis"><span>{{ tweenFrom }}</span><span>{{ tweenTo }}</span></div>
       </div>
 
-      <UiRow dense class="mb-4">
-        <UiCol cols="4"><MetricTile :label="copy.staticText.value" :value="tweenValue.toFixed(2)" /></UiCol>
-        <UiCol cols="4"><MetricTile :label="copy.staticText.progress" :value="`${Math.round(tweenProgress * 100)}%`" /></UiCol>
-        <UiCol cols="4"><MetricTile :label="copy.staticText.state" :value="tweenState" /></UiCol>
-      </UiRow>
-      <UiProgressLinear :model-value="tweenProgress * 100" :aria-label="copy.staticText.tweenProgress" :aria-valuetext="copy.staticText.percentAriaValueText.replace('{percent}', String(Math.round(tweenProgress * 100)))" color="primary" rounded height="6" class="mb-4" />
+      <div class="rx-grid rx-grid--dense mb-4">
+        <div class="rx-col" style="--rx-col-span: 4"><MetricTile :label="copy.staticText.value" :value="tweenValue.toFixed(2)" /></div>
+        <div class="rx-col" style="--rx-col-span: 4"><MetricTile :label="copy.staticText.progress" :value="`${Math.round(tweenProgress * 100)}%`" /></div>
+        <div class="rx-col" style="--rx-col-span: 4"><MetricTile :label="copy.staticText.state" :value="tweenState" /></div>
+      </div>
+      <progress class="rx-progress mb-4" :value="tweenProgress * 100" max="100" :aria-label="copy.staticText.tweenProgress" :aria-valuetext="copy.staticText.percentAriaValueText.replace('{percent}', String(Math.round(tweenProgress * 100)))"></progress>
       <LabeledSlider :model-value="tweenProgress" :label="copy.staticText.seekTweenProgress" :min="0" :max="1" :step="0.01" class="mb-4" @update:model-value="seekTween" />
       <div class="d-flex flex-wrap ga-2">
-        <UiButton color="primary" prepend-icon="play" @click="playTween">{{ copy.staticText.play }}</UiButton>
-        <UiButton variant="tonal" prepend-icon="pause" @click="pauseTween">{{ copy.staticText.pause }}</UiButton>
-        <UiButton variant="tonal" prepend-icon="rotate-ccw" @click="restartTween">{{ copy.staticText.restart }}</UiButton>
-        <UiButton variant="tonal" prepend-icon="square" @click="stopTween">{{ copy.staticText.stop }}</UiButton>
+        <au-button variant="primary" @click="playTween"><au-icon icon="play" decorative /> {{ copy.staticText.play }}</au-button>
+        <au-button variant="secondary" @click="pauseTween"><au-icon icon="pause" decorative /> {{ copy.staticText.pause }}</au-button>
+        <au-button variant="secondary" @click="restartTween"><au-icon icon="rotate-ccw" decorative /> {{ copy.staticText.restart }}</au-button>
+        <au-button variant="secondary" @click="stopTween"><au-icon icon="square" decorative /> {{ copy.staticText.stop }}</au-button>
       </div>
-      <UiExpansionPanels variant="accordion" class="mt-5">
-        <UiExpansionPanel :title="copy.staticText.viewTheTypeScript">
-          <UiExpansionPanelText><pre class="motion-code"><code>{{ tweenCode }}</code></pre></UiExpansionPanelText>
-        </UiExpansionPanel>
-      </UiExpansionPanels>
-    </UiCardText>
-  </UiCard>
+      <div class="rx-accordion mt-5">
+        <details class="rx-accordion__item"><summary class="rx-accordion__title">{{ copy.staticText.viewTheTypeScript }}</summary><div class="rx-accordion__content">
+          <div class="rx-accordion__text"><pre class="motion-code"><code>{{ tweenCode }}</code></pre></div>
+        </div></details>
+      </div>
+    </div>
+  </au-card></div>
 
 </template>

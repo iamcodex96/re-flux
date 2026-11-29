@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { registerContentParts } from '../../aurora/register-content';
 import { computed } from 'vue';
 import { RouterLink, RouterView, useRoute } from 'vue-router';
 import { useAppStore } from '../../stores/app';
+
+void registerContentParts();
 
 const appStore = useAppStore();
 const copy = computed(() => appStore.app.view.playgroundLayout);
@@ -62,7 +65,7 @@ const activePage = computed(() => {
 
 
 <template>
-  <UiContainer class="playground-layout" max-width="1600">
+  <div class="rx-container playground-layout" style="max-width: 1600px">
     <header class="playground-hero">
       <div class="playground-hero__copy">
         <p class="playground-hero__eyebrow">
@@ -119,7 +122,7 @@ const activePage = computed(() => {
               :aria-current="route.name === item.name ? 'page' : undefined"
             >
               <span class="playground-module-link__icon" aria-hidden="true">
-                <UiIcon :icon="item.icon" size="18" />
+                <au-icon :icon="item.icon as never" decorative style="font-size: 18px" />
               </span>
               <span class="playground-module-link__copy">
                 <span class="playground-module-link__title">{{ item.title }}</span>
@@ -148,7 +151,7 @@ const activePage = computed(() => {
         <RouterView />
       </main>
     </section>
-  </UiContainer>
+  </div>
 </template>
 
 <style scoped lang="scss" src="../../styles/components/playground-layout.scss"></style>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vAuModel } from '../aurora/vAuModel';
 import LabeledSlider from '../components/LabeledSlider.vue';
 import { computed, onBeforeUnmount, ref, shallowRef, watchEffect } from 'vue';
 import { Animation, Easings, type EasingName } from '@lib';
@@ -95,71 +96,71 @@ onBeforeUnmount(() => { animation.value.stop(); });
 
 <template>
   <div class="playground-route playground-route--animation">
-<UiRow align="start">
-      <UiCol cols="12" md="4" lg="3">
-        <UiCard variant="outlined">
-          <UiCardTitle class="d-flex align-center justify-space-between ga-3 pa-4">
+<div class="rx-grid" style="align-items: start">
+      <div class="rx-col" style="--rx-col-span: 12; --rx-col-md: 4; --rx-col-lg: 3">
+        <au-card variant="outlined" padding="none">
+          <div class="rx-card__title d-flex align-center justify-space-between ga-3 pa-4">
             <div><div class="text-overline text-primary">{{ copy.staticText.configuration }}</div><h2 class="text-h6 ma-0">{{ copy.staticText.options }}</h2></div>
-            <UiChip size="small" variant="tonal">{{ copy.staticText.constructor }}</UiChip>
-          </UiCardTitle>
-          <UiDivider />
-          <UiCardText class="pa-4">
+            <au-badge variant="soft" color="neutral" size="small" pill>{{ copy.staticText.constructor }}</au-badge>
+          </div>
+          <hr class="rx-divider" />
+          <div class="rx-card__body pa-4">
             <div class="mb-5">
-              <div class="d-flex justify-end mb-1"><UiChip size="x-small" color="primary" variant="tonal">{{ duration }} ms</UiChip></div>
+              <div class="d-flex justify-end mb-1"><au-badge variant="soft" color="primary" size="small" pill>{{ duration }} ms</au-badge></div>
               <LabeledSlider :label="copy.staticText.durationMilliseconds" v-model="duration" :min="150" :max="3000" :step="50" />
             </div>
             <div class="mb-5">
-              <div class="d-flex justify-end mb-1"><UiChip size="x-small" color="primary" variant="tonal">{{ delay }} ms</UiChip></div>
+              <div class="d-flex justify-end mb-1"><au-badge variant="soft" color="primary" size="small" pill>{{ delay }} ms</au-badge></div>
               <LabeledSlider :label="copy.staticText.delayMilliseconds" v-model="delay" :min="0" :max="1500" :step="50" />
             </div>
             <div class="mb-5">
-              <div class="d-flex justify-end mb-1"><UiChip size="x-small" color="primary" variant="tonal">{{ infinite ? '∞' : repeatCount }}</UiChip></div>
+              <div class="d-flex justify-end mb-1"><au-badge variant="soft" color="primary" size="small" pill>{{ infinite ? '∞' : repeatCount }}</au-badge></div>
               <LabeledSlider :label="copy.staticText.repeatCount" v-model="repeatCount" :min="0" :max="5" :step="1" :disabled="infinite" />
             </div>
-            <UiSelect hide-details v-model="easingName" :items="easingNames" :label="copy.staticText.easing" class="mb-2" />
-            <UiSwitch hide-details v-model="infinite" :label="copy.staticText.repeatForever" color="primary" class="mb-2" />
-            <UiSwitch hide-details v-model="yoyo" :label="copy.staticText.yoyoAlternateDirection" color="primary" />
-          </UiCardText>
-          <UiDivider />
-          <UiCardActions class="d-flex flex-column align-stretch pa-4 ga-2">
-            <UiButton block @click="applyOptions" color="primary" variant="flat" append-icon="refresh-cw">{{ copy.staticText.applyOptions }}</UiButton>
+            <div class="mb-2"><au-select :label="copy.staticText.easing" v-au-model.change="[easingName, (next: unknown) => (easingName = next as typeof easingName)]"><option v-for="name in easingNames" :key="name" :value="name">{{ name }}</option></au-select></div>
+            <div class="mb-2"><au-switch :label="copy.staticText.repeatForever" v-au-model:checked="[infinite, (next: unknown) => (infinite = next === true)]" /></div>
+            <au-switch :label="copy.staticText.yoyoAlternateDirection" v-au-model:checked="[yoyo, (next: unknown) => (yoyo = next === true)]" />
+          </div>
+          <hr class="rx-divider" />
+          <div class="rx-card__actions d-flex flex-column align-stretch pa-4 ga-2">
+            <div class="rx-block-button"><au-button variant="primary" @click="applyOptions">{{ copy.staticText.applyOptions }} <au-icon icon="refresh-cw" decorative /></au-button></div>
             <p class="text-caption text-medium-emphasis mb-0">{{ copy.staticText.constructorOptionsAreImmutableApplyingStopsAndReplacesTheActiveInstance }}</p>
-          </UiCardActions>
-        </UiCard>
-      </UiCol>
+          </div>
+        </au-card>
+      </div>
 
-      <UiCol cols="12" md="8" lg="9">
-        <UiCard variant="outlined">
-          <UiCardTitle class="d-flex flex-wrap align-center justify-space-between ga-3 pa-4">
+      <div class="rx-col" style="--rx-col-span: 12; --rx-col-md: 8; --rx-col-lg: 9">
+        <au-card variant="outlined" padding="none">
+          <div class="rx-card__title d-flex flex-wrap align-center justify-space-between ga-3 pa-4">
             <div><div class="text-overline text-primary">{{ copy.staticText.livePreview }}</div><h2 class="text-h6 ma-0">{{ copy.staticText.motionStage }}</h2></div>
-            <UiChip role="status" aria-live="polite" :color="state === 'running' ? 'success' : state === 'paused' ? 'warning' : state === 'completed' ? 'secondary' : 'default'" size="small" variant="tonal" dot>{{ stateLabel }}</UiChip>
-          </UiCardTitle>
-          <UiDivider />
-          <UiCardText class="pa-4 pa-md-5">
+            <au-badge variant="soft" :color="state === 'running' ? 'success' : state === 'paused' ? 'warning' : state === 'completed' ? 'secondary' : 'neutral'" size="small" pill role="status" aria-live="polite">{{ stateLabel }}</au-badge>
+          </div>
+          <hr class="rx-divider" />
+          <div class="rx-card__body pa-4 pa-md-5">
             <div class="motion-stage">
               <div class="stage-track"><span class="track-start">0</span><span class="track-end">100%</span></div>
               <div class="motion-box-track"><div class="motion-box" :style="boxStyle"><span>{{ copy.staticText.rx }}</span></div></div>
               <div class="stage-caption">{{ copy.staticText.translatexRotateOpacity }}</div>
             </div>
-            <UiRow dense class="my-4">
-              <UiCol cols="4"><MetricTile :label="copy.staticText.progress" :value="progressPercent" /></UiCol>
-              <UiCol cols="4"><MetricTile :label="copy.staticText.eased" :value="easedProgress.toFixed(3)" /></UiCol>
-              <UiCol cols="4"><MetricTile :label="copy.staticText.state" :value="stateLabel" /></UiCol>
-            </UiRow>
-            <UiProgressLinear :model-value="progress * 100" :aria-label="copy.staticText.animationProgress" :aria-valuetext="progressPercent" color="primary" height="6" rounded class="mb-5" />
+            <div class="rx-grid rx-grid--dense my-4">
+              <div class="rx-col" style="--rx-col-span: 4"><MetricTile :label="copy.staticText.progress" :value="progressPercent" /></div>
+              <div class="rx-col" style="--rx-col-span: 4"><MetricTile :label="copy.staticText.eased" :value="easedProgress.toFixed(3)" /></div>
+              <div class="rx-col" style="--rx-col-span: 4"><MetricTile :label="copy.staticText.state" :value="stateLabel" /></div>
+            </div>
+            <progress class="rx-progress mb-5" :value="progress * 100" max="100" :aria-label="copy.staticText.animationProgress" :aria-valuetext="progressPercent"></progress>
             <div class="d-flex flex-wrap ga-2 mb-5">
-              <UiButton @click="playAnimation" color="primary" variant="flat" prepend-icon="play">{{ copy.staticText.play }}</UiButton>
-              <UiButton @click="pauseAnimation" variant="tonal" prepend-icon="pause">{{ copy.staticText.pause }}</UiButton>
-              <UiButton @click="stopAnimation" variant="tonal" prepend-icon="square">{{ copy.staticText.stop }}</UiButton>
-              <UiButton @click="restartAnimation" variant="tonal" prepend-icon="rotate-ccw">{{ copy.staticText.restart }}</UiButton>
+              <au-button variant="primary" @click="playAnimation"><au-icon icon="play" decorative /> {{ copy.staticText.play }}</au-button>
+              <au-button variant="secondary" @click="pauseAnimation"><au-icon icon="pause" decorative /> {{ copy.staticText.pause }}</au-button>
+              <au-button variant="secondary" @click="stopAnimation"><au-icon icon="square" decorative /> {{ copy.staticText.stop }}</au-button>
+              <au-button variant="secondary" @click="restartAnimation"><au-icon icon="rotate-ccw" decorative /> {{ copy.staticText.restart }}</au-button>
             </div>
             <div class="mb-5">
               <div class="d-flex justify-space-between text-body-2 mb-2"><span>{{ copy.staticText.seek }}</span><span class="font-weight-medium">{{ progressPercent }}</span></div>
               <LabeledSlider :label="copy.staticText.seekAnimationProgress" :model-value="progress" :min="0" :max="1" :step="0.01" @update:model-value="seekFromInput" />
             </div>
-            <UiButton @click="playAndWait" color="secondary" variant="outlined" prepend-icon="braces">{{ copy.staticText.playAndAwaitWith }} <code class="ml-1">await animation</code></UiButton>
-          </UiCardText>
-        </UiCard>
+            <au-button variant="outline" @click="playAndWait"><au-icon icon="braces" decorative /> {{ copy.staticText.playAndAwaitWith }} <code class="ml-1">await animation</code></au-button>
+          </div>
+        </au-card>
 
         <EventLog
           class="mt-4"
@@ -169,7 +170,7 @@ onBeforeUnmount(() => { animation.value.stop(); });
           :empty-message="copy.staticText.callbacksWillAppearHereWhenYouPlayTheAnimation"
           @clear="logs = []"
         />
-      </UiCol>
-    </UiRow>
+      </div>
+    </div>
   </div>
 </template>

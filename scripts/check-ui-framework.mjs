@@ -56,7 +56,19 @@ for (const file of files) {
 
 // DESIGN-A06: routes retire the in-house `Ui*` primitives one at a time. A route listed here must not use them again.
 // Add the next route's files in the same commit that migrates it; the last commit deletes `UiPrimitives.ts` itself.
-const retiredRoutes = ['views/Docs.vue', 'components/DocsComponents'];
+const retiredRoutes = [
+  'views/Docs.vue',
+  'components/DocsComponents',
+  // Playground
+  'components/Playground',
+  'views/AnimationPlayground.vue',
+  'views/TimelinePlayground.vue',
+  'views/EasingsPlayground.vue',
+  'views/ApiPlayground.vue',
+  'components/EventLog.vue',
+  'components/MetricTile.vue',
+  'components/LabeledSlider.vue',
+];
 for (const file of files) {
   const path = relative(sourceRoot, file);
   if (!retiredRoutes.some((entry) => path === entry || path.startsWith(`${entry}/`))) continue;

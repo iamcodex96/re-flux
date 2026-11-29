@@ -2,9 +2,9 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAppStore } from '../stores/app';
-import { registerDocsRoute } from '../aurora/register-docs';
+import { registerContentParts } from '../aurora/register-content';
 
-void registerDocsRoute();
+void registerContentParts();
 
 const route = useRoute();
 const router = useRouter();

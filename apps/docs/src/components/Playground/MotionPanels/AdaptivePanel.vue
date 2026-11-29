@@ -99,14 +99,14 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <UiCard variant="outlined" class="motion-playground-card">
-  <UiCardTitle class="pa-4">
+  <div class="motion-playground-card"><au-card variant="outlined" padding="none">
+  <div class="rx-card__title pa-4">
     <div class="text-overline text-primary">{{ copy.staticText.text07CADENCEAWAREINTERPOLATION }}</div>
     <h2 class="text-h6 ma-0">{{ copy.staticText.adaptiveTweenDuration }}</h2>
     <p class="text-body-2 text-medium-emphasis mt-2 mb-0">{{ copy.staticText.compareFastSlowAndIrregularTimestampedStreams2aa1a2 }}</p>
-  </UiCardTitle>
-  <UiDivider />
-  <UiCardText class="pa-4 pa-md-5">
+  </div>
+  <hr class="rx-divider" />
+  <div class="rx-card__body pa-4 pa-md-5">
     <div class="stream-chart mb-4">
       <svg viewBox="0 0 320 120" preserveAspectRatio="none" role="img" :aria-label="copy.staticText.adaptiveTweenHistoryAriaLabel.replace('{value}', adaptiveValue.toFixed(1)).replace('{cadence}', adaptiveCadence.toFixed(1)).replace('{duration}', adaptiveDuration.toFixed(1))">
         <line v-for="y in [12, 36, 60, 84, 108]" :key="y" x1="0" :y1="y" x2="320" :y2="y" class="stream-chart__grid" />
@@ -115,20 +115,20 @@ onBeforeUnmount(() => {
       </svg>
     </div>
     <div class="d-flex flex-wrap ga-2 mb-4">
-      <UiButton color="primary" variant="tonal" @click="sendAdaptivePattern('fast')">{{ copy.staticText.simulateFastStream }}</UiButton>
-      <UiButton color="secondary" variant="tonal" @click="sendAdaptivePattern('slow')">{{ copy.staticText.simulateSlowStream }}</UiButton>
-      <UiButton variant="outlined" color="primary" @click="sendAdaptivePattern('jitter')">{{ copy.staticText.simulateJitter }}</UiButton>
-      <UiChip :color="adaptiveStale ? 'warning' : 'success'" variant="tonal">{{ adaptiveStale ? copy.staticText.inputStale : copy.staticText.sampling }}</UiChip>
+      <au-button variant="secondary" @click="sendAdaptivePattern('fast')">{{ copy.staticText.simulateFastStream }}</au-button>
+      <au-button variant="secondary" @click="sendAdaptivePattern('slow')">{{ copy.staticText.simulateSlowStream }}</au-button>
+      <au-button variant="outline" @click="sendAdaptivePattern('jitter')">{{ copy.staticText.simulateJitter }}</au-button>
+      <au-badge variant="soft" :color="adaptiveStale ? 'warning' : 'success'" pill>{{ adaptiveStale ? copy.staticText.inputStale : copy.staticText.sampling }}</au-badge>
     </div>
-    <UiRow dense class="mb-4">
-      <UiCol cols="6" md="3"><MetricTile :label="copy.staticText.value" :value="adaptiveValue.toFixed(2)" /></UiCol>
-      <UiCol cols="6" md="3"><MetricTile :label="copy.staticText.estimatedCadence" :value="`${adaptiveCadence.toFixed(1)} ms`" /></UiCol>
-      <UiCol cols="6" md="3"><MetricTile :label="copy.staticText.tweenDuration" :value="`${adaptiveDuration.toFixed(1)} ms`" /></UiCol>
-      <UiCol cols="6" md="3"><MetricTile :label="copy.staticText.bufferPolicy" :value="copy.staticText.boundedNoPrediction" /></UiCol>
-    </UiRow>
-    <UiAlert density="compact" variant="tonal" type="info" class="mb-4">{{ copy.staticText.adaptivetweenAdaptsTheTransitionDurationToThef9a3c3 }}</UiAlert>
+    <div class="rx-grid rx-grid--dense mb-4">
+      <div class="rx-col" style="--rx-col-span: 6; --rx-col-md: 3"><MetricTile :label="copy.staticText.value" :value="adaptiveValue.toFixed(2)" /></div>
+      <div class="rx-col" style="--rx-col-span: 6; --rx-col-md: 3"><MetricTile :label="copy.staticText.estimatedCadence" :value="`${adaptiveCadence.toFixed(1)} ms`" /></div>
+      <div class="rx-col" style="--rx-col-span: 6; --rx-col-md: 3"><MetricTile :label="copy.staticText.tweenDuration" :value="`${adaptiveDuration.toFixed(1)} ms`" /></div>
+      <div class="rx-col" style="--rx-col-span: 6; --rx-col-md: 3"><MetricTile :label="copy.staticText.bufferPolicy" :value="copy.staticText.boundedNoPrediction" /></div>
+    </div>
+    <div class="mb-4"><au-alert variant="info">{{ copy.staticText.adaptivetweenAdaptsTheTransitionDurationToThef9a3c3 }}</au-alert></div>
     <pre class="motion-code"><code>{{ adaptiveTweenCode }}</code></pre>
-  </UiCardText>
-</UiCard>
+  </div>
+</au-card></div>
 
 </template>
