@@ -256,28 +256,28 @@ onBeforeUnmount(() => {
         <div class="counter-tile"><span>{{ copy.staticText.reactiveSamples }}</span><strong ref="countSamples">0</strong><small>{{ copy.staticText.processed }}</small></div>
         <div class="counter-tile"><span>{{ copy.staticText.frameLatency }}</span><strong ref="countLatency">{{ copy.staticText.text980Ms }}</strong><small>{{ copy.staticText.to16Ms }}</small></div>
         <div class="counter-tile"><span>{{ copy.staticText.availability }}</span><strong ref="countUptime">0.00%</strong><small>{{ copy.staticText.targetReached }}</small></div>
-        <div class="visual-scene-explorer__scene-controls"><UiButton color="success" variant="tonal" size="small" :aria-label="copy.staticText.replayMetricCounters" @click="replayCounters"><UiIcon start>mdi-replay</UiIcon>{{ copy.staticText.replayCounters }}</UiButton></div>
+        <div class="visual-scene-explorer__scene-controls"><UiButton color="success" variant="tonal" size="small" :aria-label="copy.staticText.replayMetricCounters" @click="replayCounters"><UiIcon start>iteration-ccw</UiIcon>{{ copy.staticText.replayCounters }}</UiButton></div>
       </div>
       <div v-else-if="scene.id === 'drag'" ref="draggableStage" class="draggable-stage visual-scene-explorer__drag-stage">
         <div class="draggable-stage__grid" aria-hidden="true"></div>
-        <div ref="draggableOrb" class="draggable-orb" role="group" :aria-label="copy.staticText.draggableReactiveOrbUseArrowKeysToMoveIt"><UiIcon size="28">mdi-atom-variant</UiIcon></div>
+        <div ref="draggableOrb" class="draggable-orb" role="group" :aria-label="copy.staticText.draggableReactiveOrbUseArrowKeysToMoveIt"><UiIcon size="28">atom</UiIcon></div>
         <span class="draggable-stage__hint">{{ copy.staticText.dragARROWKEYS }}</span>
-        <UiButton class="visual-scene-explorer__stage-action" size="small" variant="tonal" color="primary" @click="resetDraggable">{{ copy.staticText.reset }} <UiIcon end>mdi-restore</UiIcon></UiButton>
+        <UiButton class="visual-scene-explorer__stage-action" size="small" variant="tonal" color="primary" @click="resetDraggable">{{ copy.staticText.reset }} <UiIcon end>undo-2</UiIcon></UiButton>
       </div>
       <div v-else-if="scene.id === 'typography'" class="kinetic-type-demo">
         <div ref="kineticTitle" class="kinetic-stage">{{ copy.staticText.reactiveMotion }}</div>
         <div class="kinetic-type-demo__footer">
           <span>{{ copy.staticText.seekSeparateFlee }}</span>
           <UiButton color="primary" variant="tonal" size="small" :disabled="preferences.snapshot.reducedMotion" @click="replayKineticText">
-            <UiIcon start>mdi-replay</UiIcon>{{ copy.staticText.replayKineticTypography }}
+            <UiIcon start>iteration-ccw</UiIcon>{{ copy.staticText.replayKineticTypography }}
           </UiButton>
         </div>
       </div>
       <div v-else-if="scene.id === 'layout'" class="layout-stage visual-scene-explorer__layout-stage">
         <div ref="layoutTarget" class="visual-scene-explorer__layout-target">
-          <div v-for="number in [1, 2, 3, 4]" :key="number" class="layout-tile" :data-tile="number"><span>0{{ number }}</span><UiIcon size="18">{{ ['mdi-shape-outline', 'mdi-hexagon-outline', 'mdi-circle-outline', 'mdi-triangle-outline'][number - 1] }}</UiIcon></div>
+          <div v-for="number in [1, 2, 3, 4]" :key="number" class="layout-tile" :data-tile="number"><span>0{{ number }}</span><UiIcon size="18">{{ ['shapes', 'hexagon', 'circle', 'triangle'][number - 1] }}</UiIcon></div>
         </div>
-        <div class="visual-scene-explorer__scene-controls"><UiButton color="primary" variant="tonal" size="small" @click="toggleLayout">{{ layoutReversed ? copy.staticText.restoreOrder : copy.staticText.reorderTiles }}<UiIcon end>mdi-swap-horizontal</UiIcon></UiButton></div>
+        <div class="visual-scene-explorer__scene-controls"><UiButton color="primary" variant="tonal" size="small" @click="toggleLayout">{{ layoutReversed ? copy.staticText.restoreOrder : copy.staticText.reorderTiles }}<UiIcon end>arrow-left-right</UiIcon></UiButton></div>
       </div>
     </template>
   </VisualLabSceneExplorer>

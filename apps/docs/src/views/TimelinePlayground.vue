@@ -139,7 +139,7 @@ onBeforeUnmount(() => {
           </UiCardText>
           <UiDivider />
           <UiCardActions class="d-flex flex-column align-stretch pa-4 ga-2">
-            <UiButton block @click="applyOptions" color="primary" variant="flat" prepend-icon="mdi-refresh">{{ copy.staticText.applyComposition }}</UiButton>
+            <UiButton block @click="applyOptions" color="primary" variant="flat" prepend-icon="refresh-cw">{{ copy.staticText.applyComposition }}</UiButton>
             <p class="text-caption text-medium-emphasis mb-0">{{ copy.staticText.offsetsResolveInInsertionOrderStartTimesAreClampedToZero }}</p>
           </UiCardActions>
         </UiCard>
@@ -168,13 +168,13 @@ onBeforeUnmount(() => {
               <UiCol cols="4"><MetricTile :label="copy.staticText.segments" :value="segments.length" /></UiCol>
             </UiRow>
             <div class="d-flex flex-wrap ga-2 mb-5">
-              <UiButton @click="playTimeline" color="primary" variant="flat" prepend-icon="mdi-play">{{ copy.staticText.play }}</UiButton>
-              <UiButton @click="pauseTimeline" variant="tonal" prepend-icon="mdi-pause">{{ copy.staticText.pause }}</UiButton>
-              <UiButton @click="stopTimeline" variant="tonal" prepend-icon="mdi-stop">{{ copy.staticText.stop }}</UiButton>
-              <UiButton @click="restartTimeline" variant="tonal" prepend-icon="mdi-restart">{{ copy.staticText.restart }}</UiButton>
+              <UiButton @click="playTimeline" color="primary" variant="flat" prepend-icon="play">{{ copy.staticText.play }}</UiButton>
+              <UiButton @click="pauseTimeline" variant="tonal" prepend-icon="pause">{{ copy.staticText.pause }}</UiButton>
+              <UiButton @click="stopTimeline" variant="tonal" prepend-icon="square">{{ copy.staticText.stop }}</UiButton>
+              <UiButton @click="restartTimeline" variant="tonal" prepend-icon="rotate-ccw">{{ copy.staticText.restart }}</UiButton>
             </div>
             <div class="mb-5"><div class="d-flex justify-end mb-1"><UiChip size="small" variant="tonal">{{ progressLabel }}</UiChip></div><LabeledSlider :label="copy.staticText.seekTimelineProgress" :model-value="progress" :min="0" :max="1" :step="0.01" @update:model-value="seekFromInput" /></div>
-            <UiButton @click="playAndWait" color="secondary" variant="outlined" prepend-icon="mdi-code-braces">{{ copy.staticText.playAndAwaitWith }} <code class="ml-1">await timeline</code></UiButton>
+            <UiButton @click="playAndWait" color="secondary" variant="outlined" prepend-icon="braces">{{ copy.staticText.playAndAwaitWith }} <code class="ml-1">await timeline</code></UiButton>
           </UiCardText>
         </UiCard>
 

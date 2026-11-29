@@ -92,7 +92,7 @@ onBeforeUnmount(() => motion.value.dispose());
           <div class="d-flex justify-end text-body-2 mb-1"><UiChip size="x-small" variant="tonal">{{ inertiaFriction }}</UiChip></div>
           <LabeledSlider :label="copy.staticText.inertiaFriction" v-model="inertiaFriction" :min="2" :max="12" :step="1" class="mb-3" />
           <div class="d-flex flex-wrap align-center ga-3">
-            <UiButton color="secondary" variant="flat" prepend-icon="mdi-arrow-right-bold" @click="projectRelease">{{ copy.staticText.projectRetarget }}</UiButton>
+            <UiButton color="secondary" variant="flat" prepend-icon="arrow-big-right" @click="projectRelease">{{ copy.staticText.projectRetarget }}</UiButton>
             <UiChip v-if="projectedTarget !== null" role="status" aria-live="polite" variant="outlined">{{ copy.staticText.projectedEndpoint }} {{ projectedTarget.toFixed(1) }}</UiChip>
           </div>
         </UiCardText>
@@ -106,10 +106,10 @@ onBeforeUnmount(() => motion.value.dispose());
         <LabeledSlider :label="copy.staticText.springDamping" v-model="damping" :min="5" :max="60" :step="1" />
       </div>
       <div class="d-flex flex-wrap ga-2 mb-5">
-        <UiButton color="secondary" variant="tonal" prepend-icon="mdi-tune" @click="applySpringSettings">{{ copy.staticText.applyPhysics }}</UiButton>
-        <UiButton variant="tonal" prepend-icon="mdi-pause" @click="motion.pause()">{{ copy.staticText.pause }}</UiButton>
-        <UiButton variant="tonal" prepend-icon="mdi-play" @click="motion.resume()">{{ copy.staticText.resume }}</UiButton>
-        <UiButton variant="tonal" prepend-icon="mdi-stop" @click="motion.stop()">{{ copy.staticText.stop }}</UiButton>
+        <UiButton color="secondary" variant="tonal" prepend-icon="sliders-vertical" @click="applySpringSettings">{{ copy.staticText.applyPhysics }}</UiButton>
+        <UiButton variant="tonal" prepend-icon="pause" @click="motion.pause()">{{ copy.staticText.pause }}</UiButton>
+        <UiButton variant="tonal" prepend-icon="play" @click="motion.resume()">{{ copy.staticText.resume }}</UiButton>
+        <UiButton variant="tonal" prepend-icon="square" @click="motion.stop()">{{ copy.staticText.stop }}</UiButton>
       </div>
       <UiRow dense class="mb-4">
         <UiCol cols="4"><MetricTile :label="copy.staticText.position" :value="motionValue.toFixed(2)" /></UiCol>

@@ -50,7 +50,7 @@ onBeforeUnmount(() => window.clearTimeout(copyFeedbackTimeout));
 <template>
   <section id="reactive-pipeline" class="docs-anchor docs-pipeline-section">
     <header class="docs-section-heading docs-pipeline-section__heading">
-      <span class="docs-section-heading__icon"><UiIcon icon="mdi-source-branch" size="22" /></span>
+      <span class="docs-section-heading__icon"><UiIcon icon="git-branch" size="22" /></span>
       <div>
         <p class="docs-section-eyebrow">{{ copy.pipeline.eyebrow }}</p>
         <h2>{{ copy.pipeline.title }}</h2>
@@ -80,10 +80,10 @@ onBeforeUnmount(() => window.clearTimeout(copyFeedbackTimeout));
           <span class="docs-code-window__lights" aria-hidden="true"><i /><i /><i /></span>
           <span class="docs-code-window__filename">retarget-stream.ts</span>
           <span class="docs-code-window__language">{{ copy.ui.typescriptLabel }}</span>
-          <button type="button" class="docs-code-window__copy" @click="copyCode"><UiIcon :icon="copied ? 'mdi-check' : 'mdi-content-copy'" size="14" /> {{ copied ? copy.ui.copied : copy.ui.copyCode }}</button>
+          <button type="button" class="docs-code-window__copy" @click="copyCode"><UiIcon :icon="copied ? 'check' : 'copy'" size="14" /> {{ copied ? copy.ui.copied : copy.ui.copyCode }}</button>
         </div>
         <pre><code>{{ code }}</code></pre>
-        <div class="docs-code-window__footer"><span><UiIcon icon="mdi-check-circle-outline" size="14" /> {{ copy.pipeline.codeFooter }}</span><span>{{ copy.pipeline.cleanupFooter }}</span></div>
+        <div class="docs-code-window__footer"><span><UiIcon icon="circle-check" size="14" /> {{ copy.pipeline.codeFooter }}</span><span>{{ copy.pipeline.cleanupFooter }}</span></div>
       </div>
     </div>
   </section>

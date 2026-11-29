@@ -253,9 +253,9 @@ onBeforeUnmount(() => {
       />
       <p class="text-body-2 text-medium-emphasis mb-4">{{ mode === 'flow' ? copy.staticText.flowFieldInstructions : copy.staticText.targetInstructions }}</p>
       <div class="d-flex flex-wrap align-center ga-2 mb-4">
-        <UiButton color="primary" variant="flat" prepend-icon="mdi-play" :disabled="running" @click="startSimulation">{{ copy.staticText.startSimulation }}</UiButton>
-        <UiButton variant="tonal" prepend-icon="mdi-pause" :disabled="!running" @click="pauseSimulation">{{ copy.staticText.pauseSimulation }}</UiButton>
-        <UiButton variant="outlined" prepend-icon="mdi-refresh" @click="resetSimulation">{{ copy.staticText.resetSimulation }}</UiButton>
+        <UiButton color="primary" variant="flat" prepend-icon="play" :disabled="running" @click="startSimulation">{{ copy.staticText.startSimulation }}</UiButton>
+        <UiButton variant="tonal" prepend-icon="pause" :disabled="!running" @click="pauseSimulation">{{ copy.staticText.pauseSimulation }}</UiButton>
+        <UiButton variant="outlined" prepend-icon="refresh-cw" @click="resetSimulation">{{ copy.staticText.resetSimulation }}</UiButton>
         <UiChip :color="running ? 'success' : 'default'" variant="tonal" role="status" aria-live="polite">{{ statusText }}</UiChip>
         <UiChip variant="outlined">{{ simulation?.agents.length ?? agentCount }} {{ copy.staticText.agents }}</UiChip>
         <UiChip variant="outlined">{{ frameCount }} {{ copy.staticText.frames }}</UiChip>

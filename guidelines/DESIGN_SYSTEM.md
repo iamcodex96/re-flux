@@ -46,3 +46,23 @@ The app uses a single dark theme to keep the brand palette and visual examples c
 ## Design-token quality gate
 
 Run `npm run check:scss-tokens` after styling changes. The check prevents raw hex/RGB palette values, numeric z-index layers, undefined Sass breakpoints, hardcoded width media-query breakpoints, and repeated literal typography/spacing/radius values from spreading through component/view SCSS. Put shared choices in `abstracts/_tokens.scss` or responsive thresholds in `abstracts/_breakpoints.scss`. It intentionally allows one-off geometry such as SVG/canvas dimensions, path coordinates, animation cycles, and bespoke responsive `clamp()` values when they describe a single illustration rather than a reusable design decision.
+
+## Aurora dependency and upgrade policy
+
+- `@re-code/aurora` is a dependency of the docs app only (`apps/docs/package.json`), pinned to an **exact** version (currently `0.3.0`, no `^` or `~`). The library `@re-code/flux` never depends on Aurora.
+- The version comes from the npm registry. Never use `file:`, `link:`, `github:` or git specifiers in `apps/docs/package.json` or `package-lock.json`. Local development against an unpublished Aurora uses `npm link`, which is never committed.
+- Aurora is a `0.x` library, so every upgrade is its own change: bump the pin, run the full Docs gate (`npm run check:docs`, `npm run build --workspace=re-flux-docs`) and note in the commit which Aurora changelog entries were read.
+- Aurora declares `@re-code/flux` and `rxjs` as optional peers. The docs app resolves one Flux copy (see `scripts/check-single-flux.mjs`); do not install a second registry copy of Flux.
+- Aurora 0.3.0 brings its own nested `@re-code/basics@0.1.0`. The docs app uses `@re-code/basics@~0.2.1` directly; the two copies are independent and must not share objects.
+
+## Using Aurora in the docs
+
+The Vue glue lives in `apps/docs/src/aurora` and is limited to functions and directives. There are no Vue wrapper components for `au-*` elements.
+
+- **Tags:** write `<au-button>` directly. `vite.config.ts` marks every `au-` tag as a custom element, and `aurora-vue.d.ts` types them for `vue-tsc` from Aurora's own `@re-code/aurora/vue` declarations (`npm run check:aurora-types`, with `--self-test`).
+- **Registration:** import per-component subpaths (`@re-code/aurora/actions/au-button`). The shell components load from `register-shell.ts`, called after `app.mount()`, with dynamic `import()`. Never import Aurora's `loader` or `utilities.css`.
+- **Properties and attributes:** primitives work either way. Bind non-primitive values as properties (`:items.prop="items"`). Use plain attributes for ARIA and data attributes. Take constants from Aurora (`BUTTON_VARIANTS.ghost`).
+- **Events:** `@click` and `@input` are native and composed. Aurora's own events are `@au-open`, `@au-close`, `@au-tab-change` and so on. Read the value from `($event.target as HTMLAuInputElement).value`.
+- **Two-way binding:** Vue's `v-model` does not support custom elements. Use `v-au-model="[value, (next) => (value = next)]"`, `v-au-model:checked="[on, (next) => (on = next)]"` for switches and checkboxes, and add `.change` for radio groups and selects. The directive writes DOM properties and listens to `input` (or `change`).
+- **Slots for text:** copy goes in slots and props carry only configuration, so a prerendered page still shows its text before the elements upgrade. `_aurora.scss` reserves the box of an un-upgraded host.
+- **Never bind `class` on an `au-*` host.** Style through a wrapper element, `::part` or documented custom properties. `npm run check:aurora-glue` enforces this.

@@ -70,8 +70,7 @@ const locale = resolveLocaleReferences(JSON.parse(localeSource));
 const installCommand = locale.app.view.docs.ui.installCommand;
 
 assert.match(readme, /npm install @re-code\/flux rxjs/, 'README must include the standard install command.');
-assert.match(readme, /npm install @re-code\/flux@beta rxjs/, 'README must document how to install the beta dist-tag.');
-assert.match(readme, /Public beta.*0\.5\.0-beta\.0/s, 'README must identify this as the feedback beta.');
+assert.match(readme, /Public beta.*0\.5\.0/s, 'README must identify the current public beta release.');
 assert.match(readme, /RxJS is a peer dependency/i, 'README must explain the RxJS peer dependency.');
 assert.match(home, /store\.app\.view\.docs\.ui\.installCommand/, 'Landing install command must come from locale data.');
 assert.equal(
@@ -103,6 +102,7 @@ assert.equal(installHelpers.installCommandForManager('pnpm', '0.5.0-beta.0'), 'p
 assert.equal(installHelpers.installCommandForManager('npm', '0.5.0-beta.0'), 'npm install @re-code/flux@beta rxjs');
 assert.equal(installHelpers.installCommandForManager('yarn', '0.5.0-beta.0'), 'yarn add @re-code/flux@beta rxjs');
 assert.equal(installHelpers.installCommandForManager('bun', '0.5.0-beta.0'), 'bun add @re-code/flux@beta rxjs');
+assert.equal(installHelpers.installCommandForManager('npm', '0.5.0'), 'npm install @re-code/flux rxjs');
 assert.equal(installHelpers.installCommandForManager('npm', '1.0.0'), 'npm install @re-code/flux rxjs');
 assert.equal(installHelpers.installCommandForManager('npm', '0.6.0-alpha.1'), 'npm install @re-code/flux@alpha rxjs');
 assert.equal(installHelpers.installCommandForManager('npm', '0.9.0-rc.0'), 'npm install @re-code/flux@rc rxjs');

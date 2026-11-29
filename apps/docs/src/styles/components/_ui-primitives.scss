@@ -302,6 +302,17 @@
   }
 }
 
+.ui-icon,
+.ui-button__icon,
+.ui-list-item__icon {
+  // `au-icon` reflects `size="medium"` by default, and that rule beats `--aurora-icon-size`, so all three size
+  // tokens are set. 1em keeps every icon following the font size it had as a glyph.
+  --aurora-icon-size: 1em;
+  --aurora-icon-size-small: 1em;
+  --aurora-icon-size-medium: 1em;
+  --aurora-icon-size-large: 1em;
+}
+
 .ui-icon {
   display: inline-flex;
   flex: 0 0 auto;
@@ -310,6 +321,19 @@
   line-height: var(--rx-line-height-solid);
 
   &--start { margin-inline-end: 0.4em; }
+
+  // The MDI font spun its `loading` glyph by itself; the Lucide `loader-circle` needs the animation.
+  &--spin {
+    animation: ui-icon-spin 1s linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes ui-icon-spin {
+  to { transform: rotate(360deg); }
 }
 
 .ui-chip {

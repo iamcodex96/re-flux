@@ -1,16 +1,14 @@
 import { median as basicsMedian } from '@re-code/basics/number/median';
 import { percentile as basicsPercentile } from '@re-code/basics/number/percentile';
+import { roundTo } from '@re-code/basics/number/roundTo';
 import { ENGINE_CATALOG } from './config';
 import type { BrowserRunResult, EngineId, EngineMeta, EngineSummary } from './types';
 
-export function round(value: number, digits = 3): number {
-  const factor = 10 ** digits;
-  return Math.round(value * factor) / factor;
-}
+export const round = (value: number, digits = 3): number => roundTo(value, digits);
 
-export function median(values: readonly number[]): number | null {
-  return values.length === 0 ? null : round(basicsMedian(values));
-}
+/** Basics' `median` is `NaN` for empty input; the benchmark report needs `null` for "not measured". */
+export const median = (values: readonly number[]): number | null =>
+  values.length === 0 ? null : round(basicsMedian(values));
 
 /** Nearest-rank percentile (`quantile` in [0, 1]). */
 export function percentile(values: readonly number[], quantile: number): number | null {

@@ -1,7 +1,7 @@
 {
   "name": "re-flux-docs",
   "private": true,
-  "version": "0.5.0-beta.0",
+  "version": "0.5.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@mdi/font": "^7.4.47",
+    "@lucide/icons": "1.65.0",
+    "@re-code/aurora": "0.3.0",
     "@re-code/basics": "~0.2.1",
     "pinia": "^4.1.0",
     "rxjs": "^7.8.1",

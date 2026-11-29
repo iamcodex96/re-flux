@@ -4,6 +4,10 @@ Notable changes to re;Flux are recorded here. This project is in public beta; th
 
 ## Unreleased
 
+## 0.5.0 — 2026-11-29
+
+First stable `0.5` release: it publishes with the `latest` dist-tag. It contains everything listed below, which was recorded under Unreleased since `0.5.0-beta.0`.
+
 ### Added
 
 - Add `npm run bench:browser -- --out <file>` (`scripts/run-browser-benchmark.mjs`): it builds the docs app, drives the Benchmark Lab in headless Chromium for the DOM, SVG and Canvas scenarios (or `engine-only` / `per-target-dom`) and saves the page's own `schemaVersion: 2` JSON for re;Flux, GSAP and Anime.js, with GSAP 3.15.0 and Anime.js 4.5.0 served from pinned npm copies instead of the CDN (`--cdn` restores the live CDN). Add a report-only workflow (`.github/workflows/benchmarks.yml`, manual and weekly, `continue-on-error`) that uploads the Node and browser reports as artifacts, and document the headless frame-pacing caveat and why comparison-library numbers are not quoted in the docs. `gsap` and `animejs` become exact `devDependencies`. No change to the published package.

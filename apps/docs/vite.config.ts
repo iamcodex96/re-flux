@@ -2,9 +2,13 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import { createGithubPagesRouteFallbackHtml } from '../../scripts/lib/github-pages-route-fallback.mjs';
+import { fluxSourceAliases } from '../../scripts/lib/flux-source-aliases.mjs';
 import vue from '@vitejs/plugin-vue';
 
-const libraryPackage = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string };
+const libraryPackage = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
+  version: string;
+  exports: Record<string, string | { import?: string; default?: string }>;
+};
 const repositoryName = process.env.GITHUB_REPOSITORY?.split('/')[1] ?? 're-flux';
 const base = process.env.VITE_BASE_PATH ?? (process.env.GITHUB_ACTIONS ? `/${repositoryName}/` : '/');
 
@@ -22,12 +26,19 @@ const githubPagesRouteFallback: Plugin = {
 
 export default defineConfig({
   base,
-  plugins: [vue(), githubPagesRouteFallback],
+  plugins: [
+    vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('au-') } } }),
+    githubPagesRouteFallback,
+  ],
+  optimizeDeps: { exclude: ['@re-code/aurora'] },
   define: {
     __RE_FLUX_VERSION__: JSON.stringify(libraryPackage.version),
   },
   resolve: {
+    // One Flux: dependencies of the docs (Aurora) must see the same modules as the docs sources.
+    dedupe: ['rxjs'],
     alias: [
+      ...fluxSourceAliases(libraryPackage.exports).map(({ find, replacement }) => ({ find, replacement })),
       { find: '@lib/dom', replacement: fileURLToPath(new URL('../../src/adapters/dom.ts', import.meta.url)) },
       { find: '@lib/svg', replacement: fileURLToPath(new URL('../../src/adapters/svg.ts', import.meta.url)) },
       { find: '@lib/canvas', replacement: fileURLToPath(new URL('../../src/adapters/canvas.ts', import.meta.url)) },

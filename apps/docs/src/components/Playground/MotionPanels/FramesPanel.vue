@@ -51,11 +51,11 @@ onBeforeUnmount(() => phaseSubscriptions.splice(0).forEach((subscription) => sub
         <span>{{ copy.staticText.measuredWidth }} {{ measuredWidth }} {{ copy.staticText.px }}</span>
       </div>
       <div class="d-flex flex-wrap align-center ga-3 mb-4">
-        <UiButton color="primary" prepend-icon="mdi-refresh" @click="runFrameCycle">{{ copy.staticText.runOneCoordinatedFrame }}</UiButton>
+        <UiButton color="primary" prepend-icon="refresh-cw" @click="runFrameCycle">{{ copy.staticText.runOneCoordinatedFrame }}</UiButton>
         <UiChip v-if="phaseLog.length" role="status" aria-live="polite" color="secondary" variant="tonal">{{ phaseLog.length }} {{ copy.staticText.phaseCallbacks }}</UiChip>
       </div>
       <UiList v-if="phaseLog.length" density="compact" class="bg-transparent">
-        <UiListItem v-for="(entry, index) in phaseLog" :key="`${entry}-${index}`" :prepend-icon="index === 0 ? 'mdi-arrow-down-right' : 'mdi-arrow-up-right'"><UiListItemTitle class="text-body-2 font-monospace">{{ entry }}</UiListItemTitle></UiListItem>
+        <UiListItem v-for="(entry, index) in phaseLog" :key="`${entry}-${index}`" :prepend-icon="index === 0 ? 'arrow-down-right' : 'arrow-up-right'"><UiListItemTitle class="text-body-2 font-monospace">{{ entry }}</UiListItemTitle></UiListItem>
       </UiList>
       <UiAlert v-else type="info" variant="text" density="compact" class="mb-4">{{ copy.staticText.runTheExampleToInspectTheReadWriteOrder }}</UiAlert>
       <pre class="motion-code"><code>{{ frameCode }}</code></pre>

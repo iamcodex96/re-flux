@@ -1968,7 +1968,7 @@
           {
             "index": "01 / CORE",
             "title": "@ref:app.view.common.terms.animation",
-            "icon": "mdi-motion-play-outline",
+            "icon": "clapperboard",
             "to": "/animation",
             "description": "Control duration, delay, repeats, yoyo, easing, and callbacks from a single instance.",
             "link": "@ref:app.view.common.actions.openPlayground"
@@ -1976,7 +1976,7 @@
           {
             "index": "02 / COMPOSE",
             "title": "@ref:app.view.common.terms.timeline",
-            "icon": "mdi-timeline-text-outline",
+            "icon": "list-collapse",
             "to": "/timeline",
             "description": "Sequence or overlap animations with numeric and expressive offsets, including nested timelines.",
             "link": "@ref:app.view.common.actions.openPlayground"
@@ -1984,7 +1984,7 @@
           {
             "index": "03 / MOTION",
             "title": "@ref:app.view.common.terms.easings",
-            "icon": "mdi-chart-bell-curve-cumulative",
+            "icon": "chart-spline",
             "to": "/easings",
             "description": "Compare curves and see how they change motion without changing the clock or timeline.",
             "link": "Explore curves"
@@ -1992,7 +1992,7 @@
           {
             "index": "04 / PHYSICS + GESTURES",
             "title": "@ref:app.view.common.terms.gesturePhysics",
-            "icon": "mdi-waveform",
+            "icon": "audio-waveform",
             "to": "/playground/gestures",
             "description": "Explore axis locking, pointer-driven drag, filtered velocity, dynamic bounds and spring-follow behavior in an isolated playground.",
             "link": "Open gesture playground"
@@ -2000,7 +2000,7 @@
           {
             "index": "05 / AUTHORING API",
             "title": "@ref:app.view.common.terms.keyframesDOM",
-            "icon": "mdi-code-braces",
+            "icon": "braces",
             "to": "/api",
             "description": "Compose typed keyframes, target elements by CSS selector, animate element arrays together, and stagger their entrances.",
             "link": "Explore authoring API"
@@ -2752,7 +2752,7 @@
           "visualLab": "@ref:app.view.common.terms.visualLab",
           "chooseASceneGroup": "Choose a scene group",
           "visualLabCategories": "Visual Lab categories",
-          "mdiCircle": "mdi-circle",
+          "mdiCircle": "circle",
           "selectedCategory": "Selected category",
           "thePointOfReFlux": "The point of re;Flux",
           "oneReactiveFoundationManyRenderingPossibilities": "One reactive foundation. Many rendering possibilities.",

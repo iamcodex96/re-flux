@@ -1,0 +1,14 @@
+// Aurora hosts before they are upgraded (DESIGN-A03). `register-shell.ts` runs after the app mounts, and a
+// prerendered page (ENG-HISTORY) contains un-upgraded tags, so reserve the box to keep layout shift low.
+// Text lives in slots (visible without JavaScript); props carry only configuration.
+:where(au-button, au-badge):not(:defined) {
+  display: inline-block;
+}
+
+:where(au-card, au-alert):not(:defined) {
+  display: block;
+}
+
+:where(au-button):not(:defined) {
+  min-block-size: 2.5rem;
+}

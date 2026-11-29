@@ -76,7 +76,7 @@ onBeforeUnmount(() => {
 <template>
   <section id="runtime-measurements" class="docs-anchor docs-runtime-telemetry">
     <header class="docs-section-heading">
-      <span class="docs-section-heading__icon"><UiIcon icon="mdi-chart-line-variant" size="22" /></span>
+      <span class="docs-section-heading__icon"><UiIcon icon="chart-line" size="22" /></span>
       <div><p class="docs-section-eyebrow">{{ text.eyebrow }}</p><h2>{{ text.title }}</h2></div>
     </header>
     <p class="docs-section-intro">{{ text.description }}</p>
@@ -85,9 +85,9 @@ onBeforeUnmount(() => {
       <div class="docs-runtime-telemetry__toolbar">
         <div><span class="docs-runtime-telemetry__live-dot" :class="{ 'docs-runtime-telemetry__live-dot--active': isRunning }" /><span>{{ text.status }}: <strong>{{ sampleState }}</strong></span></div>
         <div class="docs-runtime-telemetry__actions">
-          <button type="button" class="docs-inline-button" @click="runSample"><UiIcon icon="mdi-play" size="14" /> {{ text.run }}</button>
-          <button type="button" class="docs-inline-button" @click="pauseSample"><UiIcon icon="mdi-pause" size="14" /> {{ text.pause }}</button>
-          <button type="button" class="docs-inline-button" @click="resetHistory"><UiIcon icon="mdi-refresh" size="14" /> {{ text.clearHistory }}</button>
+          <button type="button" class="docs-inline-button" @click="runSample"><UiIcon icon="play" size="14" /> {{ text.run }}</button>
+          <button type="button" class="docs-inline-button" @click="pauseSample"><UiIcon icon="pause" size="14" /> {{ text.pause }}</button>
+          <button type="button" class="docs-inline-button" @click="resetHistory"><UiIcon icon="refresh-cw" size="14" /> {{ text.clearHistory }}</button>
         </div>
       </div>
 

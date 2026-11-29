@@ -14,10 +14,10 @@ const mobileMenuOpen = ref(false);
 const currentYear = new Date().getFullYear();
 
 const navigation = computed(() => [
-  { label: copy.value.visualLab, icon: 'mdi-flask-outline', to: '/visuals' },
-  { label: copy.value.playground, icon: 'mdi-play-circle-outline', to: '/playground' },
-  { label: copy.value.benchmarkLab, icon: 'mdi-chart-box-outline', to: '/benchmarks' },
-  { label: copy.value.documentation, icon: 'mdi-book-open-page-variant-outline', to: '/docs' },
+  { label: copy.value.visualLab, icon: 'flask-conical', to: '/visuals' },
+  { label: copy.value.playground, icon: 'circle-play', to: '/playground' },
+  { label: copy.value.benchmarkLab, icon: 'chart-column', to: '/benchmarks' },
+  { label: copy.value.documentation, icon: 'book-open', to: '/docs' },
 ]);
 
 function isActive(to: string): boolean {
@@ -73,7 +73,7 @@ watch(() => route.fullPath, async () => {
 
         <div class="site-header__actions">
           <a class="site-github-link" href="https://github.com/iamcodex96/re-flux" target="_blank" rel="noreferrer noopener" :aria-label="copy.staticText.githubAriaLabel" :title="copy.githubSource">
-            <UiIcon icon="mdi-github" />
+            <UiIcon icon="custom:github" />
           </a>
           <button
             class="site-menu-toggle"
@@ -83,7 +83,7 @@ watch(() => route.fullPath, async () => {
             :aria-label="mobileMenuOpen ? copy.staticText.closeNavigation : copy.staticText.openNavigation"
             @click="mobileMenuOpen = !mobileMenuOpen"
           >
-            <UiIcon :icon="mobileMenuOpen ? 'mdi-close' : 'mdi-menu'" />
+            <UiIcon :icon="mobileMenuOpen ? 'x' : 'menu'" />
           </button>
         </div>
       </div>
